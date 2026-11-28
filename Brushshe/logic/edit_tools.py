@@ -116,7 +116,7 @@ class EditTools:
 
     def insert(self):
         if hasattr(self, "buffer_local"):
-            self.set_tool("insert", _("Insert"), 100, 1, 500, "cross")
+            self.set_tool("insert", _("Insert"), 100, 1, 500, "cross", True)
             self.insert_simple(self.buffer_local)
 
     def insert_simple(self, insert_image: Image.Image):

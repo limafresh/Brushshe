@@ -14,13 +14,11 @@ from utils.config_loader import config
 from .addons import Addons
 from .canvas import CanvasOperations
 from .common import Common
-from .tool_operations import ToolOperations
 
 
 class BrushsheLogic(
     Common,
     CanvasOperations,
-    ToolOperations,
     Addons,
 ):
     def __init__(self, ui):
@@ -44,16 +42,6 @@ class BrushsheLogic(
         self.canvas_tail_size = 128
         # If None - no crop, if set - need check out of crop.
         self.canvas_tails_area = None
-
-        self.tool_size_dict = {
-            "brush": Constants().BRUSH_SIZE,
-            "r-brush": Constants().BRUSH_SIZE,
-            "eraser": Constants().ERASER_SIZE,
-            "spray": Constants().SPRAY_SIZE,
-            "shape": Constants().SHAPE_SIZE,
-            "sticker": Constants().STICKER_SIZE,
-            "text": Constants().FONT_SIZE,
-        }
 
         self.composer = BhComposer(0, 0)  # Empty init.
         self.composer.mask_type = 0  # Type: 0 - fill, 1 - ants

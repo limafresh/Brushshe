@@ -13,6 +13,7 @@ from uuid import uuid4
 import customtkinter as ctk
 from constants import Constants
 from core.bhbrush import bh_draw_line
+from core.gradient_fill import directions
 from PIL import Image, ImageChops, ImageDraw, ImageEnhance, ImageFilter, ImageGrab, ImageOps, ImageStat, ImageTk
 from ui import messagebox
 from ui.color_picker import AskColor
@@ -26,12 +27,17 @@ from logic.paint_tools import PaintTools
 from logic.panels import Panels
 from logic.selection import Selection
 from logic.shapes import Shapes
+from logic.tool_operations import ToolOperations
 
 from . import state
 
 
 class Common:
     def init_tools(self):
+        self.tool_ops = ToolOperations(self.ui.canvas, self.ui.tool_config_docker)
+        self.set_tool = self.tool_ops.set_tool
+        self.change_tool_size_bind = self.tool_ops.change_tool_size_bind
+        self.change_tool_size = self.tool_ops.change_tool_size
         self.paint_tools = PaintTools(
             self.ui.canvas,
             self.set_tool,
@@ -75,12 +81,29 @@ class Common:
 
     def brush(self):
         self.paint_tools.brush()
+        self.add_brush_size_toggle()
 
     def eraser(self):
         self.paint_tools.brush(type="eraser")
+        self.add_brush_size_toggle()
 
     def start_fill(self):
         self.paint_tools.fill()
+
+        ctk.CTkCheckBox(
+            self.ui.tool_config_docker,
+            text=_("Gradient"),
+            variable=self.is_gradient_fill,
+            command=self.gradient_fill_checkbox_event,
+        ).pack(side=ctk.LEFT, padx=5)
+        self.direction_by_label = {_(direction): direction for direction in directions}
+        self.gradient_mode_optionmenu = ctk.CTkOptionMenu(
+            self.ui.tool_config_docker,
+            values=list(self.direction_by_label.keys()),
+            command=self.gradient_optionmenu_callback,
+        )
+        self.gradient_mode_optionmenu.set(_("Vertically"))
+        self.gradient_mode_optionmenu.pack(side=ctk.LEFT, padx=1)
 
     def recoloring_brush(self):
         self.paint_tools.recoloring_brush()
@@ -90,6 +113,19 @@ class Common:
 
     def text_tool(self):
         self.paint_tools.text()
+
+        self.tx_entry = ctk.CTkEntry(self.ui.tool_config_docker, placeholder_text=_("Enter text..."))
+        self.tx_entry.pack(side=ctk.LEFT, padx=5)
+        self.tx_entry.bind("<KeyRelease>", self.update_text_content)
+
+        font_optionmenu = ctk.CTkOptionMenu(
+            self.ui.tool_config_docker,
+            values=Constants.FONTS,
+            dynamic_resizing=False,
+            command=self.font_optionmenu_callback,
+        )
+        font_optionmenu.set(self.current_font)
+        font_optionmenu.pack(side=ctk.LEFT, padx=1)
 
     def create_shape(self, shape):
         self.shapes.create_shape(shape)
@@ -102,6 +138,13 @@ class Common:
 
     def start_insert(self):
         self.edit_tools.insert()
+
+        ctk.CTkCheckBox(
+            self.ui.tool_config_docker,
+            text=_("Smoothing"),
+            variable=self.is_insert_smoothing,
+            command=self.insert_smoothing_event,
+        ).pack(side=ctk.LEFT, padx=5)
 
     def insert_simple(self, insert_image=None):
         self.edit_tools.insert_simple(insert_image)
@@ -132,6 +175,32 @@ class Common:
 
     def export_palette(self):
         self.panels.export_palette()
+
+    def add_brush_size_toggle(self):
+        def brush_shape_btn_callback(value):
+            state.brush_shape = {"●": "circle", "■": "square"}[value]
+
+        brush_shape_btn = ctk.CTkSegmentedButton(
+            self.ui.tool_config_docker, values=["●", "■"], command=brush_shape_btn_callback
+        )
+        brush_shape_btn.set({"circle": "●", "square": "■"}[state.brush_shape])
+        brush_shape_btn.pack(side=ctk.LEFT, padx=5)
+
+    def gradient_fill_checkbox_event(self):
+        self.paint_tools.is_gradient_fill = self.is_gradient_fill.get()
+
+    def gradient_optionmenu_callback(self, choice):
+        self.paint_tools.gradient_fill_direction = self.direction_by_label[choice]
+
+    def update_text_content(self, event):
+        self.paint_tools.text_content = self.tx_entry.get()
+
+    def font_optionmenu_callback(self, value):
+        self.current_font = value
+        self.paint_tools.font_path = resource(Constants.FONTS_DICT.get(value))
+
+    def insert_smoothing_event(self, choice):
+        self.edit_tools_is_insert_smoothing = choice
 
     # Keybinding without locale.
     def key_handler(self, event):
@@ -485,8 +554,15 @@ class Common:
             self.set_tool("sticker", _("Stickers"), Constants().STICKER_SIZE, 10, 250, "cross")
             self.insert_simple(self.last_sticker_image)
         else:
-            self.set_tool("real size sticker", _("Stickers"), 100, 1, 500, "cross")
+            self.set_tool("real size sticker", _("Stickers"), 100, 1, 500, "cross", True)
             self.insert_simple(self.last_sticker_image)
+
+        ctk.CTkCheckBox(
+            self.ui.tool_config_docker,
+            text=_("Use real size"),
+            variable=self.is_sticker_use_real_size,
+            command=self.set_current_sticker,
+        ).pack(side=ctk.LEFT, padx=5)
 
     def apply_frame(self, frame):
         resized_frame = frame.resize((state.image.width, state.image.height))
@@ -496,6 +572,14 @@ class Common:
 
     def effects(self):
         self.set_tool("effects", _("Effects"), 10, 1, 20, "circle")
+
+        self.effects_optionmenu = ctk.CTkOptionMenu(
+            self.ui.tool_config_docker, values=[_(value) for value in Constants.EFFECTS_VALUES]
+        )
+        self.effects_optionmenu.pack(side=ctk.LEFT, padx=5)
+        ctk.CTkButton(self.ui.tool_config_docker, text="OK", width=35, command=self.apply_effect).pack(
+            side=ctk.LEFT, padx=1
+        )
 
     def apply_effect(self):
         effect_value = self.effects_optionmenu.get()

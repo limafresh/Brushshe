@@ -48,7 +48,7 @@ class BrushsheGui(ctk.CTk):
 
         self.logic.new_picture(state.bg_color, first_time=True)
         self.logic.init_tools()
-        self.logic.paint_tools.brush()
+        self.logic.brush()
         self.update()  # Update interface before recalculate canvas.
         self.logic.force_resize_canvas()
         self.logic.update_canvas()
