@@ -2,8 +2,11 @@
 # License, v. 2.0. If a copy of the MPL was not distributed with this
 # file, You can obtain one at https://mozilla.org/MPL/2.0/.
 
+import math
+
 import customtkinter as ctk
 from ui.tooltip import Tooltip
+from utils.common import rgb_tuple_to_rgba_tuple
 
 from . import state
 
@@ -47,7 +50,7 @@ class ToolOperations:
             state.tool_size = tool_size
 
             self.tool_size_slider = ctk.CTkSlider(
-                self.tool_config_docker, command=self.change_tool_size, from_=from_, to=to
+                self.tool_config_docker, command=self._change_tool_size, from_=from_, to=to
             )
             self.tool_size_slider.set(state.tool_size)
             self.tool_size_slider.pack(side="left", padx=1)
@@ -84,9 +87,9 @@ class ToolOperations:
         if max_sizes.get(state.current_tool):
             new_size = min(new_size, max_sizes[state.current_tool])
 
-        self.change_tool_size(new_size)
+        self._change_tool_size(new_size)
 
-    def change_tool_size(self, value):
+    def _change_tool_size(self, value):
         if self.support_size:
             state.tool_size = int(value)
 
@@ -99,3 +102,27 @@ class ToolOperations:
                 self.tool_size_label.configure(text=state.tool_size)
         else:
             print("The current tool does not support changing the size!")
+
+    def get_tool_main_color(self) -> str | tuple[int, int, int, int]:
+        if state.current_tool == "eraser":
+            color = state.bg_color
+            if state.image.mode == "RGBA":
+                color = "#00000000"
+        else:
+            # For shape, etc.
+            color = state.brush_color
+            if state.image.mode == "RGBA":
+                color = rgb_tuple_to_rgba_tuple(self._rgb_color_to_tuple(color), 255)
+
+        return color
+
+    def _rgb_color_to_tuple(self, color: str) -> tuple[int, int, int]:
+        try:
+            rgb = self.canvas.winfo_rgb(color)
+            r = math.floor(rgb[0] / 256)
+            g = math.floor(rgb[1] / 256)
+            b = math.floor(rgb[2] / 256)
+        except Exception:
+            return (0, 0, 0)
+
+        return (r, g, b)

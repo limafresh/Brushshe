@@ -2,7 +2,6 @@
 # License, v. 2.0. If a copy of the MPL was not distributed with this
 # file, You can obtain one at https://mozilla.org/MPL/2.0/.
 
-import math
 import os
 from io import BytesIO
 from pathlib import Path
@@ -17,7 +16,6 @@ from core.gradient_fill import directions
 from PIL import Image, ImageChops, ImageDraw, ImageEnhance, ImageFilter, ImageGrab, ImageOps, ImageStat, ImageTk
 from ui import messagebox
 from ui.color_picker import AskColor
-from utils import common
 from utils.common import resource
 from utils.config_loader import config, config_file_path
 from utils.translator import _
@@ -37,7 +35,7 @@ class Common:
         self.tool_ops = ToolOperations(self.ui.canvas, self.ui.tool_config_docker)
         self.set_tool = self.tool_ops.set_tool
         self.change_tool_size_bind = self.tool_ops.change_tool_size_bind
-        self.change_tool_size = self.tool_ops.change_tool_size
+        self.get_tool_main_color = self.tool_ops.get_tool_main_color
         self.paint_tools = PaintTools(
             self.ui.canvas,
             self.set_tool,
@@ -244,18 +242,6 @@ class Common:
         if self.is_reset_settings_after_exiting.get():
             os.remove(config_file_path)
         self.ui.destroy()
-
-    def get_tool_main_color(self):
-        if state.current_tool == "eraser":
-            color = state.bg_color
-            if state.image.mode == "RGBA":
-                color = "#00000000"
-        else:
-            # For shape, etc.
-            color = state.brush_color
-            if state.image.mode == "RGBA":
-                color = common.rgb_tuple_to_rgba_tuple(self.rgb_color_to_tuple(color), 255)
-        return color
 
     def record_action(self):
         self.undo_stack.append(state.image.copy())
@@ -528,16 +514,6 @@ class Common:
             self.picture_postconfigure()
         except Exception as e:
             messagebox.paste_error(e)
-
-    def rgb_color_to_tuple(self, color):
-        try:
-            rgb = self.ui.winfo_rgb(color)
-            r = math.floor(rgb[0] / 256)
-            g = math.floor(rgb[1] / 256)
-            b = math.floor(rgb[2] / 256)
-        except Exception:
-            return (0, 0, 0)
-        return (r, g, b)
 
     def get_contrast_color(self) -> str:
         stat = ImageStat.Stat(state.image)
