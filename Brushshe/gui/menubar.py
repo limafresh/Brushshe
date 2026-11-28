@@ -18,6 +18,7 @@ from gui.change_size import ChangeSizeDialog
 from gui.frames import Frames
 from gui.gallery import Gallery
 from gui.screenshot import Screenshot
+from gui.settings import Settings
 from gui.stickers import Stickers
 
 
@@ -148,7 +149,9 @@ class MenuBar:
         """More menu"""
         more_menu = menu.add_cascade(_("More"))
         more_dropdown = CustomDropdownMenu(widget=more_menu)
-        more_dropdown.add_option(option=_("Settings"), command=self.settings)
+        more_dropdown.add_option(
+            option=_("Settings"), command=lambda: Settings(self, self.iconpath, self.logic, self.tools_frame)
+        )
         more_dropdown.add_option(
             option=_("Wiki"), command=lambda: webbrowser.open(r"https://github.com/limafresh/Brushshe/wiki")
         )

@@ -17,10 +17,9 @@ from utils.translator import _
 
 from .change_size import ChangeSizeDialog
 from .menubar import MenuBar
-from .settings import Settings
 
 
-class BrushsheGui(ctk.CTk, MenuBar, Settings):
+class BrushsheGui(ctk.CTk, MenuBar):
     def __init__(self):
         super().__init__(className="Brushshe")
         self.logic = BrushsheLogic(self)
