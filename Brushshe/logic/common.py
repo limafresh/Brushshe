@@ -17,11 +17,13 @@ from PIL import Image, ImageChops, ImageDraw, ImageEnhance, ImageFilter, ImageGr
 from ui import messagebox
 from ui.color_picker import AskColor
 from utils import common
-from utils.config_loader import config_file_path
+from utils.common import resource
+from utils.config_loader import config, config_file_path
 from utils.translator import _
 
 from logic.edit_tools import EditTools
 from logic.paint_tools import PaintTools
+from logic.panels import Panels
 from logic.selection import Selection
 from logic.shapes import Shapes
 
@@ -58,6 +60,18 @@ class Common:
         self.selection = Selection(
             self.ui.canvas, self.set_tool, self.canvas_to_pict_xy, self.update_canvas, self.composer
         )
+        self.panels = Panels(
+            self.ui.tools_frame,
+            self.ui.palette_widget,
+            self.tools_dict,
+            self.change_color,
+            self.color_choice_btn,
+        )
+        self.set_left_toolbar(False)
+        if config.get("Brushshe", "palette") in Constants.STANDARD_PALETTES:
+            self.import_palette(resource(f"assets/palettes/{config.get('Brushshe', 'palette')}_palette.hex"))
+        else:
+            self.import_palette(resource(config.get("Brushshe", "palette")))
 
     def brush(self):
         self.paint_tools.brush()

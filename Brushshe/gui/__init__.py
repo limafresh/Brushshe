@@ -2,29 +2,36 @@
 # License, v. 2.0. If a copy of the MPL was not distributed with this
 # file, You can obtain one at https://mozilla.org/MPL/2.0/.
 
+import platform
 import sys
+import webbrowser
+from unittest.mock import patch
 
 import customtkinter as ctk
-from constants import Constants
 from logic import BrushsheLogic, state
-from logic.panels import Panels
 from PIL import Image, ImageTk
+from ui import messagebox
 from ui.brush_palette import BrushPalette
+from ui.CTkMenuBar import CTkMenuBar, CTkTitleMenu, CustomDropdownMenu
 from ui.tooltip import Tooltip
 from utils.common import generate_inverted_icon, resource
 from utils.config_loader import config
 from utils.translator import _
 
+from .addon_manager import AddonManager
 from .change_size import ChangeSizeDialog
-from .menubar import MenuBar
+from .frames import Frames
+from .gallery import Gallery
+from .screenshot import Screenshot
+from .settings import Settings
+from .stickers import Stickers
 
 
-class BrushsheGui(ctk.CTk, MenuBar):
+class BrushsheGui(ctk.CTk):
     def __init__(self):
         super().__init__(className="Brushshe")
         self.logic = BrushsheLogic(self)
 
-        """ Main window """
         self.geometry("790x680")
         self.title(_("Unnamed") + " - " + _("Brushshe"))
 
@@ -34,14 +41,158 @@ class BrushsheGui(ctk.CTk, MenuBar):
 
         self.protocol("WM_DELETE_WINDOW", self.logic.when_closing)
 
-        self.create_menubar()
+        self.build_menubar()
+        self.build_top_bar()
+        self.build_main_frame()
+        self.build_bottom_bar()
 
-        """Top bar"""
-        tools_frame = ctk.CTkFrame(self, corner_radius=0)
-        tools_frame.pack(side="top", fill="x")
+        self.logic.new_picture(state.bg_color, first_time=True)
+        self.logic.init_tools()
+        self.logic.paint_tools.brush()
+        self.update()  # Update interface before recalculate canvas.
+        self.logic.force_resize_canvas()
+        self.logic.update_canvas()
+        self.logic.selection.set_mask_type(config.getint("Brushshe", "mask"))
 
-        # Brush size used to paint all the icons in the toolbar: 50
-        # Width and height of all icons - 512 px
+        self.add_bindings()
+
+        if len(sys.argv) > 1:
+            self.logic.open_image(sys.argv[1])
+
+    def build_menubar(self):
+        menu = None
+        if self.logic.use_title_menu.get() and platform.system() == "Windows":
+            # hack
+            # winfo_name() returns "brushshe", and CTkTitleMenu does not allow this
+            with patch.object(self, "winfo_name", return_value="tk"):
+                menu = CTkTitleMenu(self)
+        else:
+            menu = CTkMenuBar(self)
+
+        # --- File menu ---
+        file_menu = menu.add_cascade(_("File"))
+        file_dropdown = CustomDropdownMenu(widget=file_menu)
+        file_dropdown.add_option(option=_("New"), command=lambda: self.logic.new_picture("white"))
+        file_dropdown.add_option(option=_("New with other color"), command=self.logic.other_bg_color)
+        file_dropdown.add_option(
+            option=_("New transparent"), command=lambda: self.logic.new_picture(color="#00000000", mode="RGBA")
+        )
+        file_dropdown.add_separator()
+        file_dropdown.add_option(option=_("Open from file"), command=self.logic.open_from_file)
+        file_dropdown.add_option(option=_("Open from URL"), command=self.logic.open_from_url)
+        file_dropdown.add_separator()
+        file_dropdown.add_option(option=_("Save changes to this picture"), command=self.logic.save_current)
+        file_dropdown.add_option(option=_("Save as new picture"), command=self.logic.save_as)
+        file_dropdown.add_separator()
+        file_dropdown.add_option(option=_("Import left toolbar config"), command=self.logic.set_left_toolbar)
+        file_dropdown.add_option(option=_("Import palette"), command=self.logic.import_palette)
+        file_dropdown.add_option(option=_("Export palette"), command=self.logic.export_palette)
+        file_dropdown.add_separator()
+        file_dropdown.add_option(option=_("Exit"), command=self.logic.when_closing)
+
+        # --- Image menu ---
+        image_menu = menu.add_cascade(_("Image"))
+        image_dropdown = CustomDropdownMenu(widget=image_menu)
+        image_dropdown.add_option(option=_("Rotate right"), command=lambda: self.logic.rotate(-90))
+        image_dropdown.add_option(option=_("Rotate left"), command=lambda: self.logic.rotate(90))
+        image_dropdown.add_separator()
+        image_dropdown.add_option(option=_("Change size"), command=self.open_change_size_dialog)
+        image_dropdown.add_separator()
+        image_dropdown.add_option(
+            option=_("Create screenshot"), command=lambda: Screenshot(self, self.logic.replace_picture)
+        )
+        image_dropdown.add_option(option=_("Paste image from clipboard"), command=self.logic.paste_image_from_clipboard)
+
+        # --- View menu ---
+        view_menu = menu.add_cascade(_("View"))
+        view_dropdown = CustomDropdownMenu(widget=view_menu)
+        view_dropdown.add_option(option=_("Zoom In"), command=self.logic.zoom_in)
+        view_dropdown.add_option(option=_("Zoom Out"), command=self.logic.zoom_out)
+        view_dropdown.add_separator()
+        view_dropdown.add_option(option=_("Reset"), command=self.logic.reset_zoom)
+        view_dropdown.add_separator()
+        view_dropdown.add_option(option=_("Toggle grid"), command=self.logic.toggle_grid)
+
+        # --- Tools menu ---
+        tools_menu = menu.add_cascade(_("Tools"))
+        tools_dropdown = CustomDropdownMenu(widget=tools_menu)
+
+        draw_submenu = tools_dropdown.add_submenu(_("Draw tools"))
+        draw_submenu.add_option(option=_("Brush"), command=self.logic.brush)
+        draw_submenu.add_option(option=_("Eraser"), command=self.logic.eraser)
+        draw_submenu.add_option(option=_("Fill"), command=self.logic.start_fill)
+        draw_submenu.add_option(option=_("Recoloring Brush"), command=self.logic.recoloring_brush)
+        draw_submenu.add_option(option=_("Spray"), command=self.logic.spray)
+        draw_submenu.add_option(option=_("Text"), command=self.logic.text_tool)
+
+        shapes_submenu = tools_dropdown.add_submenu(_("Shapes"))
+        shapes_submenu.add_option(option=_("Rectangle"), command=lambda: self.logic.create_shape("Rectangle"))
+        shapes_submenu.add_option(option=_("Oval"), command=lambda: self.logic.create_shape("Oval"))
+        shapes_submenu.add_option(option=_("Fill rectangle"), command=lambda: self.logic.create_shape("Fill rectangle"))
+        shapes_submenu.add_option(option=_("Fill oval"), command=lambda: self.logic.create_shape("Fill oval"))
+        shapes_submenu.add_option(option=_("Line"), command=lambda: self.logic.create_shape("Line"))
+        shapes_submenu.add_option(option=_("Bezier"), command=self.logic.bezier_shape)
+
+        edit_submenu = tools_dropdown.add_submenu(_("Edit tools"))
+        edit_submenu.add_option(option=_("Cut"), command=lambda: self.logic.copy_tool(deleted=True))
+        edit_submenu.add_option(option=_("Copy"), command=self.logic.copy_tool)
+        edit_submenu.add_option(option=_("Insert"), command=self.logic.start_insert)
+        edit_submenu.add_option(option=_("Crop"), command=self.logic.crop_simple)
+
+        select_submenu = tools_dropdown.add_submenu(_("Select"))
+        select_submenu.add_option(
+            option=_("Rectangle select"), command=lambda: self.logic.select_by_shape(shape="rectangle")
+        )
+        select_submenu.add_option(option=_("Polygon select"), command=self.logic.select_by_polygon)
+        select_submenu.add_option(option=_("Fuzzy select"), command=lambda: self.logic.select_by_color(fill_limit=True))
+        select_submenu.add_option(option=_("Select by color"), command=self.logic.select_by_color)
+        select_submenu.add_separator()
+        select_submenu.add_option(option=_("Deselect all"), command=self.logic.remove_mask)
+        select_submenu.add_option(option=_("Select all"), command=self.logic.select_all_mask)
+
+        tools_dropdown.add_option(option=_("Effects"), command=self.logic.effects)
+        tools_dropdown.add_separator()
+        tools_icon_size = (20, 20)
+        smile_icon = ctk.CTkImage(Image.open(resource("assets/icons/smile.png")), size=tools_icon_size)
+        tools_dropdown.add_option(
+            option=_("Stickers"),
+            image=smile_icon,
+            command=lambda: Stickers(self.iconpath, self.logic.set_current_sticker),
+        )
+        frame_icon = ctk.CTkImage(Image.open(resource("assets/icons/frame.png")), size=tools_icon_size)
+        tools_dropdown.add_option(
+            option=_("Frames"), image=frame_icon, command=lambda: Frames(self.iconpath, self.logic.apply_frame)
+        )
+        tools_dropdown.add_separator()
+        tools_dropdown.add_option(option=_("Remove white background"), command=self.logic.remove_white_background)
+
+        # --- My gallery menu ---
+        menu.add_cascade(_("My Gallery"), command=lambda: Gallery(self.iconpath, self.logic.open_image))
+
+        # --- Add-ons menu ---
+        addons_menu = menu.add_cascade(_("Add-ons"))
+        addons_dropdown = CustomDropdownMenu(widget=addons_menu)
+        addons_dropdown.add_option(option=_("Open and run add-on from file"), command=self.logic.open_addon)
+        addons_dropdown.add_option(
+            option=_("Add-on Manager"), command=lambda: AddonManager(self.iconpath, self.logic.run_addon)
+        )
+
+        # --- More menu ---
+        more_menu = menu.add_cascade(_("More"))
+        more_dropdown = CustomDropdownMenu(widget=more_menu)
+        more_dropdown.add_option(
+            option=_("Settings"), command=lambda: Settings(self, self.iconpath, self.logic, self.tools_frame)
+        )
+        more_dropdown.add_option(
+            option=_("Wiki"), command=lambda: webbrowser.open(r"https://github.com/limafresh/Brushshe/wiki")
+        )
+        # Icon taken from CTkMessagebox by Akascape
+        info_icon = ctk.CTkImage(Image.open(resource("assets/icons/info.png")), size=tools_icon_size)
+        more_dropdown.add_option(option=_("About program"), image=info_icon, command=messagebox.about_brushshe)
+
+    def build_top_bar(self):
+        top_bar = ctk.CTkFrame(self, corner_radius=0)
+        top_bar.pack(side="top", fill="x")
 
         undo_icon = ctk.CTkImage(
             light_image=Image.open(resource("assets/icons/undo.png")),
@@ -49,7 +200,7 @@ class BrushsheGui(ctk.CTk, MenuBar):
             size=(22, 22),
         )
         undo_button = ctk.CTkButton(
-            tools_frame,
+            top_bar,
             text=None,
             width=30,
             image=undo_icon,
@@ -65,9 +216,8 @@ class BrushsheGui(ctk.CTk, MenuBar):
             dark_image=generate_inverted_icon("assets/icons/redo.png"),
             size=(22, 22),
         )
-
         redo_button = ctk.CTkButton(
-            tools_frame,
+            top_bar,
             text=None,
             width=30,
             image=redo_icon,
@@ -78,62 +228,61 @@ class BrushsheGui(ctk.CTk, MenuBar):
         redo_button.pack(side="left", padx=1)
         Tooltip(redo_button, message=_("Redo") + " (Ctrl+Y)")
 
-        self.tool_config_docker = ctk.CTkFrame(tools_frame)
+        self.tool_config_docker = ctk.CTkFrame(top_bar)
         self.tool_config_docker.pack(side="left", padx=4)
         self.tool_config_docker.configure(height=30, fg_color="transparent")
 
-        save_to_gallery_btn = ctk.CTkButton(tools_frame, text=_("Save to gallery"), command=self.logic.save_to_gallery)
-        save_to_gallery_btn.pack(side="right", padx=1, pady=2)
-        Tooltip(save_to_gallery_btn, message=_("Save to gallery") + " (Ctrl+S)")
+        save_to_gallery_button = ctk.CTkButton(top_bar, text=_("Save to gallery"), command=self.logic.save_to_gallery)
+        save_to_gallery_button.pack(side="right", padx=1, pady=2)
+        Tooltip(save_to_gallery_button, message=_("Save to gallery") + " (Ctrl+S)")
 
-        """Canvas frame"""
-        self.main_frame = ctk.CTkFrame(self)
-        self.main_frame.pack_propagate(False)
-        self.main_frame.pack(fill="both", expand=True)
+    def build_main_frame(self):
+        main_frame = ctk.CTkFrame(self)
+        main_frame.pack_propagate(False)
+        main_frame.pack(fill="both", expand=True)
 
-        self.tools_frame = ctk.CTkFrame(self.main_frame, fg_color="transparent")
+        self.tools_frame = ctk.CTkFrame(main_frame, fg_color="transparent")
         if not self.logic.hide_left_toolbar.get():
             self.tools_frame.pack(side="left", fill="y")
 
-        """Canvas"""
-        self.canvas_frame = ctk.CTkFrame(self.main_frame, fg_color="transparent")
-        self.canvas_frame.pack_propagate(False)
-        self.canvas_frame.pack(side="left", fill="both", expand=True)
+        canvas_frame = ctk.CTkFrame(main_frame, fg_color="transparent")
+        canvas_frame.pack_propagate(False)
+        canvas_frame.pack(side="left", fill="both", expand=True)
 
-        self.canvas_frame_main = ctk.CTkFrame(self.canvas_frame, fg_color="transparent")
-        self.canvas_frame_main.pack_propagate(False)
-        self.canvas_frame_main.pack(side="left", fill="both", expand=True)
+        canvas_frame_main = ctk.CTkFrame(canvas_frame, fg_color="transparent")
+        canvas_frame_main.pack_propagate(False)
+        canvas_frame_main.pack(side="left", fill="both", expand=True)
 
-        self.canvas_frame_right = ctk.CTkFrame(self.main_frame, fg_color="transparent", width=16)
-        self.canvas_frame_right.pack(side="right", fill="y")
+        canvas_frame_right = ctk.CTkFrame(main_frame, fg_color="transparent", width=16)
+        canvas_frame_right.pack(side="right", fill="y")
 
-        self.canvas_frame_rd = ctk.CTkFrame(self.canvas_frame_right, fg_color="transparent", width=16, height=16)
-        self.canvas_frame_rd.pack(side="bottom")
+        canvas_frame_rd = ctk.CTkFrame(canvas_frame_right, fg_color="transparent", width=16, height=16)
+        canvas_frame_rd.pack(side="bottom")
 
         self.v_scrollbar = ctk.CTkScrollbar(
-            self.canvas_frame_right, orientation="vertical", command=self.logic.v_scrollbar_command
+            canvas_frame_right, orientation="vertical", command=self.logic.v_scrollbar_command
         )
         self.v_scrollbar.pack(side="right", fill="y")
 
         self.h_scrollbar = ctk.CTkScrollbar(
-            self.canvas_frame_main, orientation="horizontal", command=self.logic.h_scrollbar_command
+            canvas_frame_main, orientation="horizontal", command=self.logic.h_scrollbar_command
         )
         self.h_scrollbar.pack(side="bottom", fill="x")
 
         self.canvas = ctk.CTkCanvas(
-            self.canvas_frame_main,
+            canvas_frame_main,
             yscrollcommand=self.v_scrollbar.set,
             xscrollcommand=self.h_scrollbar.set,
         )
         self.canvas.pack(side="top", anchor="center", expand=True)
         self.canvas.configure(highlightcolor=self.canvas.cget("highlightbackground"))
 
-        """Bottom bar"""
-        self.bottom_docker = ctk.CTkFrame(self, corner_radius=0)
-        self.bottom_docker.pack(side="bottom", fill="x")
+    def build_bottom_bar(self):
+        bottom_bar = ctk.CTkFrame(self, corner_radius=0)
+        bottom_bar.pack(side="bottom", fill="x")
 
         self.brush_palette = BrushPalette(
-            self.bottom_docker,
+            bottom_bar,
             click_main_btn=self.logic.main_color_choice,
             click_second_btn=self.logic.second_color_choice,
             click_flip_btn=self.logic.flip_brush_colors,
@@ -141,45 +290,14 @@ class BrushsheGui(ctk.CTk, MenuBar):
         self.brush_palette.pack(side="left", padx=2)
 
         self.palette_widget = ctk.CTkFrame(
-            self.bottom_docker,
+            bottom_bar,
         )
         self.palette_widget.pack(side="left", fill="x", padx=2, pady=2)
-        self.logic.panels = Panels(
-            self.tools_frame,
-            self.palette_widget,
-            self.logic.tools_dict,
-            self.logic.change_color,
-            self.logic.color_choice_btn,
-        )
 
-        if config.get("Brushshe", "palette") in Constants.STANDARD_PALETTES:
-            self.logic.import_palette(resource(f"assets/palettes/{config.get('Brushshe', 'palette')}_palette.hex"))
-        else:
-            self.logic.import_palette(resource(config.get("Brushshe", "palette")))
-
-        self.size_button = ctk.CTkButton(
-            self.bottom_docker,
-            text="640x480",
-            command=lambda: ChangeSizeDialog(
-                self, self.iconpath, self.logic.image, self.logic.crop_picture, self.logic.scale_picture
-            ),
-        )
+        self.size_button = ctk.CTkButton(bottom_bar, text="640x480", command=self.open_change_size_dialog)
         self.size_button.pack(side="right", padx=1)
 
-        """Initialization"""
-        self.logic.set_left_toolbar(False)
-        self.logic.new_picture(state.bg_color, first_time=True)
-        self.logic.init_tools()
-        self.logic.paint_tools.brush()
-        self.update()  # Update interface before recalculate canvas.
-        self.logic.force_resize_canvas()
-        self.logic.update_canvas()
-        self.logic.selection.set_mask_type(config.getint("Brushshe", "mask"))
-
-        if len(sys.argv) > 1:
-            self.logic.open_image(sys.argv[1])
-
-        """Bindings"""
+    def add_bindings(self):
         self.canvas.bind("<Button-3>", self.logic.eyedropper)
 
         self.canvas.bind("<Button-2>", self.logic.begin_moving_canvas)
@@ -220,3 +338,6 @@ class BrushsheGui(ctk.CTk, MenuBar):
 
         # Resize window (and canvas)
         self.bind("<Configure>", self.logic.on_window_resize, add="+")
+
+    def open_change_size_dialog(self):
+        ChangeSizeDialog(self, self.iconpath, self.logic.image, self.logic.crop_picture, self.logic.scale_picture)

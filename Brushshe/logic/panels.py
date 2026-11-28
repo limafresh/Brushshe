@@ -36,6 +36,9 @@ class Panels:
     # --- Left toolbar ---
 
     def set_left_toolbar(self, need_choose_file: bool = True):
+        # Brush size used to paint all the icons in the toolbar: 50
+        # Width and height of all icons - 512 px
+
         if self.hide_left_toolbar:
             return
 
