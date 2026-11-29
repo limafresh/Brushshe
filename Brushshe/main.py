@@ -5,7 +5,7 @@
 from pathlib import PurePath
 
 import customtkinter as ctk
-from gui import BrushsheGui
+from program import BrushsheGui
 from utils.common import resource
 from utils.config_loader import config
 

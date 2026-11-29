@@ -5,9 +5,8 @@
 import math
 import time
 
+from logic import state
 from PIL import Image, ImageTk
-
-from . import state
 
 
 class CanvasOperations:

@@ -7,20 +7,15 @@ import webbrowser
 from unittest.mock import patch
 
 import customtkinter as ctk
-from logic import BrushsheLogic
+import windows
 from PIL import Image, ImageTk
 from ui import BrushPalette, Tooltip, messagebox
 from ui.CTkMenuBar import CTkMenuBar, CTkTitleMenu, CustomDropdownMenu
 from utils.common import generate_inverted_icon, resource
 from utils.translator import _
 
-from .addon_manager import AddonManager
-from .change_size import ChangeSizeDialog
-from .frames import Frames
-from .gallery import Gallery
-from .screenshot import Screenshot
+from .logic import BrushsheLogic
 from .settings import Settings
-from .stickers import Stickers
 
 
 class BrushsheGui(ctk.CTk):
@@ -88,7 +83,7 @@ class BrushsheGui(ctk.CTk):
         image_dropdown.add_option(option=_("Change size"), command=self.open_change_size_dialog)
         image_dropdown.add_separator()
         image_dropdown.add_option(
-            option=_("Create screenshot"), command=lambda: Screenshot(self, self.logic.replace_picture)
+            option=_("Create screenshot"), command=lambda: windows.Screenshot(self, self.logic.replace_picture)
         )
         image_dropdown.add_option(option=_("Paste image from clipboard"), command=self.logic.paste_image_from_clipboard)
 
@@ -150,24 +145,24 @@ class BrushsheGui(ctk.CTk):
         tools_dropdown.add_option(
             option=_("Stickers"),
             image=smile_icon,
-            command=lambda: Stickers(self.iconpath, self.logic.set_current_sticker),
+            command=lambda: windows.Stickers(self.iconpath, self.logic.set_current_sticker),
         )
         frame_icon = ctk.CTkImage(Image.open(resource("assets/icons/frame.png")), size=tools_icon_size)
         tools_dropdown.add_option(
-            option=_("Frames"), image=frame_icon, command=lambda: Frames(self.iconpath, self.logic.apply_frame)
+            option=_("Frames"), image=frame_icon, command=lambda: windows.Frames(self.iconpath, self.logic.apply_frame)
         )
         tools_dropdown.add_separator()
         tools_dropdown.add_option(option=_("Remove white background"), command=self.logic.remove_white_background)
 
         # --- My gallery menu ---
-        menu.add_cascade(_("My Gallery"), command=lambda: Gallery(self.iconpath, self.logic.open_image))
+        menu.add_cascade(_("My Gallery"), command=lambda: windows.Gallery(self.iconpath, self.logic.open_image))
 
         # --- Add-ons menu ---
         addons_menu = menu.add_cascade(_("Add-ons"))
         addons_dropdown = CustomDropdownMenu(widget=addons_menu)
         addons_dropdown.add_option(option=_("Open and run add-on from file"), command=self.logic.open_addon)
         addons_dropdown.add_option(
-            option=_("Add-on Manager"), command=lambda: AddonManager(self.iconpath, self.logic.run_addon)
+            option=_("Add-on Manager"), command=lambda: windows.AddonManager(self.iconpath, self.logic.run_addon)
         )
 
         # --- More menu ---
@@ -333,4 +328,6 @@ class BrushsheGui(ctk.CTk):
         self.bind("<Configure>", self.logic.on_window_resize, add="+")
 
     def open_change_size_dialog(self):
-        ChangeSizeDialog(self, self.iconpath, self.logic.image, self.logic.crop_picture, self.logic.scale_picture)
+        windows.ChangeSizeDialog(
+            self, self.iconpath, self.logic.image, self.logic.crop_picture, self.logic.scale_picture
+        )

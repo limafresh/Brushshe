@@ -2,4 +2,10 @@
 # License, v. 2.0. If a copy of the MPL was not distributed with this
 # file, You can obtain one at https://mozilla.org/MPL/2.0/.
 
-from .logic import BrushsheLogic as BrushsheLogic
+from . import state as state
+from .edit_tools import EditTools as EditTools
+from .paint_tools import PaintTools as PaintTools
+from .panels import Panels as Panels
+from .selection import Selection as Selection
+from .shapes import Shapes as Shapes
+from .tool_operations import ToolOperations as ToolOperations

@@ -12,10 +12,12 @@ from urllib.request import urlopen
 from uuid import uuid4
 
 import customtkinter as ctk
+import logic
 from constants import Constants
 from core.bhbrush import bh_draw_line
 from core.bhcomposer import BhComposer
 from core.gradient_fill import directions
+from logic import state
 from PIL import Image, ImageChops, ImageDraw, ImageEnhance, ImageFilter, ImageGrab, ImageOps, ImageStat, ImageTk
 from ui import messagebox
 from ui.color_picker import AskColor
@@ -23,15 +25,8 @@ from utils.common import resource
 from utils.config_loader import config, config_file_path
 from utils.translator import _
 
-from . import state
 from .addons import Addons
 from .canvas import CanvasOperations
-from .edit_tools import EditTools
-from .paint_tools import PaintTools
-from .panels import Panels
-from .selection import Selection
-from .shapes import Shapes
-from .tool_operations import ToolOperations
 
 
 class BrushsheLogic(CanvasOperations, Addons):
@@ -76,8 +71,8 @@ class BrushsheLogic(CanvasOperations, Addons):
     def after_gui_build(self):
         self.new_picture(state.bg_color, first_time=True)
 
-        self.tool_ops = ToolOperations(self.ui.canvas, self.ui.tool_config_docker)
-        self.paint_tools = PaintTools(
+        self.tool_ops = logic.ToolOperations(self.ui.canvas, self.ui.tool_config_docker)
+        self.paint_tools = logic.PaintTools(
             self.ui.canvas,
             self.tool_ops.set_tool,
             self.canvas_to_pict_xy,
@@ -85,7 +80,7 @@ class BrushsheLogic(CanvasOperations, Addons):
             self.update_canvas,
             self.record_action,
         )
-        self.shapes = Shapes(
+        self.shapes = logic.Shapes(
             self.ui.canvas,
             self.tool_ops.set_tool,
             self.canvas_to_pict_xy,
@@ -94,7 +89,7 @@ class BrushsheLogic(CanvasOperations, Addons):
             self.update_canvas,
             self.record_action,
         )
-        self.edit_tools = EditTools(
+        self.edit_tools = logic.EditTools(
             self.ui.canvas,
             self.tool_ops.set_tool,
             self.canvas_to_pict_xy,
@@ -102,7 +97,7 @@ class BrushsheLogic(CanvasOperations, Addons):
             self.record_action,
             self.crop_picture,
         )
-        self.selection = Selection(
+        self.selection = logic.Selection(
             self.ui.canvas, self.tool_ops.set_tool, self.canvas_to_pict_xy, self.update_canvas, self.composer
         )
 
@@ -131,7 +126,7 @@ class BrushsheLogic(CanvasOperations, Addons):
             "effects": self.effects,
         }
 
-        self.panels = Panels(self.ui.tools_frame, self.ui.palette_widget, tools_dict, self.change_color)
+        self.panels = logic.Panels(self.ui.tools_frame, self.ui.palette_widget, tools_dict, self.change_color)
 
         self.panels.set_left_toolbar(False)
         if config.get("Brushshe", "palette") in Constants.STANDARD_PALETTES:
