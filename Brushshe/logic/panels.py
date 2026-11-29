@@ -8,9 +8,7 @@ from tkinter import filedialog
 
 import customtkinter as ctk
 from PIL import Image
-from ui import messagebox
-from ui.color_picker import AskColor
-from ui.tooltip import Tooltip
+from ui import AskColor, Tooltip, messagebox
 from utils.common import generate_inverted_icon, resource
 from utils.config_loader import config, save_config
 from utils.translator import _

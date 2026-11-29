@@ -9,10 +9,8 @@ from pathlib import Path
 import customtkinter as ctk
 from constants import Constants
 from PIL import Image, ImageTk
-from ui import messagebox
+from ui import Tooltip, messagebox, scroll
 from ui.CTkMenuBar import CTkMenuBar, CustomDropdownMenu
-from ui.scroll import scroll
-from ui.tooltip import Tooltip
 from utils import cache
 from utils.common import shorten_filename
 from utils.translator import _

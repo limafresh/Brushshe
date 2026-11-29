@@ -11,7 +11,7 @@ from tkinter import filedialog
 import customtkinter as ctk
 from constants import Constants
 from PIL import ImageTk
-from ui.tooltip import Tooltip
+from ui import Tooltip
 from utils.common import resource
 from utils.translator import _
 

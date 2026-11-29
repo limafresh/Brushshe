@@ -10,8 +10,7 @@ from tkinter import filedialog
 import customtkinter as ctk
 from constants import Constants
 from PIL import ImageTk
-from ui.scroll import scroll
-from ui.spinbox import IntSpinbox
+from ui import IntSpinbox, scroll
 from utils.common import resource
 from utils.config_loader import config, save_config
 from utils.translator import _

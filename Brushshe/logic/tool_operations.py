@@ -5,7 +5,7 @@
 import math
 
 import customtkinter as ctk
-from ui.tooltip import Tooltip
+from ui import Tooltip
 from utils.common import rgb_tuple_to_rgba_tuple
 
 from . import state

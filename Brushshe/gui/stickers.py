@@ -10,8 +10,7 @@ from urllib.request import urlopen
 import customtkinter as ctk
 from constants import Constants
 from PIL import Image, ImageTk
-from ui import messagebox
-from ui.scroll import scroll
+from ui import messagebox, scroll
 from utils.common import resource
 from utils.translator import _
 

@@ -6,8 +6,7 @@ from collections.abc import Callable
 
 import customtkinter as ctk
 from PIL import Image, ImageTk
-from ui import messagebox
-from ui.spinbox import IntSpinbox
+from ui import IntSpinbox, messagebox
 from utils.translator import _
 
 

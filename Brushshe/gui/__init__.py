@@ -9,10 +9,8 @@ from unittest.mock import patch
 import customtkinter as ctk
 from logic import BrushsheLogic
 from PIL import Image, ImageTk
-from ui import messagebox
-from ui.brush_palette import BrushPalette
+from ui import BrushPalette, Tooltip, messagebox
 from ui.CTkMenuBar import CTkMenuBar, CTkTitleMenu, CustomDropdownMenu
-from ui.tooltip import Tooltip
 from utils.common import generate_inverted_icon, resource
 from utils.translator import _
 
