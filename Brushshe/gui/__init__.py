@@ -3,19 +3,17 @@
 # file, You can obtain one at https://mozilla.org/MPL/2.0/.
 
 import platform
-import sys
 import webbrowser
 from unittest.mock import patch
 
 import customtkinter as ctk
-from logic import BrushsheLogic, state
+from logic import BrushsheLogic
 from PIL import Image, ImageTk
 from ui import messagebox
 from ui.brush_palette import BrushPalette
 from ui.CTkMenuBar import CTkMenuBar, CTkTitleMenu, CustomDropdownMenu
 from ui.tooltip import Tooltip
 from utils.common import generate_inverted_icon, resource
-from utils.config_loader import config
 from utils.translator import _
 
 from .addon_manager import AddonManager
@@ -46,18 +44,9 @@ class BrushsheGui(ctk.CTk):
         self.build_main_frame()
         self.build_bottom_bar()
 
-        self.logic.new_picture(state.bg_color, first_time=True)
-        self.logic.init_tools()
-        self.logic.brush()
-        self.update()  # Update interface before recalculate canvas.
-        self.logic.force_resize_canvas()
-        self.logic.update_canvas()
-        self.logic.selection.set_mask_type(config.getint("Brushshe", "mask"))
+        self.logic.after_gui_build()
 
         self.add_bindings()
-
-        if len(sys.argv) > 1:
-            self.logic.open_image(sys.argv[1])
 
     def build_menubar(self):
         menu = None

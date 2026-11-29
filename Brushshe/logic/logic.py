@@ -3,6 +3,7 @@
 # file, You can obtain one at https://mozilla.org/MPL/2.0/.
 
 import os
+import sys
 from collections import deque
 from io import BytesIO
 from pathlib import Path
@@ -99,6 +100,17 @@ class BrushsheLogic(CanvasOperations, Addons):
             "deselect_all": self.remove_mask,
             "effects": self.effects,
         }
+
+    def after_gui_build(self):
+        self.new_picture(state.bg_color, first_time=True)
+        self.init_tools()
+        self.brush()
+        self.ui.update()  # Update interface before recalculate canvas.
+        self.force_resize_canvas()
+        self.update_canvas()
+        self.selection.set_mask_type(config.getint("Brushshe", "mask"))
+        if len(sys.argv) > 1:
+            self.open_image(sys.argv[1])
 
     def init_tools(self):
         self.tool_ops = ToolOperations(self.ui.canvas, self.ui.tool_config_docker)
