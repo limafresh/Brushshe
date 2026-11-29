@@ -3,6 +3,7 @@
 # file, You can obtain one at https://mozilla.org/MPL/2.0/.
 
 import os
+from collections import deque
 from io import BytesIO
 from pathlib import Path
 from tkinter import filedialog
@@ -12,6 +13,7 @@ from uuid import uuid4
 import customtkinter as ctk
 from constants import Constants
 from core.bhbrush import bh_draw_line
+from core.bhcomposer import BhComposer
 from core.gradient_fill import directions
 from PIL import Image, ImageChops, ImageDraw, ImageEnhance, ImageFilter, ImageGrab, ImageOps, ImageStat, ImageTk
 from ui import messagebox
@@ -28,9 +30,76 @@ from logic.shapes import Shapes
 from logic.tool_operations import ToolOperations
 
 from . import state
+from .addons import Addons
+from .canvas import CanvasOperations
 
 
-class Common:
+class BrushsheLogic(CanvasOperations, Addons):
+    def __init__(self, ui):
+        self.ui = ui
+
+        """From config"""
+        self.undo_stack = deque(maxlen=config.getint("Brushshe", "undo_levels"))
+        self.redo_stack = deque(maxlen=config.getint("Brushshe", "undo_levels"))
+        self.grid_step = config.getint("Brushshe", "grid_step")
+        self.autosave_var = ctk.BooleanVar(value=config.getboolean("Brushshe", "autosave"))
+        self.use_title_menu = ctk.BooleanVar(value=config.getboolean("Brushshe", "use_title_menu"))
+        self.hide_left_toolbar = ctk.BooleanVar(value=config.getboolean("Brushshe", "hide_left_toolbar"))
+
+        self.is_gradient_fill = ctk.BooleanVar(value=False)
+        self.is_sticker_use_real_size = ctk.BooleanVar(value=False)
+        self.is_insert_smoothing = ctk.BooleanVar(value=False)
+        self.is_reset_settings_after_exiting = ctk.BooleanVar(value=False)
+
+        # Max tail can not be more 4 MB = 1024 (width) x 1024 (height) x 4 (rgba).
+        # canvas_tail_size: Max = 1024. Default = 128. Min = 16.
+        self.canvas_tail_size = 128
+        # If None - no crop, if set - need check out of crop.
+        self.canvas_tails_area = None
+
+        self.composer = BhComposer(0, 0)  # Empty init.
+        self.composer.mask_type = 0  # Type: 0 - fill, 1 - ants
+
+        self.current_file = None
+        self.prev_x, self.prev_y = None, None
+        self.current_font = "Open Sans"
+        self.is_grid_visible = False
+
+        """Color themes"""
+        themes_folder = Path(resource("assets/themes"))
+        self.color_themes = [
+            str(path.relative_to(themes_folder).with_suffix("")) for path in themes_folder.rglob("*.json")
+        ] + ctk.ThemeManager._built_in_themes
+
+        for folder in [Constants.GALLERY_FOLDER, Constants.ADDONS_FOLDER]:
+            if not folder.exists():
+                folder.mkdir(parents=True)
+
+        self.tools_dict = {
+            "brush": {"command": self.brush, "hotkey": "Ctrl+B"},
+            "eraser": {"command": self.eraser, "hotkey": "Ctrl+E"},
+            "fill": self.start_fill,
+            "recoloring_brush": self.recoloring_brush,
+            "spray": self.spray,
+            "text": self.text_tool,
+            "rectangle": lambda: self.create_shape("Rectangle"),
+            "oval": lambda: self.create_shape("Oval"),
+            "fill_rectangle": lambda: self.create_shape("Fill rectangle"),
+            "fill_oval": lambda: self.create_shape("Fill oval"),
+            "line": lambda: self.create_shape("Line"),
+            "bezier": self.bezier_shape,
+            "cut": {"command": lambda: self.copy_tool(deleted=True), "hotkey": "Ctrl+X"},
+            "copy": {"command": self.copy_tool, "hotkey": "Ctrl+C"},
+            "insert": {"command": self.start_insert, "hotkey": "Ctrl+V"},
+            "crop": self.crop_simple,
+            "rectangle_select": lambda: self.select_by_shape(shape="rectangle"),
+            "polygon_select": self.select_by_polygon,
+            "fuzzy_select": lambda: self.select_by_color(fill_limit=True),
+            "select_by_color": self.select_by_color,
+            "deselect_all": self.remove_mask,
+            "effects": self.effects,
+        }
+
     def init_tools(self):
         self.tool_ops = ToolOperations(self.ui.canvas, self.ui.tool_config_docker)
         self.set_tool = self.tool_ops.set_tool
