@@ -133,9 +133,7 @@ class BrushsheLogic(CanvasOperations, Addons):
             "effects": self.effects,
         }
 
-        self.panels = Panels(
-            self.ui.tools_frame, self.ui.palette_widget, tools_dict, self.change_color, self.color_choice_btn
-        )
+        self.panels = Panels(self.ui.tools_frame, self.ui.palette_widget, tools_dict, self.change_color)
 
         self.panels.set_left_toolbar(False)
         if config.get("Brushshe", "palette") in Constants.STANDARD_PALETTES:
@@ -447,18 +445,6 @@ class BrushsheLogic(CanvasOperations, Addons):
         if self.obtained_color:
             state.second_brush_color = self.obtained_color
             self.ui.brush_palette.second_color = self.obtained_color
-
-    def color_choice_btn(self, event, btn, index):
-        askcolor = AskColor(title=_("Color select"), initial_color=btn.cget("fg_color"))
-        self.obtained_color = askcolor.get()
-        if self.obtained_color:
-            btn.configure(
-                fg_color=self.obtained_color,
-                hover_color=self.obtained_color,
-                command=lambda c=self.obtained_color: self.change_color(c),
-            )
-            self.change_color(self.obtained_color)
-            self.panels.palette[index] = self.obtained_color
 
     def flip_brush_colors(self):
         state.brush_color = self.ui.brush_palette.second_color

@@ -9,6 +9,7 @@ from tkinter import filedialog
 import customtkinter as ctk
 from PIL import Image
 from ui import messagebox
+from ui.color_picker import AskColor
 from ui.tooltip import Tooltip
 from utils.common import generate_inverted_icon, resource
 from utils.config_loader import config, save_config
@@ -22,13 +23,11 @@ class Panels:
         palette_frame: ctk.CTkFrame,
         tools_dict: dict,
         change_color: Callable,
-        change_palette_button_color: Callable,
     ):
         self.tools_frame = tools_frame
         self.palette_frame = palette_frame
         self.tools_dict = tools_dict
         self.change_color = change_color
-        self.change_palette_button_color = change_palette_button_color
 
         self.palette: list[str] = []
         self.hide_left_toolbar = False
@@ -232,5 +231,17 @@ class Panels:
             for event_name in ("<Button-3>", "<Double-Button-1>"):
                 color_button.bind(
                     event_name,
-                    lambda event, button=color_button, i=index: self.change_palette_button_color(event, button, i),
+                    lambda event, button=color_button, i=index: self._change_palette_button_color(event, button, i),
                 )
+
+    def _change_palette_button_color(self, event, button: ctk.CTkButton, index: int):
+        askcolor = AskColor(title=_("Color select"), initial_color=button.cget("fg_color"))
+        obtained_color = askcolor.get()
+        if obtained_color:
+            button.configure(
+                fg_color=obtained_color,
+                hover_color=obtained_color,
+                command=lambda c=obtained_color: self.change_color(c),
+            )
+            self.change_color(obtained_color)
+            self.palette[index] = obtained_color
