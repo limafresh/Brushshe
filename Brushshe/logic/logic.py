@@ -38,7 +38,6 @@ class BrushsheLogic(CanvasOperations, Addons):
     def __init__(self, ui):
         self.ui = ui
 
-        # --- From config ---
         self.undo_stack = deque(maxlen=config.getint("Brushshe", "undo_levels"))
         self.redo_stack = deque(maxlen=config.getint("Brushshe", "undo_levels"))
         self.grid_step = config.getint("Brushshe", "grid_step")
@@ -65,7 +64,6 @@ class BrushsheLogic(CanvasOperations, Addons):
         self.is_grid_visible = False
         self.gradient_fill_dict = {_(direction): direction for direction in directions}
 
-        # --- Color themes ---
         themes_folder = Path(resource("assets/themes"))
         self.color_themes = [
             str(path.relative_to(themes_folder).with_suffix("")) for path in themes_folder.rglob("*.json")
@@ -152,11 +150,11 @@ class BrushsheLogic(CanvasOperations, Addons):
 
     def brush(self):
         self.paint_tools.brush()
-        self.add_brush_size_toggle()
+        self._add_brush_size_toggle()
 
     def eraser(self):
         self.paint_tools.brush(type="eraser")
-        self.add_brush_size_toggle()
+        self._add_brush_size_toggle()
 
     def start_fill(self):
         self.paint_tools.fill()
@@ -201,7 +199,7 @@ class BrushsheLogic(CanvasOperations, Addons):
             command=font_optionmenu_callback,
         )
         font_optionmenu.set(self.current_font)
-        font_optionmenu.pack(side=ctk.LEFT, padx=1)
+        font_optionmenu.pack(side="left", padx=1)
 
     def start_insert(self):
         self.edit_tools.insert()
@@ -214,9 +212,9 @@ class BrushsheLogic(CanvasOperations, Addons):
             text=_("Smoothing"),
             variable=self.is_insert_smoothing,
             command=checkbox_event,
-        ).pack(side=ctk.LEFT, padx=5)
+        ).pack(side="left", padx=5)
 
-    def add_brush_size_toggle(self):
+    def _add_brush_size_toggle(self):
         def segmented_button_callback(value: str):
             state.brush_shape = {"●": "circle", "■": "square"}[value]
 
@@ -224,7 +222,7 @@ class BrushsheLogic(CanvasOperations, Addons):
             self.ui.tool_config_docker, values=["●", "■"], command=segmented_button_callback
         )
         segemented_button.set({"circle": "●", "square": "■"}[state.brush_shape])
-        segemented_button.pack(side=ctk.LEFT, padx=5)
+        segemented_button.pack(side="left", padx=5)
 
     # Keybinding without locale.
     def key_handler(self, event):
@@ -314,10 +312,10 @@ class BrushsheLogic(CanvasOperations, Addons):
         color = state.image.getpixel((x, y))
         if isinstance(color, tuple):
             color = color[:3]
-        self.obtained_color = "#{:02x}{:02x}{:02x}".format(*color)
+        obtained_color = "#{:02x}{:02x}{:02x}".format(*color)
 
-        state.brush_color = self.obtained_color
-        self.ui.brush_palette.main_color = self.obtained_color
+        state.brush_color = obtained_color
+        self.ui.brush_palette.main_color = obtained_color
 
     def open_from_file(self):
         file_path = filedialog.askopenfilename(title=_("Open from file"), filetypes=Constants.OPEN_IMG_FILETYPES)
@@ -435,16 +433,16 @@ class BrushsheLogic(CanvasOperations, Addons):
 
     def main_color_choice(self):
         askcolor = AskColor(title=_("Color select"), initial_color=state.brush_color)
-        self.obtained_color = askcolor.get()
-        if self.obtained_color:
-            self.change_color(self.obtained_color)
+        obtained_color = askcolor.get()
+        if obtained_color:
+            self.change_color(obtained_color)
 
     def second_color_choice(self):
         askcolor = AskColor(title=_("Color select"), initial_color=state.second_brush_color)
-        self.obtained_color = askcolor.get()
-        if self.obtained_color:
-            state.second_brush_color = self.obtained_color
-            self.ui.brush_palette.second_color = self.obtained_color
+        obtained_color = askcolor.get()
+        if obtained_color:
+            state.second_brush_color = obtained_color
+            self.ui.brush_palette.second_color = obtained_color
 
     def flip_brush_colors(self):
         state.brush_color = self.ui.brush_palette.second_color
@@ -529,7 +527,7 @@ class BrushsheLogic(CanvasOperations, Addons):
             self.last_sticker_image = sticker_image
 
         if not self.is_sticker_use_real_size.get():
-            self.tool_ops.set_tool("sticker", _("Stickers"), Constants().STICKER_SIZE, 10, 250, "cross")
+            self.tool_ops.set_tool("sticker", _("Stickers"), Constants.STICKER_SIZE, 10, 250, "cross")
             self.edit_tools.insert_simple(self.last_sticker_image)
         else:
             self.tool_ops.set_tool("real size sticker", _("Stickers"), 100, 1, 500, "cross", True)
@@ -540,7 +538,7 @@ class BrushsheLogic(CanvasOperations, Addons):
             text=_("Use real size"),
             variable=self.is_sticker_use_real_size,
             command=self.set_current_sticker,
-        ).pack(side=ctk.LEFT, padx=5)
+        ).pack(side="left", padx=5)
 
     def apply_frame(self, frame: Image.Image):
         resized_frame = frame.resize((state.image.width, state.image.height))
@@ -554,12 +552,13 @@ class BrushsheLogic(CanvasOperations, Addons):
         self.effects_optionmenu = ctk.CTkOptionMenu(
             self.ui.tool_config_docker, values=[_(value) for value in Constants.EFFECTS_VALUES]
         )
-        self.effects_optionmenu.pack(side=ctk.LEFT, padx=5)
-        ctk.CTkButton(self.ui.tool_config_docker, text="OK", width=35, command=self.apply_effect).pack(
-            side=ctk.LEFT, padx=1
+        self.effects_optionmenu.pack(side="left", padx=5)
+
+        ctk.CTkButton(self.ui.tool_config_docker, text="OK", width=35, command=self._apply_effect).pack(
+            side="left", padx=1
         )
 
-    def apply_effect(self):
+    def _apply_effect(self):
         effect_value = self.effects_optionmenu.get()
 
         if effect_value == _("Blur"):
@@ -581,9 +580,6 @@ class BrushsheLogic(CanvasOperations, Addons):
         elif effect_value == _("Contrast"):
             result = ImageEnhance.Contrast(state.image.copy()).enhance(state.tool_size / 10)
 
-        self.effects_post_actions(result)
-
-    def effects_post_actions(self, result: Image.Image):
         if state.selected_mask_img is None:
             state.image = result
             state.draw = ImageDraw.Draw(state.image)
