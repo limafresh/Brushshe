@@ -23,23 +23,22 @@ from utils.common import resource
 from utils.config_loader import config, config_file_path
 from utils.translator import _
 
-from logic.edit_tools import EditTools
-from logic.paint_tools import PaintTools
-from logic.panels import Panels
-from logic.selection import Selection
-from logic.shapes import Shapes
-from logic.tool_operations import ToolOperations
-
 from . import state
 from .addons import Addons
 from .canvas import CanvasOperations
+from .edit_tools import EditTools
+from .paint_tools import PaintTools
+from .panels import Panels
+from .selection import Selection
+from .shapes import Shapes
+from .tool_operations import ToolOperations
 
 
 class BrushsheLogic(CanvasOperations, Addons):
     def __init__(self, ui):
         self.ui = ui
 
-        """From config"""
+        # --- From config ---
         self.undo_stack = deque(maxlen=config.getint("Brushshe", "undo_levels"))
         self.redo_stack = deque(maxlen=config.getint("Brushshe", "undo_levels"))
         self.grid_step = config.getint("Brushshe", "grid_step")
@@ -62,11 +61,11 @@ class BrushsheLogic(CanvasOperations, Addons):
         self.composer.mask_type = 0  # Type: 0 - fill, 1 - ants
 
         self.current_file = None
-        self.prev_x, self.prev_y = None, None
         self.current_font = "Open Sans"
         self.is_grid_visible = False
+        self.gradient_fill_dict = {_(direction): direction for direction in directions}
 
-        """Color themes"""
+        # --- Color themes ---
         themes_folder = Path(resource("assets/themes"))
         self.color_themes = [
             str(path.relative_to(themes_folder).with_suffix("")) for path in themes_folder.rglob("*.json")
@@ -76,50 +75,13 @@ class BrushsheLogic(CanvasOperations, Addons):
             if not folder.exists():
                 folder.mkdir(parents=True)
 
-        self.tools_dict = {
-            "brush": {"command": self.brush, "hotkey": "Ctrl+B"},
-            "eraser": {"command": self.eraser, "hotkey": "Ctrl+E"},
-            "fill": self.start_fill,
-            "recoloring_brush": self.recoloring_brush,
-            "spray": self.spray,
-            "text": self.text_tool,
-            "rectangle": lambda: self.create_shape("Rectangle"),
-            "oval": lambda: self.create_shape("Oval"),
-            "fill_rectangle": lambda: self.create_shape("Fill rectangle"),
-            "fill_oval": lambda: self.create_shape("Fill oval"),
-            "line": lambda: self.create_shape("Line"),
-            "bezier": self.bezier_shape,
-            "cut": {"command": lambda: self.copy_tool(deleted=True), "hotkey": "Ctrl+X"},
-            "copy": {"command": self.copy_tool, "hotkey": "Ctrl+C"},
-            "insert": {"command": self.start_insert, "hotkey": "Ctrl+V"},
-            "crop": self.crop_simple,
-            "rectangle_select": lambda: self.select_by_shape(shape="rectangle"),
-            "polygon_select": self.select_by_polygon,
-            "fuzzy_select": lambda: self.select_by_color(fill_limit=True),
-            "select_by_color": self.select_by_color,
-            "deselect_all": self.remove_mask,
-            "effects": self.effects,
-        }
-
     def after_gui_build(self):
         self.new_picture(state.bg_color, first_time=True)
-        self.init_tools()
-        self.brush()
-        self.ui.update()  # Update interface before recalculate canvas.
-        self.force_resize_canvas()
-        self.update_canvas()
-        self.selection.set_mask_type(config.getint("Brushshe", "mask"))
-        if len(sys.argv) > 1:
-            self.open_image(sys.argv[1])
 
-    def init_tools(self):
         self.tool_ops = ToolOperations(self.ui.canvas, self.ui.tool_config_docker)
-        self.set_tool = self.tool_ops.set_tool
-        self.change_tool_size_bind = self.tool_ops.change_tool_size_bind
-        self.get_tool_main_color = self.tool_ops.get_tool_main_color
         self.paint_tools = PaintTools(
             self.ui.canvas,
-            self.set_tool,
+            self.tool_ops.set_tool,
             self.canvas_to_pict_xy,
             self.draw_line,
             self.update_canvas,
@@ -127,36 +89,68 @@ class BrushsheLogic(CanvasOperations, Addons):
         )
         self.shapes = Shapes(
             self.ui.canvas,
-            self.set_tool,
+            self.tool_ops.set_tool,
             self.canvas_to_pict_xy,
             self.get_contrast_color,
-            self.get_tool_main_color,
+            self.tool_ops.get_tool_main_color,
             self.update_canvas,
             self.record_action,
         )
         self.edit_tools = EditTools(
             self.ui.canvas,
-            self.set_tool,
+            self.tool_ops.set_tool,
             self.canvas_to_pict_xy,
             self.update_canvas,
             self.record_action,
             self.crop_picture,
         )
         self.selection = Selection(
-            self.ui.canvas, self.set_tool, self.canvas_to_pict_xy, self.update_canvas, self.composer
+            self.ui.canvas, self.tool_ops.set_tool, self.canvas_to_pict_xy, self.update_canvas, self.composer
         )
+
+        tools_dict = {
+            "brush": {"command": self.brush, "hotkey": "Ctrl+B"},
+            "eraser": {"command": self.eraser, "hotkey": "Ctrl+E"},
+            "fill": self.start_fill,
+            "recoloring_brush": self.paint_tools.recoloring_brush,
+            "spray": self.paint_tools.spray,
+            "text": self.text_tool,
+            "rectangle": lambda: self.shapes.create_shape("Rectangle"),
+            "oval": lambda: self.shapes.create_shape("Oval"),
+            "fill_rectangle": lambda: self.shapes.create_shape("Fill rectangle"),
+            "fill_oval": lambda: self.shapes.create_shape("Fill oval"),
+            "line": lambda: self.shapes.create_shape("Line"),
+            "bezier": self.shapes.bezier,
+            "cut": {"command": lambda: self.edit_tools.copy(deleted=True), "hotkey": "Ctrl+X"},
+            "copy": {"command": self.edit_tools.copy, "hotkey": "Ctrl+C"},
+            "insert": {"command": self.start_insert, "hotkey": "Ctrl+V"},
+            "crop": self.edit_tools.crop,
+            "rectangle_select": lambda: self.selection.select_by_shape(shape="rectangle"),
+            "polygon_select": self.selection.select_by_polygon,
+            "fuzzy_select": lambda: self.selection.select_by_color(fill_limit=True),
+            "select_by_color": self.selection.select_by_color,
+            "deselect_all": self.selection.deselect_all,
+            "effects": self.effects,
+        }
+
         self.panels = Panels(
-            self.ui.tools_frame,
-            self.ui.palette_widget,
-            self.tools_dict,
-            self.change_color,
-            self.color_choice_btn,
+            self.ui.tools_frame, self.ui.palette_widget, tools_dict, self.change_color, self.color_choice_btn
         )
-        self.set_left_toolbar(False)
+
+        self.panels.set_left_toolbar(False)
         if config.get("Brushshe", "palette") in Constants.STANDARD_PALETTES:
-            self.import_palette(resource(f"assets/palettes/{config.get('Brushshe', 'palette')}_palette.hex"))
+            self.panels.import_palette(resource(f"assets/palettes/{config.get('Brushshe', 'palette')}_palette.hex"))
         else:
-            self.import_palette(resource(config.get("Brushshe", "palette")))
+            self.panels.import_palette(resource(config.get("Brushshe", "palette")))
+
+        self.brush()
+        self.ui.update()  # Update interface before recalculate canvas.
+        self.force_resize_canvas()
+        self.update_canvas()
+        self.selection.set_mask_type(config.getint("Brushshe", "mask"))
+
+        if len(sys.argv) > 1:
+            self.open_image(sys.argv[1])
 
     def brush(self):
         self.paint_tools.brush()
@@ -169,117 +163,70 @@ class BrushsheLogic(CanvasOperations, Addons):
     def start_fill(self):
         self.paint_tools.fill()
 
+        def checkbox_event():
+            self.paint_tools.is_gradient_fill = self.is_gradient_fill.get()
+
+        def optionmenu_callback(choice: str):
+            self.paint_tools.gradient_fill_direction = self.gradient_fill_dict[choice]
+
         ctk.CTkCheckBox(
             self.ui.tool_config_docker,
             text=_("Gradient"),
             variable=self.is_gradient_fill,
-            command=self.gradient_fill_checkbox_event,
-        ).pack(side=ctk.LEFT, padx=5)
-        self.direction_by_label = {_(direction): direction for direction in directions}
-        self.gradient_mode_optionmenu = ctk.CTkOptionMenu(
+            command=checkbox_event,
+        ).pack(side="left", padx=5)
+
+        ctk.CTkOptionMenu(
             self.ui.tool_config_docker,
-            values=list(self.direction_by_label.keys()),
-            command=self.gradient_optionmenu_callback,
-        )
-        self.gradient_mode_optionmenu.set(_("Vertically"))
-        self.gradient_mode_optionmenu.pack(side=ctk.LEFT, padx=1)
-
-    def recoloring_brush(self):
-        self.paint_tools.recoloring_brush()
-
-    def spray(self):
-        self.paint_tools.spray()
+            values=list(self.gradient_fill_dict.keys()),
+            command=optionmenu_callback,
+        ).pack(side="left", padx=1)
 
     def text_tool(self):
         self.paint_tools.text()
 
-        self.tx_entry = ctk.CTkEntry(self.ui.tool_config_docker, placeholder_text=_("Enter text..."))
-        self.tx_entry.pack(side=ctk.LEFT, padx=5)
-        self.tx_entry.bind("<KeyRelease>", self.update_text_content)
+        def update_text_content(event):
+            self.paint_tools.text_content = text_entry.get()
+
+        def font_optionmenu_callback(value: str):
+            self.current_font = value
+            self.paint_tools.font_path = resource(Constants.FONTS_DICT.get(value))
+
+        text_entry = ctk.CTkEntry(self.ui.tool_config_docker, placeholder_text=_("Enter text..."))
+        text_entry.pack(side="left", padx=5)
+        text_entry.bind("<KeyRelease>", update_text_content)
 
         font_optionmenu = ctk.CTkOptionMenu(
             self.ui.tool_config_docker,
             values=Constants.FONTS,
             dynamic_resizing=False,
-            command=self.font_optionmenu_callback,
+            command=font_optionmenu_callback,
         )
         font_optionmenu.set(self.current_font)
         font_optionmenu.pack(side=ctk.LEFT, padx=1)
 
-    def create_shape(self, shape):
-        self.shapes.create_shape(shape)
-
-    def bezier_shape(self):
-        self.shapes.bezier()
-
-    def copy_tool(self, deleted=False):
-        self.edit_tools.copy(deleted)
-
     def start_insert(self):
         self.edit_tools.insert()
+
+        def checkbox_event():
+            self.edit_tools_is_insert_smoothing = self.is_insert_smoothing.get()
 
         ctk.CTkCheckBox(
             self.ui.tool_config_docker,
             text=_("Smoothing"),
             variable=self.is_insert_smoothing,
-            command=self.insert_smoothing_event,
+            command=checkbox_event,
         ).pack(side=ctk.LEFT, padx=5)
 
-    def insert_simple(self, insert_image=None):
-        self.edit_tools.insert_simple(insert_image)
-
-    def crop_simple(self):
-        self.edit_tools.crop()
-
-    def select_by_shape(self, shape):
-        self.selection.select_by_shape(shape)
-
-    def select_by_polygon(self):
-        self.selection.select_by_polygon()
-
-    def select_by_color(self, fill_limit):
-        self.selection.select_by_color(fill_limit)
-
-    def select_all_mask(self):
-        self.selection.select_all()
-
-    def remove_mask(self):
-        self.selection.deselect_all()
-
-    def set_left_toolbar(self, need_choose_file):
-        self.panels.set_left_toolbar(need_choose_file)
-
-    def import_palette(self, palette_path):
-        self.panels.import_palette(palette_path)
-
-    def export_palette(self):
-        self.panels.export_palette()
-
     def add_brush_size_toggle(self):
-        def brush_shape_btn_callback(value):
+        def segmented_button_callback(value: str):
             state.brush_shape = {"●": "circle", "■": "square"}[value]
 
-        brush_shape_btn = ctk.CTkSegmentedButton(
-            self.ui.tool_config_docker, values=["●", "■"], command=brush_shape_btn_callback
+        segemented_button = ctk.CTkSegmentedButton(
+            self.ui.tool_config_docker, values=["●", "■"], command=segmented_button_callback
         )
-        brush_shape_btn.set({"circle": "●", "square": "■"}[state.brush_shape])
-        brush_shape_btn.pack(side=ctk.LEFT, padx=5)
-
-    def gradient_fill_checkbox_event(self):
-        self.paint_tools.is_gradient_fill = self.is_gradient_fill.get()
-
-    def gradient_optionmenu_callback(self, choice):
-        self.paint_tools.gradient_fill_direction = self.direction_by_label[choice]
-
-    def update_text_content(self, event):
-        self.paint_tools.text_content = self.tx_entry.get()
-
-    def font_optionmenu_callback(self, value):
-        self.current_font = value
-        self.paint_tools.font_path = resource(Constants.FONTS_DICT.get(value))
-
-    def insert_smoothing_event(self, choice):
-        self.edit_tools_is_insert_smoothing = choice
+        segemented_button.set({"circle": "●", "square": "■"}[state.brush_shape])
+        segemented_button.pack(side=ctk.LEFT, padx=5)
 
     # Keybinding without locale.
     def key_handler(self, event):
@@ -314,12 +261,9 @@ class BrushsheLogic(CanvasOperations, Addons):
             msg = messagebox.leave_brushshe(self.ui)
             if msg.get() == _("Save"):
                 self.save_current()
-            elif msg.get() == _("Yes"):
-                self.destroy_app()
-        else:
-            self.destroy_app()
+            if msg.get() != _("Yes"):
+                return
 
-    def destroy_app(self):
         if self.is_reset_settings_after_exiting.get():
             os.remove(config_file_path)
         self.ui.destroy()
@@ -330,7 +274,7 @@ class BrushsheLogic(CanvasOperations, Addons):
             self.save_current(autosave=True)
 
     def draw_line(self, x1, y1, x2, y2):
-        color = self.get_tool_main_color()
+        color = self.tool_ops.get_tool_main_color()
 
         if state.selected_mask_img is None:
             bh_draw_line(state.draw, x1, y1, x2, y2, color, state.tool_size, state.brush_shape, state.current_tool)
@@ -361,13 +305,12 @@ class BrushsheLogic(CanvasOperations, Addons):
 
         self.record_action()
 
-    def scale_picture(self, new_width, new_height):
+    def scale_picture(self, new_width: int, new_height: int):
         scaled_image = state.image.resize((new_width, new_height), Image.NEAREST)
         state.image = scaled_image
         self.picture_postconfigure()
 
     def eyedropper(self, event):
-        # Get the coordinates of the click event
         x, y = self.canvas_to_pict_xy(event.x, event.y)
 
         color = state.image.getpixel((x, y))
@@ -394,7 +337,7 @@ class BrushsheLogic(CanvasOperations, Addons):
             except Exception as e:
                 messagebox.open_file_error(e)
 
-    def save_current(self, autosave=False):
+    def save_current(self, autosave: bool = False):
         if self.current_file is not None:
             try:
                 state.image.save(self.current_file)
@@ -426,7 +369,7 @@ class BrushsheLogic(CanvasOperations, Addons):
         if obtained_bg_color:
             self.new_picture(obtained_bg_color)
 
-    def new_picture(self, color="#FFFFFF", mode="RGB", first_time=False):
+    def new_picture(self, color: str = "#FFFFFF", mode: str = "RGB", first_time: bool = False):
         self.ui.canvas.delete("tools")
         state.bg_color = color
 
@@ -451,8 +394,6 @@ class BrushsheLogic(CanvasOperations, Addons):
         self.ui.title(_("Unnamed") + " - " + _("Brushshe"))
         self.current_file = None
 
-    # TODO: Add selected_mask_img on history with type `mask`.
-    # FIXME: Need add length synchronization undo_stack and redo_stack (actually it must be one stack).
     def undo(self):
         if len(self.undo_stack) > 1:
             tmp_image = self.undo_stack.pop()
@@ -490,7 +431,7 @@ class BrushsheLogic(CanvasOperations, Addons):
 
         messagebox.save_to_gallery()
 
-    def change_color(self, new_color):
+    def change_color(self, new_color: str):
         state.brush_color = new_color
         self.ui.brush_palette.main_color = state.brush_color
 
@@ -526,7 +467,7 @@ class BrushsheLogic(CanvasOperations, Addons):
         self.ui.brush_palette.main_color = state.brush_color
         self.ui.brush_palette.second_color = state.second_brush_color
 
-    def open_image(self, openimage):
+    def open_image(self, openimage: Image.Image):
         try:
             state.bg_color = "white"
             state.image = Image.open(openimage)
@@ -544,7 +485,7 @@ class BrushsheLogic(CanvasOperations, Addons):
         except Exception as e:
             messagebox.open_file_error(e)
 
-    def rotate(self, degree):
+    def rotate(self, degree: int):
         rotated_image = state.image.rotate(degree, expand=True)
         state.image = rotated_image
         self.picture_postconfigure()
@@ -564,7 +505,7 @@ class BrushsheLogic(CanvasOperations, Addons):
         state.image = transparent_bg_img
         self.picture_postconfigure()
 
-    def replace_picture(self, image):
+    def replace_picture(self, image: Image.Image):
         state.image = image
         self.picture_postconfigure()
 
@@ -580,12 +521,6 @@ class BrushsheLogic(CanvasOperations, Addons):
         self.update_canvas()
 
         self.record_action()
-
-    def brush_shape_btn_callback(self, value):
-        if value == "●":
-            state.brush_shape = "circle"
-        elif value == "■":
-            state.brush_shape = "square"
 
     def paste_image_from_clipboard(self):
         try:
@@ -603,16 +538,16 @@ class BrushsheLogic(CanvasOperations, Addons):
 
         return contrast_color
 
-    def set_current_sticker(self, sticker_image=None):  # Choose a sticker
+    def set_current_sticker(self, sticker_image: Image.Image | None = None):  # Choose a sticker
         if sticker_image:
             self.last_sticker_image = sticker_image
 
         if not self.is_sticker_use_real_size.get():
-            self.set_tool("sticker", _("Stickers"), Constants().STICKER_SIZE, 10, 250, "cross")
-            self.insert_simple(self.last_sticker_image)
+            self.tool_ops.set_tool("sticker", _("Stickers"), Constants().STICKER_SIZE, 10, 250, "cross")
+            self.edit_tools.insert_simple(self.last_sticker_image)
         else:
-            self.set_tool("real size sticker", _("Stickers"), 100, 1, 500, "cross", True)
-            self.insert_simple(self.last_sticker_image)
+            self.tool_ops.set_tool("real size sticker", _("Stickers"), 100, 1, 500, "cross", True)
+            self.edit_tools.insert_simple(self.last_sticker_image)
 
         ctk.CTkCheckBox(
             self.ui.tool_config_docker,
@@ -621,14 +556,14 @@ class BrushsheLogic(CanvasOperations, Addons):
             command=self.set_current_sticker,
         ).pack(side=ctk.LEFT, padx=5)
 
-    def apply_frame(self, frame):
+    def apply_frame(self, frame: Image.Image):
         resized_frame = frame.resize((state.image.width, state.image.height))
         state.image.paste(resized_frame, (0, 0), resized_frame)
         self.update_canvas()
         self.record_action()
 
     def effects(self):
-        self.set_tool("effects", _("Effects"), 10, 1, 20, "circle")
+        self.tool_ops.set_tool("effects", _("Effects"), 10, 1, 20, "circle")
 
         self.effects_optionmenu = ctk.CTkOptionMenu(
             self.ui.tool_config_docker, values=[_(value) for value in Constants.EFFECTS_VALUES]
@@ -662,7 +597,7 @@ class BrushsheLogic(CanvasOperations, Addons):
 
         self.effects_post_actions(result)
 
-    def effects_post_actions(self, result):
+    def effects_post_actions(self, result: Image.Image):
         if state.selected_mask_img is None:
             state.image = result
             state.draw = ImageDraw.Draw(state.image)
