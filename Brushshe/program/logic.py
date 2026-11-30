@@ -32,7 +32,6 @@ class BrushsheLogic(Addons):
 
         self.undo_stack = deque(maxlen=config.getint("Brushshe", "undo_levels"))
         self.redo_stack = deque(maxlen=config.getint("Brushshe", "undo_levels"))
-        self.grid_step = config.getint("Brushshe", "grid_step")
         self.autosave_var = ctk.BooleanVar(value=config.getboolean("Brushshe", "autosave"))
         self.use_title_menu = ctk.BooleanVar(value=config.getboolean("Brushshe", "use_title_menu"))
         self.hide_left_toolbar = ctk.BooleanVar(value=config.getboolean("Brushshe", "hide_left_toolbar"))
@@ -44,7 +43,6 @@ class BrushsheLogic(Addons):
 
         self.current_file = None
         self.current_font = "Open Sans"
-        self.is_grid_visible = False
         self.gradient_fill_dict = {_(direction): direction for direction in directions}
 
         themes_folder = Path(resource("assets/themes"))

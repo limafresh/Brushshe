@@ -8,6 +8,7 @@ import time
 from core.bhcomposer import BhComposer
 from customtkinter import CTkCanvas
 from PIL import Image, ImageTk
+from utils.config_loader import config
 
 from . import state
 
@@ -21,6 +22,9 @@ class CanvasOperations:
         self.canvas_tail_size = 128
         # If None - no crop, if set - need check out of crop.
         self.canvas_tails_area = None
+
+        self.grid_step = config.getint("Brushshe", "grid_step")
+        self.is_grid_visible = False
 
         self.composer = BhComposer(0, 0)  # Empty init.
         self.composer.mask_type = 0  # Type: 0 - fill, 1 - ants
