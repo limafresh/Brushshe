@@ -78,8 +78,8 @@ class BrushsheGui(ctk.CTk):
         # --- Image menu ---
         image_menu = menu.add_cascade(_("Image"))
         image_dropdown = CustomDropdownMenu(widget=image_menu)
-        image_dropdown.add_option(option=_("Rotate right"), command=lambda: self.logic.rotate(-90))
-        image_dropdown.add_option(option=_("Rotate left"), command=lambda: self.logic.rotate(90))
+        image_dropdown.add_option(option=_("Rotate right"), command=lambda: self.logic.image_ops.rotate(-90))
+        image_dropdown.add_option(option=_("Rotate left"), command=lambda: self.logic.image_ops.rotate(90))
         image_dropdown.add_separator()
         image_dropdown.add_option(option=_("Change size"), command=self.open_change_size_dialog)
         image_dropdown.add_separator()
@@ -150,10 +150,14 @@ class BrushsheGui(ctk.CTk):
         )
         frame_icon = ctk.CTkImage(Image.open(resource("assets/icons/frame.png")), size=tools_icon_size)
         tools_dropdown.add_option(
-            option=_("Frames"), image=frame_icon, command=lambda: windows.Frames(self.iconpath, self.logic.apply_frame)
+            option=_("Frames"),
+            image=frame_icon,
+            command=lambda: windows.Frames(self.iconpath, self.logic.image_ops.apply_frame),
         )
         tools_dropdown.add_separator()
-        tools_dropdown.add_option(option=_("Remove white background"), command=self.logic.remove_white_background)
+        tools_dropdown.add_option(
+            option=_("Remove white background"), command=lambda: self.logic.image_ops.remove_white_background
+        )
 
         # --- My gallery menu ---
         menu.add_cascade(_("My Gallery"), command=lambda: windows.Gallery(self.iconpath, self.logic.open_image))
@@ -286,7 +290,7 @@ class BrushsheGui(ctk.CTk):
         self.size_button.pack(side="right", padx=1)
 
     def add_bindings(self):
-        self.canvas.bind("<Button-3>", self.logic.eyedropper)
+        self.canvas.bind("<Button-3>", self.logic.image_ops.eyedropper)
 
         self.canvas.bind("<Button-2>", self.canvas.begin_moving_canvas)
         self.canvas.bind("<B2-Motion>", self.canvas.continue_moving_canvas)
@@ -327,5 +331,9 @@ class BrushsheGui(ctk.CTk):
 
     def open_change_size_dialog(self):
         windows.ChangeSizeDialog(
-            self, self.iconpath, self.logic.image, self.logic.crop_picture, self.logic.scale_picture
+            self,
+            self.iconpath,
+            self.canvas.image,
+            self.logic.image_ops.crop_picture,
+            self.logic.image_ops.scale_picture,
         )

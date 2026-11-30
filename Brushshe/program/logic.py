@@ -14,10 +14,9 @@ from uuid import uuid4
 import customtkinter as ctk
 import logic
 from constants import Constants
-from core.bhbrush import bh_draw_line
 from core.gradient_fill import directions
 from logic import state
-from PIL import Image, ImageChops, ImageDraw, ImageEnhance, ImageFilter, ImageGrab, ImageOps, ImageStat, ImageTk
+from PIL import Image, ImageChops, ImageDraw, ImageTk
 from ui import AskColor, messagebox
 from utils.common import resource
 from utils.config_loader import config, config_file_path
@@ -61,16 +60,19 @@ class BrushsheLogic(Addons):
         self.new_picture(state.bg_color)
 
         self.tool_ops = logic.ToolOperations(self.ui.canvas, self.ui.tool_config_docker)
+        self.image_ops = logic.ImageOperations(
+            self.ui.canvas, self.tool_ops.get_tool_main_color, self.record_action, self.update_size, self.change_color
+        )
         self.paint_tools = logic.PaintTools(
             self.ui.canvas,
             self.tool_ops.set_tool,
-            self.draw_line,
+            self.image_ops.draw_line,
             self.record_action,
         )
         self.shapes = logic.Shapes(
             self.ui.canvas,
             self.tool_ops.set_tool,
-            self.get_contrast_color,
+            self.image_ops.get_contrast_color,
             self.tool_ops.get_tool_main_color,
             self.record_action,
         )
@@ -78,7 +80,7 @@ class BrushsheLogic(Addons):
             self.ui.canvas,
             self.tool_ops.set_tool,
             self.record_action,
-            self.crop_picture,
+            self.image_ops.crop_picture,
         )
         self.selection = logic.Selection(self.ui.canvas, self.tool_ops.set_tool)
 
@@ -131,6 +133,9 @@ class BrushsheLogic(Addons):
 
     def force_resize_canvas(self):
         self.ui.canvas.force_resize_canvas()
+        self.update_size()
+
+    def update_size(self):
         self.ui.size_button.configure(text=f"{self.ui.canvas.image.width}x{self.ui.canvas.image.height}")
 
     def brush(self):
@@ -229,54 +234,6 @@ class BrushsheLogic(Addons):
         self.undo_stack.append(self.ui.canvas.image.copy())
         if self.autosave_var.get() and self.current_file is not None:
             self.save_current(autosave=True)
-
-    def draw_line(self, x1, y1, x2, y2):
-        color = self.tool_ops.get_tool_main_color()
-
-        if self.ui.canvas.selected_mask_img is None:
-            bh_draw_line(state.draw, x1, y1, x2, y2, color, state.tool_size, state.brush_shape, state.current_tool)
-        else:
-            tmp_image = self.ui.canvas.image.copy()
-            tmp_draw = ImageDraw.Draw(tmp_image)
-            bh_draw_line(tmp_draw, x1, y1, x2, y2, color, state.tool_size, state.brush_shape, state.current_tool)
-            self.ui.canvas.image.paste(tmp_image, (0, 0), self.ui.canvas.selected_mask_img)
-            del tmp_image
-
-    def crop_picture(self, x1, y1, x2, y2, event=None):
-        new_width = x2 - x1
-        new_height = y2 - y1
-
-        if self.ui.canvas.image.mode == "RGBA":
-            new_image = Image.new("RGBA", (new_width, new_height), "#00000000")
-            new_image.paste(self.ui.canvas.image, (-x1, -y1), self.ui.canvas.image)
-        else:
-            new_image = Image.new("RGB", (new_width, new_height), state.bg_color)
-            new_image.paste(self.ui.canvas.image, (-x1, -y1))
-        self.ui.canvas.image = new_image
-        state.draw = ImageDraw.Draw(self.ui.canvas.image)
-
-        self.ui.canvas.selected_mask_img = None
-
-        self.force_resize_canvas()
-        self.update_canvas()
-
-        self.record_action()
-
-    def scale_picture(self, new_width: int, new_height: int):
-        scaled_image = self.ui.canvas.image.resize((new_width, new_height), Image.NEAREST)
-        self.ui.canvas.image = scaled_image
-        self.picture_postconfigure()
-
-    def eyedropper(self, event):
-        x, y = self.canvas_to_pict_xy(event.x, event.y)
-
-        color = self.ui.canvas.image.getpixel((x, y))
-        if isinstance(color, tuple):
-            color = color[:3]
-        obtained_color = "#{:02x}{:02x}{:02x}".format(*color)
-
-        state.brush_color = obtained_color
-        self.ui.brush_palette.main_color = obtained_color
 
     def open_from_file(self):
         file_path = filedialog.askopenfilename(title=_("Open from file"), filetypes=Constants.OPEN_IMG_FILETYPES)
@@ -415,7 +372,7 @@ class BrushsheLogic(Addons):
             state.bg_color = "white"
             self.ui.canvas.image = Image.open(openimage)
             self.saved_copy = self.ui.canvas.image.copy()
-            self.picture_postconfigure()
+            self.image_ops.picture_postconfigure()
 
             self.ui.canvas.selected_mask_img = None
 
@@ -428,69 +385,19 @@ class BrushsheLogic(Addons):
         except Exception as e:
             messagebox.open_file_error(e)
 
-    def rotate(self, degree: int):
-        rotated_image = self.ui.canvas.image.rotate(degree, expand=True)
-        self.ui.canvas.image = rotated_image
-        self.picture_postconfigure()
-
-    def remove_white_background(self):
-        transparent_bg_img = self.ui.canvas.image.convert("RGBA")
-        datas = transparent_bg_img.getdata()
-
-        new_data = []
-        for item in datas:
-            if item[0] > 240 and item[1] > 240 and item[2] > 240:
-                new_data.append((0, 0, 0, 0))  # Lines with zeroes compressed better.
-            else:
-                new_data.append(item)
-
-        transparent_bg_img.putdata(new_data)
-        self.ui.canvas.image = transparent_bg_img
-        self.picture_postconfigure()
-
-    def replace_picture(self, image: Image.Image):
-        self.ui.canvas.image = image
-        self.picture_postconfigure()
-
-    def picture_postconfigure(self):
-        self.ui.canvas.delete("tools")
-
-        state.draw = ImageDraw.Draw(self.ui.canvas.image)
-
-        self.ui.canvas.xview_moveto(0)
-        self.ui.canvas.yview_moveto(0)
-
-        self.force_resize_canvas()
-        self.update_canvas()
-
-        self.record_action()
-
     def paste_image_from_clipboard(self):
         try:
-            pasted_img = ImageGrab.grabclipboard()
-            state.bg_color = "white"
-            self.ui.canvas.image = pasted_img
-            self.picture_postconfigure()
+            self.image_ops.paste_from_clipboard()
         except Exception as e:
             messagebox.paste_error(e)
 
-    def get_contrast_color(self) -> str:
-        stat = ImageStat.Stat(self.ui.canvas.image)
-        r, g, b = stat.mean[:3]
-        contrast_color = "#232323" if (r + g + b) / 3 > 127 else "#e8e8e8"
-
-        return contrast_color
-
-    def set_current_sticker(self, sticker_image: Image.Image | None = None):  # Choose a sticker
-        if sticker_image:
-            self.last_sticker_image = sticker_image
-
+    def set_current_sticker(self, sticker_image: Image.Image | None = None):
         if not self.is_sticker_use_real_size.get():
             self.tool_ops.set_tool("sticker", _("Stickers"), Constants.STICKER_SIZE, 10, 250, "cross")
-            self.edit_tools.insert_simple(self.last_sticker_image)
+            self.edit_tools.insert_simple(sticker_image)
         else:
             self.tool_ops.set_tool("real size sticker", _("Stickers"), 100, 1, 500, "cross", True)
-            self.edit_tools.insert_simple(self.last_sticker_image)
+            self.edit_tools.insert_simple(sticker_image)
 
         ctk.CTkCheckBox(
             self.ui.tool_config_docker,
@@ -499,51 +406,17 @@ class BrushsheLogic(Addons):
             command=self.set_current_sticker,
         ).pack(side="left", padx=5)
 
-    def apply_frame(self, frame: Image.Image):
-        resized_frame = frame.resize((self.ui.canvas.image.width, self.ui.canvas.image.height))
-        self.ui.canvas.image.paste(resized_frame, (0, 0), resized_frame)
-        self.update_canvas()
-        self.record_action()
-
     def effects(self):
         self.tool_ops.set_tool("effects", _("Effects"), 10, 1, 20, "circle")
 
-        self.effects_optionmenu = ctk.CTkOptionMenu(
+        effects_optionmenu = ctk.CTkOptionMenu(
             self.ui.tool_config_docker, values=[_(value) for value in Constants.EFFECTS_VALUES]
         )
-        self.effects_optionmenu.pack(side="left", padx=5)
+        effects_optionmenu.pack(side="left", padx=5)
 
-        ctk.CTkButton(self.ui.tool_config_docker, text="OK", width=35, command=self._apply_effect).pack(
-            side="left", padx=1
-        )
-
-    def _apply_effect(self):
-        effect_value = self.effects_optionmenu.get()
-
-        if effect_value == _("Blur"):
-            result = self.ui.canvas.image.copy().filter(ImageFilter.GaussianBlur(radius=state.tool_size))
-        elif effect_value == _("Detail"):
-            result = ImageEnhance.Sharpness(self.ui.canvas.image.copy()).enhance(state.tool_size)
-        elif effect_value == _("Contour"):
-            result = self.ui.canvas.image.copy().filter(ImageFilter.CONTOUR)
-        elif effect_value == _("Grayscale"):
-            result = ImageOps.grayscale(self.ui.canvas.image.copy())
-        elif effect_value == _("Mirror"):
-            result = ImageOps.mirror(self.ui.canvas.image.copy())
-        elif effect_value == _("Metal"):
-            result = self.ui.canvas.image.copy().filter(ImageFilter.EMBOSS)
-        elif effect_value == _("Inversion"):
-            result = ImageOps.invert(self.ui.canvas.image.copy())
-        elif effect_value == _("Brightness"):
-            result = ImageEnhance.Brightness(self.ui.canvas.image.copy()).enhance(state.tool_size / 10)
-        elif effect_value == _("Contrast"):
-            result = ImageEnhance.Contrast(self.ui.canvas.image.copy()).enhance(state.tool_size / 10)
-
-        if self.ui.canvas.selected_mask_img is None:
-            self.ui.canvas.image = result
-            state.draw = ImageDraw.Draw(self.ui.canvas.image)
-        else:
-            self.ui.canvas.image.paste(result, (0, 0), self.ui.canvas.selected_mask_img)
-
-        self.update_canvas()
-        self.record_action()
+        ctk.CTkButton(
+            self.ui.tool_config_docker,
+            text="OK",
+            width=35,
+            command=lambda: self.image_ops.apply_effect(effects_optionmenu.get()),
+        ).pack(side="left", padx=1)
