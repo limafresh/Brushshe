@@ -18,13 +18,14 @@ def shorten_filename(filename: str, max_length: int = 20) -> str:
         return filename
 
 
-def rgb_tuple_to_rgba_tuple(color, alpha: int):
+def rgb_tuple_to_rgba_tuple(color: tuple[int, int, int], alpha: int) -> tuple[int, int, int, int]:
     try:
-        res = (color[0], color[1], color[2], alpha)
+        result = (color[0], color[1], color[2], alpha)
     except Exception:
         print("Error: Wrong color.")
-        res = (0, 0, 0, 0)
-    return res
+        result = (0, 0, 0, 0)
+
+    return result
 
 
 def color_diff(color1: float | tuple[int, ...], color2: float | tuple[int, ...]) -> float:
