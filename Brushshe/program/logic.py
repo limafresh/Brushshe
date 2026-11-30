@@ -15,7 +15,6 @@ import customtkinter as ctk
 import logic
 from constants import Constants
 from core.bhbrush import bh_draw_line
-from core.bhcomposer import BhComposer
 from core.gradient_fill import directions
 from logic import state
 from PIL import Image, ImageChops, ImageDraw, ImageEnhance, ImageFilter, ImageGrab, ImageOps, ImageStat, ImageTk
@@ -25,10 +24,9 @@ from utils.config_loader import config, config_file_path
 from utils.translator import _
 
 from .addons import Addons
-from .canvas import CanvasOperations
 
 
-class BrushsheLogic(CanvasOperations, Addons):
+class BrushsheLogic(Addons):
     def __init__(self, ui):
         self.ui = ui
 
@@ -43,15 +41,6 @@ class BrushsheLogic(CanvasOperations, Addons):
         self.is_sticker_use_real_size = ctk.BooleanVar(value=False)
         self.is_insert_smoothing = ctk.BooleanVar(value=False)
         self.is_reset_settings_after_exiting = ctk.BooleanVar(value=False)
-
-        # Max tail can not be more 4 MB = 1024 (width) x 1024 (height) x 4 (rgba).
-        # canvas_tail_size: Max = 1024. Default = 128. Min = 16.
-        self.canvas_tail_size = 128
-        # If None - no crop, if set - need check out of crop.
-        self.canvas_tails_area = None
-
-        self.composer = BhComposer(0, 0)  # Empty init.
-        self.composer.mask_type = 0  # Type: 0 - fill, 1 - ants
 
         self.current_file = None
         self.current_font = "Open Sans"
@@ -68,6 +57,9 @@ class BrushsheLogic(CanvasOperations, Addons):
                 folder.mkdir(parents=True)
 
     def after_gui_build(self):
+        self.canvas_to_pict_xy = self.canvas_ops.canvas_to_pict_xy
+        self.update_canvas = self.canvas_ops.update_canvas
+
         self.new_picture(state.bg_color, first_time=True)
 
         self.tool_ops = logic.ToolOperations(self.ui.canvas, self.ui.tool_config_docker)
@@ -97,7 +89,7 @@ class BrushsheLogic(CanvasOperations, Addons):
             self.crop_picture,
         )
         self.selection = logic.Selection(
-            self.ui.canvas, self.tool_ops.set_tool, self.canvas_to_pict_xy, self.update_canvas, self.composer
+            self.ui.canvas, self.tool_ops.set_tool, self.canvas_to_pict_xy, self.update_canvas, self.canvas_ops.composer
         )
 
         tools_dict = {
@@ -141,6 +133,15 @@ class BrushsheLogic(CanvasOperations, Addons):
 
         if len(sys.argv) > 1:
             self.open_image(sys.argv[1])
+
+    def on_window_resize(self, event):
+        # Update canvas after any resize window.
+        if state.zoom >= 1 and hasattr(self.ui, "canvas"):
+            self.update_canvas()
+
+    def force_resize_canvas(self):
+        self.canvas_ops.force_resize_canvas()
+        self.ui.size_button.configure(text=f"{state.image.width}x{state.image.height}")
 
     def brush(self):
         self.paint_tools.brush()
@@ -370,8 +371,10 @@ class BrushsheLogic(CanvasOperations, Addons):
         self.ui.canvas.yview_moveto(0)
 
         if first_time:
-            self.img_tk = ImageTk.PhotoImage(state.image)
-            self.canvas_image = self.ui.canvas.create_image(0, 0, anchor=ctk.NW, image=self.img_tk)
+            self.canvas_ops.img_tk = ImageTk.PhotoImage(state.image)
+            self.canvas_ops.canvas_image = self.ui.canvas.create_image(
+                0, 0, anchor=ctk.NW, image=self.canvas_ops.img_tk
+            )
         else:
             pass
 
