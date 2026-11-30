@@ -312,8 +312,6 @@ class BrushsheGui(ctk.CTk):
         self.bind("<Key-braceleft>", lambda e: self.logic.tool_ops.change_tool_size_bind(e, -10))
         self.bind("<Key-braceright>", lambda e: self.logic.tool_ops.change_tool_size_bind(e, 10))
 
-        self.bind("<Key>", self.logic.key_handler)
-
         # Scroll on mouse
         # Windows
         self.canvas.bind("<MouseWheel>", self.canvas.scroll_on_canvasy)

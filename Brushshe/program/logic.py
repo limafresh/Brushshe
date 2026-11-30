@@ -209,30 +209,6 @@ class BrushsheLogic(Addons):
         segemented_button.set({"circle": "●", "square": "■"}[state.brush_shape])
         segemented_button.pack(side="left", padx=5)
 
-    # Keybinding without locale.
-    def key_handler(self, event):
-        if state.current_tool != "text":
-            # Do not use with origin .bind() for equivalent key binds. Only or that, or this.
-
-            # Debug
-            # print(event.char, event.keycode, event.state)
-
-            shift = bool(event.state & 1)
-            ctrl = bool(event.state & 4)
-            alt_l = bool(event.state & 8)
-            alt_r = bool(event.state & 128)
-            alt = bool(alt_l or alt_r)
-            # All else modifiers was ignored.
-
-            if shift is False and ctrl is False and alt is False and event.keycode == 53:  # Key-x
-                self.flip_brush_colors()
-
-            if shift is False and ctrl is False and alt is False and event.keycode == 56:  # Key-b
-                self.brush()
-
-            if shift is False and ctrl is False and alt is False and event.keycode == 26:  # Key-e
-                self.eraser()
-
     def when_closing(self):
         if (
             self.saved_copy.mode != self.ui.canvas.image.mode
