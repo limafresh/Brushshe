@@ -3,7 +3,6 @@
 # file, You can obtain one at https://mozilla.org/MPL/2.0/.
 
 from . import state as state
-from .canvas_operations import CanvasOperations as CanvasOperations
 from .edit_tools import EditTools as EditTools
 from .paint_tools import PaintTools as PaintTools
 from .panels import Panels as Panels

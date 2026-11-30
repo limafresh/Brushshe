@@ -8,9 +8,9 @@ from unittest.mock import patch
 
 import customtkinter as ctk
 import windows
-from logic import CanvasOperations, generate_inverted_icon
+from logic import generate_inverted_icon
 from PIL import Image, ImageTk
-from ui import BrushPalette, Tooltip, messagebox
+from ui import BrCanvas, BrushPalette, Tooltip, messagebox
 from ui.CTkMenuBar import CTkMenuBar, CTkTitleMenu, CustomDropdownMenu
 from utils.common import resource
 from utils.translator import _
@@ -91,12 +91,12 @@ class BrushsheGui(ctk.CTk):
         # --- View menu ---
         view_menu = menu.add_cascade(_("View"))
         view_dropdown = CustomDropdownMenu(widget=view_menu)
-        view_dropdown.add_option(option=_("Zoom In"), command=lambda: self.logic.canvas_ops.zoom_in())
-        view_dropdown.add_option(option=_("Zoom Out"), command=lambda: self.logic.canvas_ops.zoom_out())
+        view_dropdown.add_option(option=_("Zoom In"), command=lambda: self.canvas.zoom_in())
+        view_dropdown.add_option(option=_("Zoom Out"), command=lambda: self.canvas.zoom_out())
         view_dropdown.add_separator()
-        view_dropdown.add_option(option=_("Reset"), command=lambda: self.logic.canvas_ops.reset_zoom())
+        view_dropdown.add_option(option=_("Reset"), command=lambda: self.canvas.reset_zoom())
         view_dropdown.add_separator()
-        view_dropdown.add_option(option=_("Toggle grid"), command=lambda: self.logic.canvas_ops.toggle_grid())
+        view_dropdown.add_option(option=_("Toggle grid"), command=lambda: self.canvas.toggle_grid())
 
         # --- Tools menu ---
         tools_menu = menu.add_cascade(_("Tools"))
@@ -254,7 +254,7 @@ class BrushsheGui(ctk.CTk):
         h_scrollbar = ctk.CTkScrollbar(canvas_frame_main, orientation="horizontal")
         h_scrollbar.pack(side="bottom", fill="x")
 
-        self.canvas = ctk.CTkCanvas(
+        self.canvas = BrCanvas(
             canvas_frame_main,
             yscrollcommand=v_scrollbar.set,
             xscrollcommand=h_scrollbar.set,
@@ -262,9 +262,8 @@ class BrushsheGui(ctk.CTk):
         self.canvas.pack(side="top", anchor="center", expand=True)
         self.canvas.configure(highlightcolor=self.canvas.cget("highlightbackground"))
 
-        self.logic.canvas_ops = CanvasOperations(self.canvas)
-        v_scrollbar.configure(command=self.logic.canvas_ops.v_scrollbar_command)
-        h_scrollbar.configure(command=self.logic.canvas_ops.h_scrollbar_command)
+        v_scrollbar.configure(command=self.canvas.v_scrollbar_command)
+        h_scrollbar.configure(command=self.canvas.h_scrollbar_command)
 
     def build_bottom_bar(self):
         bottom_bar = ctk.CTkFrame(self, corner_radius=0)
@@ -289,8 +288,8 @@ class BrushsheGui(ctk.CTk):
     def add_bindings(self):
         self.canvas.bind("<Button-3>", self.logic.eyedropper)
 
-        self.canvas.bind("<Button-2>", self.logic.canvas_ops.begin_moving_canvas)
-        self.canvas.bind("<B2-Motion>", self.logic.canvas_ops.continue_moving_canvas)
+        self.canvas.bind("<Button-2>", self.canvas.begin_moving_canvas)
+        self.canvas.bind("<B2-Motion>", self.canvas.continue_moving_canvas)
 
         self.bind("<Control-z>", lambda e: self.logic.undo())
         self.bind("<Control-y>", lambda e: self.logic.redo())
@@ -305,8 +304,8 @@ class BrushsheGui(ctk.CTk):
         self.bind("<Control-b>", lambda e: self.logic.brush())
         self.bind("<Control-e>", lambda e: self.logic.eraser())
 
-        self.bind("<Key-equal>", lambda e: self.logic.canvas_ops.zoom_in(e))
-        self.bind("<Key-minus>", lambda e: self.logic.canvas_ops.zoom_out(e))
+        self.bind("<Key-equal>", lambda e: self.canvas.zoom_in(e))
+        self.bind("<Key-minus>", lambda e: self.canvas.zoom_out(e))
 
         self.bind("<Key-bracketleft>", lambda e: self.logic.tool_ops.change_tool_size_bind(e, -1))
         self.bind("<Key-bracketright>", lambda e: self.logic.tool_ops.change_tool_size_bind(e, 1))
@@ -317,13 +316,13 @@ class BrushsheGui(ctk.CTk):
 
         # Scroll on mouse
         # Windows
-        self.canvas.bind("<MouseWheel>", self.logic.canvas_ops.scroll_on_canvasy)
-        self.canvas.bind("<Shift-MouseWheel>", self.logic.canvas_ops.scroll_on_canvasx)
+        self.canvas.bind("<MouseWheel>", self.canvas.scroll_on_canvasy)
+        self.canvas.bind("<Shift-MouseWheel>", self.canvas.scroll_on_canvasx)
         # Linux
-        self.canvas.bind("<Button-4>", self.logic.canvas_ops.scroll_on_canvasy)
-        self.canvas.bind("<Button-5>", self.logic.canvas_ops.scroll_on_canvasy)
-        self.canvas.bind("<Shift-Button-4>", self.logic.canvas_ops.scroll_on_canvasx)
-        self.canvas.bind("<Shift-Button-5>", self.logic.canvas_ops.scroll_on_canvasx)
+        self.canvas.bind("<Button-4>", self.canvas.scroll_on_canvasy)
+        self.canvas.bind("<Button-5>", self.canvas.scroll_on_canvasy)
+        self.canvas.bind("<Shift-Button-4>", self.canvas.scroll_on_canvasx)
+        self.canvas.bind("<Shift-Button-5>", self.canvas.scroll_on_canvasx)
 
         # Resize window (and canvas)
         self.bind("<Configure>", self.logic.on_window_resize, add="+")

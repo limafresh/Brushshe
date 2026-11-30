@@ -5,9 +5,8 @@
 import time
 from collections.abc import Callable
 
-from core.bhcomposer import BhComposer
-from customtkinter import CTkCanvas
 from PIL import Image, ImageDraw, ImageOps
+from ui import BrCanvas
 from utils import common
 from utils.translator import _
 
@@ -16,25 +15,15 @@ from .rect_selector import RectSelector
 
 
 class Selection:
-    def __init__(
-        self,
-        canvas: CTkCanvas,
-        set_tool: Callable,
-        canvas_to_pict_xy: Callable,
-        update_canvas: Callable,
-        composer: BhComposer,
-    ):
+    def __init__(self, canvas: BrCanvas, set_tool: Callable):
         self.canvas = canvas
         self.set_tool = set_tool
-        self.canvas_to_pict_xy = canvas_to_pict_xy
-        self.update_canvas = update_canvas
-        self.composer = composer
 
         self.timer_mask_time_for_update = 200  # ms
         self.timer_mask_last_update = 0
         self.timer_mask_update = self.canvas.after(self.timer_mask_time_for_update, self._mask_update)
 
-        self.selector = RectSelector(self.canvas, self.canvas_to_pict_xy, "tools")
+        self.selector = RectSelector(self.canvas, "tools")
 
     def select_by_shape(self, shape: str = "rectangle"):
         self.set_tool("select", _("Select"), None, None, None, "cross")
@@ -61,10 +50,10 @@ class Selection:
             return
         x1, y1, x2, y2 = result
 
-        x_max = state.image.width - 1
-        y_max = state.image.height - 1
+        x_max = self.canvas.image.width - 1
+        y_max = self.canvas.image.height - 1
 
-        draw = ImageDraw.Draw(state.selected_mask_img)
+        draw = ImageDraw.Draw(self.canvas.selected_mask_img)
 
         if self._mode == "replace":
             draw.rectangle([0, 0, x_max, y_max], fill="black")
@@ -74,8 +63,8 @@ class Selection:
         else:  # add or replace
             draw.rectangle([x1, y1, x2, y2], fill="white")
 
-        self.composer.set_force_update_mask()
-        self.update_canvas()
+        self.canvas.composer.set_force_update_mask()
+        self.canvas.update_canvas()
 
     def select_by_polygon(self):
         self.set_tool("select", _("Select"), None, None, None, "cross")
@@ -101,12 +90,12 @@ class Selection:
         if type == "click":
             self._select_init_mask()
 
-        x, y = self.canvas_to_pict_xy(event.x, event.y)
+        x, y = self.canvas.to_pict_xy(event.x, event.y)
         x = int(x)
         y = int(y)
 
-        x_max = state.image.width - 1
-        y_max = state.image.height - 1
+        x_max = self.canvas.image.width - 1
+        y_max = self.canvas.image.height - 1
 
         x = max(x, 0)
         x = min(x, x_max)
@@ -139,10 +128,10 @@ class Selection:
 
         self.canvas.delete("tools")
 
-        x_max = state.image.width - 1
-        y_max = state.image.height - 1
+        x_max = self.canvas.image.width - 1
+        y_max = self.canvas.image.height - 1
 
-        draw = ImageDraw.Draw(state.selected_mask_img)
+        draw = ImageDraw.Draw(self.canvas.selected_mask_img)
 
         if self._mode == "replace":
             draw.rectangle([0, 0, x_max, y_max], fill="black")
@@ -154,8 +143,8 @@ class Selection:
 
         self.xy_list = None
 
-        self.composer.set_force_update_mask()
-        self.update_canvas()
+        self.canvas.composer.set_force_update_mask()
+        self.canvas.update_canvas()
 
     def _select_by_polygon_key_backspace(self, event):
         if self.xy_list is None:
@@ -187,34 +176,34 @@ class Selection:
             x_begin = self.xy_list[0]
             y_begin = self.xy_list[1]
             self.canvas.create_line(
-                int(self.xy_list[xy_len - 2] * state.zoom),
-                int(self.xy_list[xy_len - 1] * state.zoom),
-                int(x * state.zoom),
-                int(y * state.zoom),
+                int(self.xy_list[xy_len - 2] * self.canvas.zoom),
+                int(self.xy_list[xy_len - 1] * self.canvas.zoom),
+                int(x * self.canvas.zoom),
+                int(y * self.canvas.zoom),
                 fill="black",
                 width=1,
                 tag="tools",
             )
             self.canvas.create_line(
-                int(self.xy_list[xy_len - 2] * state.zoom),
-                int(self.xy_list[xy_len - 1] * state.zoom),
-                int(x * state.zoom),
-                int(y * state.zoom),
+                int(self.xy_list[xy_len - 2] * self.canvas.zoom),
+                int(self.xy_list[xy_len - 1] * self.canvas.zoom),
+                int(x * self.canvas.zoom),
+                int(y * self.canvas.zoom),
                 fill="white",
                 width=1,
                 tag="tools",
                 dash=(5, 5),
             )
             if xy_len >= 4:
-                tmp_xy_list = [int(x * state.zoom) for x in self.xy_list]
+                tmp_xy_list = [int(x * self.canvas.zoom) for x in self.xy_list]
                 self.canvas.create_line(tmp_xy_list, fill="black", width=1, tag="tools")
                 self.canvas.create_line(tmp_xy_list, fill="white", width=1, tag="tools", dash=(5, 5))
 
         self.canvas.create_rectangle(
-            int(x_begin * state.zoom + self.delta),
-            int(y_begin * state.zoom + self.delta),
-            int(x_begin * state.zoom - self.delta),
-            int(y_begin * state.zoom - self.delta),
+            int(x_begin * self.canvas.zoom + self.delta),
+            int(y_begin * self.canvas.zoom + self.delta),
+            int(x_begin * self.canvas.zoom - self.delta),
+            int(y_begin * self.canvas.zoom - self.delta),
             outline="black",
             fill="white",
             width=1,
@@ -239,19 +228,19 @@ class Selection:
 
         self._select_init_mask()
 
-        x, y = self.canvas_to_pict_xy(event.x, event.y)
+        x, y = self.canvas.to_pict_xy(event.x, event.y)
         x = int(x)
         y = int(y)
 
-        x_max = state.image.width - 1
-        y_max = state.image.height - 1
+        x_max = self.canvas.image.width - 1
+        y_max = self.canvas.image.height - 1
 
         x = max(x, 0)
         x = min(x, x_max)
         y = max(y, 0)
         y = min(y, y_max)
 
-        draw = ImageDraw.Draw(state.selected_mask_img)
+        draw = ImageDraw.Draw(self.canvas.selected_mask_img)
 
         if self._mode == "replace":
             draw.rectangle([0, 0, x_max, y_max], fill=0)
@@ -262,8 +251,8 @@ class Selection:
             fill_color = 255
 
         if not fill_limit:
-            pixels_mask = state.selected_mask_img.load()
-            pixels_image = state.image.load()
+            pixels_mask = self.canvas.selected_mask_img.load()
+            pixels_image = self.canvas.image.load()
 
             assert pixels_image is not None
 
@@ -281,85 +270,88 @@ class Selection:
                     except (ValueError, IndexError):
                         pass
         else:
-            self._floodfill_mask(state.image, state.selected_mask_img, (x, y), fill_color)
+            self._floodfill_mask(self.canvas.image, self.canvas.selected_mask_img, (x, y), fill_color)
 
-        self.composer.set_force_update_mask()
-        self.update_canvas()
+        self.canvas.composer.set_force_update_mask()
+        self.canvas.update_canvas()
 
     def _invert_mask(self):
         self._select_init_mask()
 
-        tmp_mask_img = ImageOps.invert(state.selected_mask_img)
-        state.selected_mask_img = tmp_mask_img
+        tmp_mask_img = ImageOps.invert(self.canvas.selected_mask_img)
+        self.canvas.selected_mask_img = tmp_mask_img
         del tmp_mask_img
 
-        self.composer.set_force_update_mask()
-        self.update_canvas()
+        self.canvas.composer.set_force_update_mask()
+        self.canvas.update_canvas()
 
     def select_all(self):
         self._select_init_mask()
 
-        x_max = state.image.width - 1
-        y_max = state.image.height - 1
-        draw = ImageDraw.Draw(state.selected_mask_img)
+        x_max = self.canvas.image.width - 1
+        y_max = self.canvas.image.height - 1
+        draw = ImageDraw.Draw(self.canvas.selected_mask_img)
         draw.rectangle([0, 0, x_max, y_max], fill=255)
 
-        self.composer.set_force_update_mask()
-        self.update_canvas()
+        self.canvas.composer.set_force_update_mask()
+        self.canvas.update_canvas()
 
     def _select_init_mask(self):
-        if self.composer is None:
+        if self.canvas.composer is None:
             return
 
-        if state.selected_mask_img is None:
-            state.selected_mask_img = Image.new("L", (state.image.width, state.image.height), "white")
-        if state.selected_mask_img.width != state.image.width or state.selected_mask_img.height != state.image.height:
-            state.selected_mask_img = Image.new("L", (state.image.width, state.image.height), "white")
+        if self.canvas.selected_mask_img is None:
+            self.canvas.selected_mask_img = Image.new("L", (self.canvas.image.width, self.canvas.image.height), "white")
+        if (
+            self.canvas.selected_mask_img.width != self.canvas.image.width
+            or self.canvas.selected_mask_img.height != self.canvas.image.height
+        ):
+            self.canvas.selected_mask_img = Image.new("L", (self.canvas.image.width, self.canvas.image.height), "white")
 
     def deselect_all(self):
-        state.selected_mask_img = None
-        self.composer.mask_img = None
+        self.canvas.selected_mask_img = None
+        self.canvas.composer.mask_img = None
 
-        self.composer.set_force_update_mask()
-        self.update_canvas()
+        self.canvas.composer.set_force_update_mask()
+        self.canvas.update_canvas()
 
     # Timer for musk
     def _mask_update(self):
         mm_time = int(time.time() * 1000)
 
         if (
-            self.composer.mask_type != 0
-            and state.selected_mask_img is not None
+            self.canvas.composer.mask_type != 0
+            and self.canvas.selected_mask_img is not None
             and self.timer_mask_last_update + 500 < mm_time
         ):
             # self.timer_mask_last_update = mm_time
 
-            self.composer.inc_ants_position()
-            self.update_canvas()
+            self.canvas.composer.inc_ants_position()
+            self.canvas.update_canvas()
             # print("DEBUG: ants update: {}".format(mm_time))
 
         # Repeat timer
         self.timer_mask_update = self.canvas.after(self.timer_mask_time_for_update, self._mask_update)
 
     def set_mask_type(self, type: int = 0):
-        self.composer.mask_type = type
+        self.canvas.composer.mask_type = type
         # self.timer_mask_last_update = int(time.time() * 1000)
 
-        self.composer.set_force_update_mask()
-        self.update_canvas()
+        self.canvas.composer.set_force_update_mask()
+        self.canvas.update_canvas()
 
     def delete_selected(self):
-        if state.selected_mask_img is None:
+        if self.canvas.selected_mask_img is None:
             return
 
         bg_color = state.bg_color
-        if state.image.mode == "RGBA":
+        if self.canvas.image.mode == "RGBA":
             bg_color = (0, 0, 0, 0)
-        tmp_img = Image.new(state.image.mode, (state.image.width, state.image.height), bg_color)
-        state.image.paste(tmp_img, (0, 0), state.selected_mask_img)
+        tmp_img = Image.new(self.canvas.image.mode, (self.canvas.image.width, self.canvas.image.height), bg_color)
+        self.canvas.image.paste(tmp_img, (0, 0), self.canvas.selected_mask_img)
         del tmp_img
         self.record_action()
-        self.update_canvas()
+        self.canvas.update_canvas()
 
     def _floodfill_mask(
         self,

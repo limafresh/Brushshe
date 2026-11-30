@@ -5,8 +5,8 @@
 import math
 from collections.abc import Callable
 
-from customtkinter import CTkCanvas
 from PIL import Image, ImageChops, ImageDraw, ImageTk
+from ui import BrCanvas
 from utils.translator import _
 
 from . import state
@@ -14,30 +14,20 @@ from .rect_selector import RectSelector
 
 
 class EditTools:
-    def __init__(
-        self,
-        canvas: CTkCanvas,
-        set_tool: Callable,
-        canvas_to_pict_xy: Callable,
-        update_canvas: Callable,
-        record_action: Callable,
-        crop_picture: Callable,
-    ):
+    def __init__(self, canvas: BrCanvas, set_tool: Callable, record_action: Callable, crop_picture: Callable):
         self.canvas = canvas
         self.set_tool = set_tool
-        self.canvas_to_pict_xy = canvas_to_pict_xy
-        self.update_canvas = update_canvas
         self.record_action = record_action
         self.crop_picture = crop_picture
 
         self.is_insert_smoothing = False
 
-        self.selector = RectSelector(self.canvas, self.canvas_to_pict_xy, "tools")
+        self.selector = RectSelector(self.canvas, "tools")
 
     # --- Copy/cut ---
 
     def copy(self, deleted: bool = False):
-        if state.selected_mask_img is None:
+        if self.canvas.selected_mask_img is None:
             self._copy_simple(deleted)
         else:
             self._copy_selected(deleted)
@@ -62,33 +52,33 @@ class EditTools:
 
         # INFO: Float. From begin first pixel to end last pixel (begin last+1 pixel).
         #       One first pixel look like (0, 0, 1, 1).
-        self.buffer_local = state.image.crop((x1, y1, x2 + 1, y2 + 1))
+        self.buffer_local = self.canvas.image.crop((x1, y1, x2 + 1, y2 + 1))
 
         if deleted:
-            if state.image.mode != "RGBA":
-                ImageDraw.Draw(state.image).rectangle(
+            if self.canvas.image.mode != "RGBA":
+                ImageDraw.Draw(self.canvas.image).rectangle(
                     (x1, y1, x2, y2),
                     fill=state.bg_color,
                     outline=state.bg_color,
                 )
             else:
-                ImageDraw.Draw(state.image).rectangle(
+                ImageDraw.Draw(self.canvas.image).rectangle(
                     (x1, y1, x2, y2),
                     fill="#00000000",
                     outline="#00000000",
                 )
             self.record_action()
 
-        self.update_canvas()
+        self.canvas.update_canvas()
 
     def _copy_selected(self, deleted: bool = False):
-        if state.selected_mask_img is None:
+        if self.canvas.selected_mask_img is None:
             return
 
         tmp_bg_color = (0, 0, 0, 0)
-        tmp_img_mask = state.selected_mask_img
-        tmp_img = Image.new("RGBA", (state.image.width, state.image.height), tmp_bg_color)
-        tmp_img.paste(state.image, (0, 0), tmp_img_mask)
+        tmp_img_mask = self.canvas.selected_mask_img
+        tmp_img = Image.new("RGBA", (self.canvas.image.width, self.canvas.image.height), tmp_bg_color)
+        tmp_img.paste(self.canvas.image, (0, 0), tmp_img_mask)
 
         bg = Image.new(tmp_img.mode, tmp_img.size, tmp_bg_color)
         diff = ImageChops.difference(tmp_img, bg)
@@ -103,14 +93,14 @@ class EditTools:
 
         if deleted:
             bg_color = state.bg_color
-            if state.image.mode == "RGBA":
+            if self.canvas.image.mode == "RGBA":
                 bg_color = (0, 0, 0, 0)
-            tmp_img = Image.new(state.image.mode, (state.image.width, state.image.height), bg_color)
-            state.image.paste(tmp_img, (0, 0), tmp_img_mask)
+            tmp_img = Image.new(self.canvas.image.mode, (self.canvas.image.width, self.canvas.image.height), bg_color)
+            self.canvas.image.paste(tmp_img, (0, 0), tmp_img_mask)
             del tmp_img
             self.record_action()
 
-        self.update_canvas()
+        self.canvas.update_canvas()
 
     # --- Insert ---
 
@@ -146,7 +136,7 @@ class EditTools:
                 resampling = Image.BICUBIC
 
         self.image_tmp = insert_image.resize((it_width, it_height), resampling)
-        x, y = self.canvas_to_pict_xy(event.x, event.y)
+        x, y = self.canvas.to_pict_xy(event.x, event.y)
 
         self.x1 = int(x - (it_width - 1) / 2)
         self.y1 = int(y - (it_height - 1) / 2)
@@ -154,10 +144,10 @@ class EditTools:
         y2 = int(self.y1 + it_height - 1)
 
         self.image_tmp_view = self.image_tmp.resize(
-            (int(it_width * state.zoom), int(it_height * state.zoom)), Image.BOX
+            (int(it_width * self.canvas.zoom), int(it_height * self.canvas.zoom)), Image.BOX
         )
         self.image_tk = ImageTk.PhotoImage(self.image_tmp_view)
-        self.current_zoom = state.zoom
+        self.current_zoom = self.canvas.zoom
 
         self._insert_draw_tool(self.x1, self.y1, x2, y2)
 
@@ -166,19 +156,19 @@ class EditTools:
             return
 
         if self.image_tmp.mode == "RGBA":
-            state.image.paste(self.image_tmp, (self.x1, self.y1), self.image_tmp)
+            self.canvas.image.paste(self.image_tmp, (self.x1, self.y1), self.image_tmp)
         else:
-            state.image.paste(self.image_tmp, (self.x1, self.y1))
+            self.canvas.image.paste(self.image_tmp, (self.x1, self.y1))
 
-        self.update_canvas()
+        self.canvas.update_canvas()
         self.record_action()
 
     def _insert_draw_tool(self, x1: float, y1: float, x2: float, y2: float):
         self.canvas.delete("tools")
 
         self.canvas.create_image(
-            int(x1 * state.zoom),
-            int(y1 * state.zoom),
+            int(x1 * self.canvas.zoom),
+            int(y1 * self.canvas.zoom),
             image=self.image_tk,
             tag="tools",
             anchor="nw",
@@ -205,6 +195,6 @@ class EditTools:
 
         self.crop_picture(math.floor(x1), math.floor(y1), math.ceil(x2) + 1, math.ceil(y2) + 1)
 
-        state.selected_mask_img = None
+        self.canvas.selected_mask_img = None
 
-        self.update_canvas()
+        self.canvas.update_canvas()

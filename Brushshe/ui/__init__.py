@@ -4,6 +4,7 @@
 
 from . import CTkMenuBar as CTkMenuBar
 from . import messagebox as messagebox
+from .br_canvas import BrCanvas as BrCanvas
 from .brush_palette import BrushPalette as BrushPalette
 from .color_picker import AskColor as AskColor
 from .scroll import scroll as scroll

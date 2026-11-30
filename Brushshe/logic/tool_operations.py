@@ -5,14 +5,14 @@
 import math
 
 import customtkinter as ctk
-from ui import Tooltip
+from ui import BrCanvas, Tooltip
 from utils.common import rgb_tuple_to_rgba_tuple
 
 from . import state
 
 
 class ToolOperations:
-    def __init__(self, canvas: ctk.CTkCanvas, tool_config_docker: ctk.CTkFrame):
+    def __init__(self, canvas: BrCanvas, tool_config_docker: ctk.CTkFrame):
         self.canvas = canvas
         self.tool_config_docker = tool_config_docker
 
@@ -106,12 +106,12 @@ class ToolOperations:
     def get_tool_main_color(self) -> str | tuple[int, int, int, int]:
         if state.current_tool == "eraser":
             color = state.bg_color
-            if state.image.mode == "RGBA":
+            if self.canvas.image.mode == "RGBA":
                 color = "#00000000"
         else:
             # For shape, etc.
             color = state.brush_color
-            if state.image.mode == "RGBA":
+            if self.canvas.image.mode == "RGBA":
                 color = rgb_tuple_to_rgba_tuple(self._rgb_color_to_tuple(color), 255)
 
         return color

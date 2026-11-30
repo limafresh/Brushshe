@@ -55,8 +55,8 @@ class BrushsheLogic(Addons):
                 folder.mkdir(parents=True)
 
     def after_gui_build(self):
-        self.canvas_to_pict_xy = self.canvas_ops.canvas_to_pict_xy
-        self.update_canvas = self.canvas_ops.update_canvas
+        self.canvas_to_pict_xy = self.ui.canvas.to_pict_xy
+        self.update_canvas = self.ui.canvas.update_canvas
 
         self.new_picture(state.bg_color, first_time=True)
 
@@ -64,31 +64,23 @@ class BrushsheLogic(Addons):
         self.paint_tools = logic.PaintTools(
             self.ui.canvas,
             self.tool_ops.set_tool,
-            self.canvas_to_pict_xy,
             self.draw_line,
-            self.update_canvas,
             self.record_action,
         )
         self.shapes = logic.Shapes(
             self.ui.canvas,
             self.tool_ops.set_tool,
-            self.canvas_to_pict_xy,
             self.get_contrast_color,
             self.tool_ops.get_tool_main_color,
-            self.update_canvas,
             self.record_action,
         )
         self.edit_tools = logic.EditTools(
             self.ui.canvas,
             self.tool_ops.set_tool,
-            self.canvas_to_pict_xy,
-            self.update_canvas,
             self.record_action,
             self.crop_picture,
         )
-        self.selection = logic.Selection(
-            self.ui.canvas, self.tool_ops.set_tool, self.canvas_to_pict_xy, self.update_canvas, self.canvas_ops.composer
-        )
+        self.selection = logic.Selection(self.ui.canvas, self.tool_ops.set_tool)
 
         tools_dict = {
             "brush": {"command": self.brush, "hotkey": "Ctrl+B"},
@@ -134,12 +126,12 @@ class BrushsheLogic(Addons):
 
     def on_window_resize(self, event):
         # Update canvas after any resize window.
-        if state.zoom >= 1 and hasattr(self.ui, "canvas"):
+        if self.ui.canvas.zoom >= 1 and hasattr(self.ui, "canvas"):
             self.update_canvas()
 
     def force_resize_canvas(self):
-        self.canvas_ops.force_resize_canvas()
-        self.ui.size_button.configure(text=f"{state.image.width}x{state.image.height}")
+        self.ui.canvas.force_resize_canvas()
+        self.ui.size_button.configure(text=f"{self.ui.canvas.image.width}x{self.ui.canvas.image.height}")
 
     def brush(self):
         self.paint_tools.brush()
@@ -243,9 +235,9 @@ class BrushsheLogic(Addons):
 
     def when_closing(self):
         if (
-            self.saved_copy.mode != state.image.mode
-            or self.saved_copy.size != state.image.size
-            or ImageChops.difference(self.saved_copy, state.image).getbbox()
+            self.saved_copy.mode != self.ui.canvas.image.mode
+            or self.saved_copy.size != self.ui.canvas.image.size
+            or ImageChops.difference(self.saved_copy, self.ui.canvas.image).getbbox()
         ):
             msg = messagebox.leave_brushshe(self.ui)
             if msg.get() == _("Save"):
@@ -258,36 +250,36 @@ class BrushsheLogic(Addons):
         self.ui.destroy()
 
     def record_action(self):
-        self.undo_stack.append(state.image.copy())
+        self.undo_stack.append(self.ui.canvas.image.copy())
         if self.autosave_var.get() and self.current_file is not None:
             self.save_current(autosave=True)
 
     def draw_line(self, x1, y1, x2, y2):
         color = self.tool_ops.get_tool_main_color()
 
-        if state.selected_mask_img is None:
+        if self.ui.canvas.selected_mask_img is None:
             bh_draw_line(state.draw, x1, y1, x2, y2, color, state.tool_size, state.brush_shape, state.current_tool)
         else:
-            tmp_image = state.image.copy()
+            tmp_image = self.ui.canvas.image.copy()
             tmp_draw = ImageDraw.Draw(tmp_image)
             bh_draw_line(tmp_draw, x1, y1, x2, y2, color, state.tool_size, state.brush_shape, state.current_tool)
-            state.image.paste(tmp_image, (0, 0), state.selected_mask_img)
+            self.ui.canvas.image.paste(tmp_image, (0, 0), self.ui.canvas.selected_mask_img)
             del tmp_image
 
     def crop_picture(self, x1, y1, x2, y2, event=None):
         new_width = x2 - x1
         new_height = y2 - y1
 
-        if state.image.mode == "RGBA":
+        if self.ui.canvas.image.mode == "RGBA":
             new_image = Image.new("RGBA", (new_width, new_height), "#00000000")
-            new_image.paste(state.image, (-x1, -y1), state.image)
+            new_image.paste(self.ui.canvas.image, (-x1, -y1), self.ui.canvas.image)
         else:
             new_image = Image.new("RGB", (new_width, new_height), state.bg_color)
-            new_image.paste(state.image, (-x1, -y1))
-        state.image = new_image
-        state.draw = ImageDraw.Draw(state.image)
+            new_image.paste(self.ui.canvas.image, (-x1, -y1))
+        self.ui.canvas.image = new_image
+        state.draw = ImageDraw.Draw(self.ui.canvas.image)
 
-        state.selected_mask_img = None
+        self.ui.canvas.selected_mask_img = None
 
         self.force_resize_canvas()
         self.update_canvas()
@@ -295,14 +287,14 @@ class BrushsheLogic(Addons):
         self.record_action()
 
     def scale_picture(self, new_width: int, new_height: int):
-        scaled_image = state.image.resize((new_width, new_height), Image.NEAREST)
-        state.image = scaled_image
+        scaled_image = self.ui.canvas.image.resize((new_width, new_height), Image.NEAREST)
+        self.ui.canvas.image = scaled_image
         self.picture_postconfigure()
 
     def eyedropper(self, event):
         x, y = self.canvas_to_pict_xy(event.x, event.y)
 
-        color = state.image.getpixel((x, y))
+        color = self.ui.canvas.image.getpixel((x, y))
         if isinstance(color, tuple):
             color = color[:3]
         obtained_color = "#{:02x}{:02x}{:02x}".format(*color)
@@ -329,8 +321,8 @@ class BrushsheLogic(Addons):
     def save_current(self, autosave: bool = False):
         if self.current_file is not None:
             try:
-                state.image.save(self.current_file)
-                self.saved_copy = state.image.copy()
+                self.ui.canvas.image.save(self.current_file)
+                self.saved_copy = self.ui.canvas.image.copy()
                 if not autosave:
                     messagebox.save_current()
             except Exception as e:
@@ -344,8 +336,8 @@ class BrushsheLogic(Addons):
         )
         if file_path:
             try:
-                state.image.save(file_path)
-                self.saved_copy = state.image.copy()
+                self.ui.canvas.image.save(file_path)
+                self.saved_copy = self.ui.canvas.image.copy()
                 messagebox.save_as(Path(file_path).suffix)
                 self.current_file = file_path
                 self.ui.title(os.path.basename(self.current_file) + " - " + _("Brushshe"))
@@ -362,21 +354,19 @@ class BrushsheLogic(Addons):
         self.ui.canvas.delete("tools")
         state.bg_color = color
 
-        state.image = Image.new(mode, (640, 480), color)
-        self.saved_copy = state.image.copy()
-        state.draw = ImageDraw.Draw(state.image)
+        self.ui.canvas.image = Image.new(mode, (640, 480), color)
+        self.saved_copy = self.ui.canvas.image.copy()
+        state.draw = ImageDraw.Draw(self.ui.canvas.image)
         self.ui.canvas.xview_moveto(0)
         self.ui.canvas.yview_moveto(0)
 
         if first_time:
-            self.canvas_ops.img_tk = ImageTk.PhotoImage(state.image)
-            self.canvas_ops.canvas_image = self.ui.canvas.create_image(
-                0, 0, anchor=ctk.NW, image=self.canvas_ops.img_tk
-            )
+            self.ui.canvas.img_tk = ImageTk.PhotoImage(self.ui.canvas.image)
+            self.ui.canvas.canvas_image = self.ui.canvas.create_image(0, 0, anchor=ctk.NW, image=self.ui.canvas.img_tk)
         else:
             pass
 
-        state.selected_mask_img = None
+        self.ui.canvas.selected_mask_img = None
 
         self.force_resize_canvas()
         self.update_canvas()
@@ -389,10 +379,10 @@ class BrushsheLogic(Addons):
         if len(self.undo_stack) > 1:
             tmp_image = self.undo_stack.pop()
             self.redo_stack.append(tmp_image)
-            state.image = self.undo_stack[-1].copy()
-            state.draw = ImageDraw.Draw(state.image)
-            if state.image.width != tmp_image.width or state.image.height != tmp_image.height:
-                state.selected_mask_img = None
+            self.ui.canvas.image = self.undo_stack[-1].copy()
+            state.draw = ImageDraw.Draw(self.ui.canvas.image)
+            if self.ui.canvas.image.width != tmp_image.width or self.ui.canvas.image.height != tmp_image.height:
+                self.ui.canvas.selected_mask_img = None
                 self.force_resize_canvas()
             self.update_canvas()
 
@@ -400,13 +390,13 @@ class BrushsheLogic(Addons):
         if len(self.redo_stack) > 0:
             tmp_image = self.redo_stack.pop().copy()
             is_resize = False
-            if state.image.width != tmp_image.width or state.image.height != tmp_image.height:
+            if self.ui.canvas.image.width != tmp_image.width or self.ui.canvas.image.height != tmp_image.height:
                 is_resize = True
-            state.image = tmp_image
+            self.ui.canvas.image = tmp_image
             self.record_action()
-            state.draw = ImageDraw.Draw(state.image)
+            state.draw = ImageDraw.Draw(self.ui.canvas.image)
             if is_resize:
-                state.selected_mask_img = None
+                self.ui.canvas.selected_mask_img = None
                 self.force_resize_canvas()
             self.update_canvas()
 
@@ -414,8 +404,8 @@ class BrushsheLogic(Addons):
         file_path = Constants.GALLERY_FOLDER / f"{uuid4()}.png"
         while file_path.exists():
             file_path = Constants.GALLERY_FOLDER / f"{uuid4()}.png"
-        state.image.save(file_path)
-        self.saved_copy = state.image.copy()
+        self.ui.canvas.image.save(file_path)
+        self.saved_copy = self.ui.canvas.image.copy()
 
         self.current_file = str(file_path)
         self.ui.title(os.path.basename(self.current_file) + " - " + _("Brushshe"))
@@ -449,11 +439,11 @@ class BrushsheLogic(Addons):
     def open_image(self, openimage: Image.Image):
         try:
             state.bg_color = "white"
-            state.image = Image.open(openimage)
-            self.saved_copy = state.image.copy()
+            self.ui.canvas.image = Image.open(openimage)
+            self.saved_copy = self.ui.canvas.image.copy()
             self.picture_postconfigure()
 
-            state.selected_mask_img = None
+            self.ui.canvas.selected_mask_img = None
 
             if not isinstance(openimage, BytesIO):
                 self.current_file = openimage
@@ -465,12 +455,12 @@ class BrushsheLogic(Addons):
             messagebox.open_file_error(e)
 
     def rotate(self, degree: int):
-        rotated_image = state.image.rotate(degree, expand=True)
-        state.image = rotated_image
+        rotated_image = self.ui.canvas.image.rotate(degree, expand=True)
+        self.ui.canvas.image = rotated_image
         self.picture_postconfigure()
 
     def remove_white_background(self):
-        transparent_bg_img = state.image.convert("RGBA")
+        transparent_bg_img = self.ui.canvas.image.convert("RGBA")
         datas = transparent_bg_img.getdata()
 
         new_data = []
@@ -481,17 +471,17 @@ class BrushsheLogic(Addons):
                 new_data.append(item)
 
         transparent_bg_img.putdata(new_data)
-        state.image = transparent_bg_img
+        self.ui.canvas.image = transparent_bg_img
         self.picture_postconfigure()
 
     def replace_picture(self, image: Image.Image):
-        state.image = image
+        self.ui.canvas.image = image
         self.picture_postconfigure()
 
     def picture_postconfigure(self):
         self.ui.canvas.delete("tools")
 
-        state.draw = ImageDraw.Draw(state.image)
+        state.draw = ImageDraw.Draw(self.ui.canvas.image)
 
         self.ui.canvas.xview_moveto(0)
         self.ui.canvas.yview_moveto(0)
@@ -505,13 +495,13 @@ class BrushsheLogic(Addons):
         try:
             pasted_img = ImageGrab.grabclipboard()
             state.bg_color = "white"
-            state.image = pasted_img
+            self.ui.canvas.image = pasted_img
             self.picture_postconfigure()
         except Exception as e:
             messagebox.paste_error(e)
 
     def get_contrast_color(self) -> str:
-        stat = ImageStat.Stat(state.image)
+        stat = ImageStat.Stat(self.ui.canvas.image)
         r, g, b = stat.mean[:3]
         contrast_color = "#232323" if (r + g + b) / 3 > 127 else "#e8e8e8"
 
@@ -536,8 +526,8 @@ class BrushsheLogic(Addons):
         ).pack(side="left", padx=5)
 
     def apply_frame(self, frame: Image.Image):
-        resized_frame = frame.resize((state.image.width, state.image.height))
-        state.image.paste(resized_frame, (0, 0), resized_frame)
+        resized_frame = frame.resize((self.ui.canvas.image.width, self.ui.canvas.image.height))
+        self.ui.canvas.image.paste(resized_frame, (0, 0), resized_frame)
         self.update_canvas()
         self.record_action()
 
@@ -557,29 +547,29 @@ class BrushsheLogic(Addons):
         effect_value = self.effects_optionmenu.get()
 
         if effect_value == _("Blur"):
-            result = state.image.copy().filter(ImageFilter.GaussianBlur(radius=state.tool_size))
+            result = self.ui.canvas.image.copy().filter(ImageFilter.GaussianBlur(radius=state.tool_size))
         elif effect_value == _("Detail"):
-            result = ImageEnhance.Sharpness(state.image.copy()).enhance(state.tool_size)
+            result = ImageEnhance.Sharpness(self.ui.canvas.image.copy()).enhance(state.tool_size)
         elif effect_value == _("Contour"):
-            result = state.image.copy().filter(ImageFilter.CONTOUR)
+            result = self.ui.canvas.image.copy().filter(ImageFilter.CONTOUR)
         elif effect_value == _("Grayscale"):
-            result = ImageOps.grayscale(state.image.copy())
+            result = ImageOps.grayscale(self.ui.canvas.image.copy())
         elif effect_value == _("Mirror"):
-            result = ImageOps.mirror(state.image.copy())
+            result = ImageOps.mirror(self.ui.canvas.image.copy())
         elif effect_value == _("Metal"):
-            result = state.image.copy().filter(ImageFilter.EMBOSS)
+            result = self.ui.canvas.image.copy().filter(ImageFilter.EMBOSS)
         elif effect_value == _("Inversion"):
-            result = ImageOps.invert(state.image.copy())
+            result = ImageOps.invert(self.ui.canvas.image.copy())
         elif effect_value == _("Brightness"):
-            result = ImageEnhance.Brightness(state.image.copy()).enhance(state.tool_size / 10)
+            result = ImageEnhance.Brightness(self.ui.canvas.image.copy()).enhance(state.tool_size / 10)
         elif effect_value == _("Contrast"):
-            result = ImageEnhance.Contrast(state.image.copy()).enhance(state.tool_size / 10)
+            result = ImageEnhance.Contrast(self.ui.canvas.image.copy()).enhance(state.tool_size / 10)
 
-        if state.selected_mask_img is None:
-            state.image = result
-            state.draw = ImageDraw.Draw(state.image)
+        if self.ui.canvas.selected_mask_img is None:
+            self.ui.canvas.image = result
+            state.draw = ImageDraw.Draw(self.ui.canvas.image)
         else:
-            state.image.paste(result, (0, 0), state.selected_mask_img)
+            self.ui.canvas.image.paste(result, (0, 0), self.ui.canvas.selected_mask_img)
 
         self.update_canvas()
         self.record_action()

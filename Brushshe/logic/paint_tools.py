@@ -9,8 +9,8 @@ from constants import Constants
 from core.bhbrush import bh_draw_recoloring_line
 from core.bhhistory import BhHistory, BhPoint
 from core.gradient_fill import gradient_fill
-from customtkinter import CTkCanvas
 from PIL import ImageColor, ImageDraw, ImageFont
+from ui import BrCanvas
 from utils.common import resource, rgb_tuple_to_rgba_tuple
 from utils.config_loader import config
 from utils.translator import _
@@ -19,20 +19,10 @@ from . import state
 
 
 class PaintTools:
-    def __init__(
-        self,
-        canvas: CTkCanvas,
-        set_tool: Callable,
-        canvas_to_pict_xy: Callable,
-        draw_line: Callable,
-        update_canvas: Callable,
-        record_action: Callable,
-    ):
+    def __init__(self, canvas: BrCanvas, set_tool: Callable, draw_line: Callable, record_action: Callable):
         self.canvas = canvas
         self.set_tool = set_tool
-        self.canvas_to_pict_xy = canvas_to_pict_xy
         self.draw_line = draw_line
-        self.update_canvas = update_canvas
         self.record_action = record_action
 
         self.is_brush_smoothing = config.getboolean("Brushshe", "smoothing")
@@ -66,12 +56,12 @@ class PaintTools:
 
     def _paint(self, event, recoloring: bool = False):
         if self.is_brush_smoothing is False:
-            x, y = self.canvas_to_pict_xy(event.x, event.y)
+            x, y = self.canvas.to_pict_xy(event.x, event.y)
         else:
             if self.point_history is None:
                 self.point_history = BhHistory(limit_length=self.brush_smoothing_factor)
 
-            xf, yf = self.canvas_to_pict_xy(event.x, event.y, f=True)
+            xf, yf = self.canvas.to_pict_xy(event.x, event.y, f=True)
             self.point_history.add_point(BhPoint(x=xf, y=yf, pressure=1.0))
             s_point = self.point_history.get_smoothing_point(
                 self.brush_smoothing_factor,
@@ -82,7 +72,7 @@ class PaintTools:
                 x = int(s_point.x)
                 y = int(s_point.y)
             else:
-                x, y = self.canvas_to_pict_xy(event.x, event.y)
+                x, y = self.canvas.to_pict_xy(event.x, event.y)
 
         if self.prev_x is None or self.prev_y is None:
             self.prev_x, self.prev_y = x, y
@@ -95,7 +85,7 @@ class PaintTools:
         draw_func(x, y, self.prev_x, self.prev_y)
 
         self.prev_x, self.prev_y = x, y
-        self.update_canvas()
+        self.canvas.update_canvas()
         self._draw_brush_halo(x, y, recoloring)
 
     def _stop_paint(self, event, recoloring: bool = False):
@@ -103,7 +93,7 @@ class PaintTools:
             return
 
         self.canvas.delete("tools")
-        x, y = self.canvas_to_pict_xy(event.x, event.y)
+        x, y = self.canvas.to_pict_xy(event.x, event.y)
         self._draw_brush_halo(x, y, recoloring)
 
         self.point_history = None
@@ -111,7 +101,7 @@ class PaintTools:
         self.record_action()
 
     def _move_paint(self, event, recoloring: bool = False):
-        x, y = self.canvas_to_pict_xy(event.x, event.y)
+        x, y = self.canvas.to_pict_xy(event.x, event.y)
         self._draw_brush_halo(x, y, recoloring)
 
     def _draw_brush_halo(self, x, y, recoloring):
@@ -126,19 +116,19 @@ class PaintTools:
             canvas_create_shape = self.canvas.create_oval
 
         canvas_create_shape(
-            int((x - d1) * state.zoom - 1),
-            int((y - d1) * state.zoom - 1),
-            int((x + d2 + 1) * state.zoom),
-            int((y + d2 + 1) * state.zoom),
+            int((x - d1) * self.canvas.zoom - 1),
+            int((y - d1) * self.canvas.zoom - 1),
+            int((x + d2 + 1) * self.canvas.zoom),
+            int((y + d2 + 1) * self.canvas.zoom),
             outline="white",
             width=1,
             tag="tools",
         )
         canvas_create_shape(
-            int((x - d1) * state.zoom),
-            int((y - d1) * state.zoom),
-            int((x + d2 + 1) * state.zoom - 1),
-            int((y + d2 + 1) * state.zoom - 1),
+            int((x - d1) * self.canvas.zoom),
+            int((y - d1) * self.canvas.zoom),
+            int((x + d2 + 1) * self.canvas.zoom - 1),
+            int((y + d2 + 1) * self.canvas.zoom - 1),
             outline="black",
             width=1,
             tag="tools",
@@ -149,29 +139,29 @@ class PaintTools:
         self.canvas.bind("<Button-1>", self._fill)
 
     def _fill(self, event):
-        x, y = self.canvas_to_pict_xy(event.x, event.y)
-        tmp_image = state.image if state.selected_mask_img is None else state.image.copy()
+        x, y = self.canvas.to_pict_xy(event.x, event.y)
+        tmp_image = self.canvas.image if self.canvas.selected_mask_img is None else self.canvas.image.copy()
 
-        if state.image.mode == "RGBA":
+        if self.canvas.image.mode == "RGBA":
             fill_color = rgb_tuple_to_rgba_tuple(ImageColor.getrgb(state.brush_color), 255)
         else:
             fill_color = ImageColor.getrgb(state.brush_color)
 
         if self.is_gradient_fill:
             filled = gradient_fill(
-                x, y, state.image, state.brush_color, state.second_brush_color, self.gradient_fill_direction
+                x, y, self.canvas.image, state.brush_color, state.second_brush_color, self.gradient_fill_direction
             )
             if filled is not None:
-                if state.selected_mask_img is None:
-                    state.image.paste(filled)
+                if self.canvas.selected_mask_img is None:
+                    self.canvas.image.paste(filled)
                 else:
-                    state.image.paste(filled, (0, 0), state.selected_mask_img)
+                    self.canvas.image.paste(filled, (0, 0), self.canvas.selected_mask_img)
         else:
             ImageDraw.floodfill(tmp_image, (x, y), fill_color)
-            if state.selected_mask_img is not None:
-                state.image.paste(tmp_image, (0, 0), state.selected_mask_img)
+            if self.canvas.selected_mask_img is not None:
+                self.canvas.image.paste(tmp_image, (0, 0), self.canvas.selected_mask_img)
 
-        self.update_canvas()
+        self.canvas.update_canvas()
         self.record_action()
 
     def recoloring_brush(self):
@@ -191,16 +181,16 @@ class PaintTools:
         color_to = ImageColor.getrgb(state.brush_color)
         color_from = ImageColor.getrgb(state.second_brush_color)
 
-        if state.image.mode == "RGBA":
+        if self.canvas.image.mode == "RGBA":
             color_from = rgb_tuple_to_rgba_tuple(color_from, 255)
             color_to = rgb_tuple_to_rgba_tuple(color_to, 255)
 
-        if state.selected_mask_img is None:
-            bh_draw_recoloring_line(state.image, x1, y1, x2, y2, color_from, color_to, state.tool_size)
+        if self.canvas.selected_mask_img is None:
+            bh_draw_recoloring_line(self.canvas.image, x1, y1, x2, y2, color_from, color_to, state.tool_size)
         else:
-            tmp_image = state.image.copy()
+            tmp_image = self.canvas.image.copy()
             bh_draw_recoloring_line(tmp_image, x1, y1, x2, y2, color_from, color_to, state.tool_size)
-            state.image.paste(tmp_image, (0, 0), state.selected_mask_img)
+            self.canvas.image.paste(tmp_image, (0, 0), self.canvas.selected_mask_img)
             del tmp_image
 
     def spray(self):
@@ -213,7 +203,7 @@ class PaintTools:
         self.canvas.bind("<ButtonRelease-1>", self._stop_spray)
 
     def _start_spray(self, event):
-        self.prev_x, self.prev_y = self.canvas_to_pict_xy(event.x, event.y)
+        self.prev_x, self.prev_y = self.canvas.to_pict_xy(event.x, event.y)
         self.spraying = True
         self._do_spray()
 
@@ -221,11 +211,11 @@ class PaintTools:
         if not self.spraying or self.prev_x is None or self.prev_y is None:
             return
 
-        if state.selected_mask_img is None:
-            tmp_image = state.image
+        if self.canvas.selected_mask_img is None:
+            tmp_image = self.canvas.image
             tmp_draw = ImageDraw.Draw(tmp_image)
         else:
-            tmp_image = state.image.copy()
+            tmp_image = self.canvas.image.copy()
             tmp_draw = ImageDraw.Draw(tmp_image)
 
         for i in range(state.tool_size * 2):
@@ -234,18 +224,18 @@ class PaintTools:
             if offset_x**2 + offset_y**2 <= state.tool_size**2:
                 tmp_draw.point((self.prev_x + offset_x, self.prev_y + offset_y), fill=state.brush_color)
 
-        if state.selected_mask_img is None:
+        if self.canvas.selected_mask_img is None:
             pass
         else:
-            state.image.paste(tmp_image, (0, 0), state.selected_mask_img)
+            self.canvas.image.paste(tmp_image, (0, 0), self.canvas.selected_mask_img)
 
         del tmp_image
 
-        self.update_canvas()
+        self.canvas.update_canvas()
         self.spray_job = self.canvas.after(50, self._do_spray)
 
     def _move_spray(self, event):
-        self.prev_x, self.prev_y = self.canvas_to_pict_xy(event.x, event.y)
+        self.prev_x, self.prev_y = self.canvas.to_pict_xy(event.x, event.y)
 
     def _stop_spray(self, event):
         self.spraying = False
@@ -263,13 +253,13 @@ class PaintTools:
 
     def _add_text(self, event):
         state.draw.text((self.text_x, self.text_y), self.text_content, fill=state.brush_color, font=self.imagefont)
-        self.update_canvas()
+        self.canvas.update_canvas()
         self.record_action()
 
     def _draw_text_halo(self, event):
         self.canvas.delete("tools")
 
-        x, y = self.canvas_to_pict_xy(event.x, event.y)
+        x, y = self.canvas.to_pict_xy(event.x, event.y)
         self.imagefont = ImageFont.truetype(self.font_path, state.tool_size)
 
         bbox = state.draw.textbbox((0, 0), self.text_content, font=self.imagefont)
@@ -281,20 +271,20 @@ class PaintTools:
         self.text_y = y - text_height // 2 - bbox[1]
 
         self.canvas.create_rectangle(
-            (x - text_width // 2) * state.zoom,
-            (y - text_height // 2) * state.zoom,
-            (x + text_width // 2) * state.zoom,
-            (y + text_height // 2) * state.zoom,
+            (x - text_width // 2) * self.canvas.zoom,
+            (y - text_height // 2) * self.canvas.zoom,
+            (x + text_width // 2) * self.canvas.zoom,
+            (y + text_height // 2) * self.canvas.zoom,
             outline="white",
             width=1,
             tag="tools",
         )
 
         self.canvas.create_rectangle(
-            (x - text_width // 2) * state.zoom,
-            (y - text_height // 2) * state.zoom,
-            (x + text_width // 2) * state.zoom,
-            (y + text_height // 2) * state.zoom,
+            (x - text_width // 2) * self.canvas.zoom,
+            (y - text_height // 2) * self.canvas.zoom,
+            (x + text_width // 2) * self.canvas.zoom,
+            (y + text_height // 2) * self.canvas.zoom,
             outline="black",
             width=1,
             tag="tools",

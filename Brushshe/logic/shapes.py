@@ -7,8 +7,8 @@ from collections.abc import Callable
 from constants import Constants
 from core.bezier import make_bezier
 from core.bhbrush import bh_draw_line
-from customtkinter import CTkCanvas
 from PIL import ImageDraw
+from ui import BrCanvas
 from utils.translator import _
 
 from . import state
@@ -17,20 +17,16 @@ from . import state
 class Shapes:
     def __init__(
         self,
-        canvas: CTkCanvas,
+        canvas: BrCanvas,
         set_tool: Callable,
-        canvas_to_pict_xy: Callable,
         get_contrast_color: Callable,
         get_tool_main_color: Callable,
-        update_canvas: Callable,
         record_action: Callable,
     ):
         self.canvas = canvas
         self.set_tool = set_tool
-        self.canvas_to_pict_xy = canvas_to_pict_xy
         self.get_contrast_color = get_contrast_color
         self.get_tool_main_color = get_tool_main_color
-        self.update_canvas = update_canvas
         self.record_action = record_action
 
     def create_shape(self, shape: str):
@@ -48,7 +44,7 @@ class Shapes:
 
     def _start_shape(self, event):
         self.shape_x, self.shape_y = self.canvas.canvasx(event.x), self.canvas.canvasy(event.y)
-        self.x_begin, self.y_begin = self.canvas_to_pict_xy(event.x, event.y)
+        self.x_begin, self.y_begin = self.canvas.to_pict_xy(event.x, event.y)
 
         shape_methods = {
             "Rectangle": self.canvas.create_rectangle,
@@ -76,7 +72,7 @@ class Shapes:
         if not hasattr(self, "shape_x"):
             return
 
-        x_end, y_end = self.canvas_to_pict_xy(event.x, event.y)
+        x_end, y_end = self.canvas.to_pict_xy(event.x, event.y)
 
         if self.x_begin < x_end:
             x0, x1 = self.x_begin, x_end
@@ -87,10 +83,10 @@ class Shapes:
         else:
             y0, y1 = y_end, self.y_begin
 
-        if state.selected_mask_img is None:
-            tmp_draw = ImageDraw.Draw(state.image)
+        if self.canvas.selected_mask_img is None:
+            tmp_draw = ImageDraw.Draw(self.canvas.image)
         else:
-            tmp_image = state.image.copy()
+            tmp_image = self.canvas.image.copy()
             tmp_draw = ImageDraw.Draw(tmp_image)
 
         color = self.get_tool_main_color()
@@ -118,13 +114,13 @@ class Shapes:
         else:
             print("Warning: Incorrect shape.")
 
-        if state.selected_mask_img is None:
+        if self.canvas.selected_mask_img is None:
             pass
         else:
-            state.image.paste(tmp_image, (0, 0), state.selected_mask_img)
+            self.canvas.image.paste(tmp_image, (0, 0), self.canvas.selected_mask_img)
             del tmp_image
 
-        self.update_canvas()
+        self.canvas.update_canvas()
         self.record_action()
 
         # Removing unnecessary variables for normal selection of the next shape in the menu
@@ -137,7 +133,7 @@ class Shapes:
         self.image_points = []
         self.bezier_id = None
 
-        self.update_canvas()
+        self.canvas.update_canvas()
 
         self.set_tool("shape", _("Bezier"), Constants.SHAPE_SIZE, 1, 50, "cross")
 
@@ -151,7 +147,7 @@ class Shapes:
             cx, cy = self.canvas.canvasx(event.x), self.canvas.canvasy(event.y)
 
             self.canvas_points.append((cx, cy))
-            self.image_points.append(self.canvas_to_pict_xy(event.x, event.y))
+            self.image_points.append(self.canvas.to_pict_xy(event.x, event.y))
 
             self.bezier_id = self.canvas.create_line(cx, cy, cx, cy, fill=self.get_contrast_color(), tag="tools")
 
@@ -183,7 +179,7 @@ class Shapes:
             return
 
         cx, cy = self.canvas.canvasx(event.x), self.canvas.canvasy(event.y)
-        px, py = self.canvas_to_pict_xy(event.x, event.y)
+        px, py = self.canvas.to_pict_xy(event.x, event.y)
         len_p = len(self.canvas_points)
         stop = False
 
@@ -225,11 +221,11 @@ class Shapes:
 
             color = self.get_tool_main_color()
 
-            if state.selected_mask_img is None:
-                tmp_image = state.image
+            if self.canvas.selected_mask_img is None:
+                tmp_image = self.canvas.image
                 tmp_draw = ImageDraw.Draw(tmp_image)
             else:
-                tmp_image = state.image.copy()
+                tmp_image = self.canvas.image.copy()
                 tmp_draw = ImageDraw.Draw(tmp_image)
 
             for it, tt in enumerate(points):
@@ -246,14 +242,14 @@ class Shapes:
                         state.current_tool,
                     )
 
-            if state.selected_mask_img is None:
+            if self.canvas.selected_mask_img is None:
                 pass
             else:
-                state.image.paste(tmp_image, (0, 0), state.selected_mask_img)
+                self.canvas.image.paste(tmp_image, (0, 0), self.canvas.selected_mask_img)
                 del tmp_image
 
             self.canvas.delete(self.bezier_id)
-            self.update_canvas()
+            self.canvas.update_canvas()
             self.record_action()
 
             self.canvas_points = []

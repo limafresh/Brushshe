@@ -2,17 +2,13 @@
 # License, v. 2.0. If a copy of the MPL was not distributed with this
 # file, You can obtain one at https://mozilla.org/MPL/2.0/.
 
-from collections.abc import Callable
 
-from customtkinter import CTkCanvas
-
-from . import state
+from ui import BrCanvas
 
 
 class RectSelector:
-    def __init__(self, canvas: CTkCanvas, canvas_to_pict_xy: Callable, tag: str):
+    def __init__(self, canvas: BrCanvas, tag: str):
         self.canvas = canvas
-        self.canvas_to_pict_xy = canvas_to_pict_xy
         self.tag = tag
 
         self.reset_positions()
@@ -24,7 +20,7 @@ class RectSelector:
         self.y_end = None
 
     def update(self, event):
-        x, y = self.canvas_to_pict_xy(event.x, event.y)
+        x, y = self.canvas.to_pict_xy(event.x, event.y)
 
         if self.x_begin is None or self.y_begin is None:
             self.x_begin = x
@@ -33,8 +29,8 @@ class RectSelector:
         self.x_end = x
         self.y_end = y
 
-        x_max = state.image.width - 1
-        y_max = state.image.height - 1
+        x_max = self.canvas.image.width - 1
+        y_max = self.canvas.image.height - 1
 
         self.x_begin = max(self.x_begin, 0)
         self.x_begin = min(self.x_begin, x_max)
@@ -55,19 +51,19 @@ class RectSelector:
 
     def draw_dashed_rect(self, x1: float, y1: float, x2: float, y2: float):
         self.canvas.create_rectangle(
-            int(x1 * state.zoom),
-            int(y1 * state.zoom),
-            int((x2 + 1) * state.zoom - 1),
-            int((y2 + 1) * state.zoom - 1),
+            int(x1 * self.canvas.zoom),
+            int(y1 * self.canvas.zoom),
+            int((x2 + 1) * self.canvas.zoom - 1),
+            int((y2 + 1) * self.canvas.zoom - 1),
             outline="white",
             width=1,
             tag=self.tag,
         )
         self.canvas.create_rectangle(
-            int(x1 * state.zoom),
-            int(y1 * state.zoom),
-            int((x2 + 1) * state.zoom - 1),
-            int((y2 + 1) * state.zoom - 1),
+            int(x1 * self.canvas.zoom),
+            int(y1 * self.canvas.zoom),
+            int((x2 + 1) * self.canvas.zoom - 1),
+            int((y2 + 1) * self.canvas.zoom - 1),
             outline="black",
             width=1,
             tag=self.tag,
