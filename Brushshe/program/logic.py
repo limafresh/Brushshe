@@ -58,7 +58,7 @@ class BrushsheLogic(Addons):
         self.canvas_to_pict_xy = self.ui.canvas.to_pict_xy
         self.update_canvas = self.ui.canvas.update_canvas
 
-        self.new_picture(state.bg_color, first_time=True)
+        self.new_picture(state.bg_color)
 
         self.tool_ops = logic.ToolOperations(self.ui.canvas, self.ui.tool_config_docker)
         self.paint_tools = logic.PaintTools(
@@ -326,7 +326,7 @@ class BrushsheLogic(Addons):
         if obtained_bg_color:
             self.new_picture(obtained_bg_color)
 
-    def new_picture(self, color: str = "#FFFFFF", mode: str = "RGB", first_time: bool = False):
+    def new_picture(self, color: str = "#FFFFFF", mode: str = "RGB"):
         self.ui.canvas.delete("tools")
         state.bg_color = color
 
@@ -336,11 +336,9 @@ class BrushsheLogic(Addons):
         self.ui.canvas.xview_moveto(0)
         self.ui.canvas.yview_moveto(0)
 
-        if first_time:
+        if self.ui.canvas.canvas_image is None:
             self.ui.canvas.img_tk = ImageTk.PhotoImage(self.ui.canvas.image)
             self.ui.canvas.canvas_image = self.ui.canvas.create_image(0, 0, anchor=ctk.NW, image=self.ui.canvas.img_tk)
-        else:
-            pass
 
         self.ui.canvas.selected_mask_img = None
 

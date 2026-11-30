@@ -27,6 +27,7 @@ class BrCanvas(Canvas):
         self.zoom = 1
         self.selected_mask_img = None  # Can be gray_image or None
         self.image = None
+        self.canvas_image = None
 
         self.composer = BhComposer(0, 0)  # Empty init.
         self.composer.mask_type = 0  # Type: 0 - fill, 1 - ants
