@@ -19,8 +19,7 @@ from core.bhcomposer import BhComposer
 from core.gradient_fill import directions
 from logic import state
 from PIL import Image, ImageChops, ImageDraw, ImageEnhance, ImageFilter, ImageGrab, ImageOps, ImageStat, ImageTk
-from ui import messagebox
-from ui.color_picker import AskColor
+from ui import AskColor, messagebox
 from utils.common import resource
 from utils.config_loader import config, config_file_path
 from utils.translator import _
