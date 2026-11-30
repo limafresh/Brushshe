@@ -1,4 +1,5 @@
 ## 2.9.0 codename "Bucharest" (current version)
+- Refactored code
 - Add-on API capabilities have been expanded
 - Removed Hello World Add-on
 - New pre-installed add-ons have been added
