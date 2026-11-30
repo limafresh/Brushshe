@@ -7,11 +7,21 @@ from collections.abc import Callable
 from tkinter import filedialog
 
 import customtkinter as ctk
-from PIL import Image
+from PIL import Image, ImageOps
 from ui import AskColor, Tooltip, messagebox
-from utils.common import generate_inverted_icon, resource
+from utils.common import resource
 from utils.config_loader import config, save_config
 from utils.translator import _
+
+
+def generate_inverted_icon(path: str) -> Image.Image:
+    img = Image.open(resource(path)).convert("RGBA")
+    r, g, b, a = img.split()
+    rgb_image = Image.merge("RGB", (r, g, b))
+    inverted_rgb = ImageOps.invert(rgb_image)
+    inverted_image = Image.merge("RGBA", (*inverted_rgb.split(), a))
+
+    return inverted_image
 
 
 class Panels:

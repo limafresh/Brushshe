@@ -6,6 +6,7 @@ from . import state as state
 from .edit_tools import EditTools as EditTools
 from .paint_tools import PaintTools as PaintTools
 from .panels import Panels as Panels
+from .panels import generate_inverted_icon as generate_inverted_icon
 from .selection import Selection as Selection
 from .shapes import Shapes as Shapes
 from .tool_operations import ToolOperations as ToolOperations

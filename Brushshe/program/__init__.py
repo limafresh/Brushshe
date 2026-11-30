@@ -8,10 +8,11 @@ from unittest.mock import patch
 
 import customtkinter as ctk
 import windows
+from logic import generate_inverted_icon
 from PIL import Image, ImageTk
 from ui import BrushPalette, Tooltip, messagebox
 from ui.CTkMenuBar import CTkMenuBar, CTkTitleMenu, CustomDropdownMenu
-from utils.common import generate_inverted_icon, resource
+from utils.common import resource
 from utils.translator import _
 
 from .logic import BrushsheLogic
