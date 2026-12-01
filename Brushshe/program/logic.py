@@ -5,17 +5,13 @@
 import os
 import sys
 from collections import deque
-from io import BytesIO
 from pathlib import Path
-from tkinter import filedialog
-from urllib.request import urlopen
-from uuid import uuid4
 
 import customtkinter as ctk
 import logic
 from constants import Constants
 from logic import state
-from PIL import Image, ImageChops, ImageDraw, ImageTk
+from PIL import Image, ImageChops, ImageDraw
 from ui import AskColor, messagebox
 from utils.common import resource
 from utils.config_loader import config, config_file_path
@@ -36,8 +32,6 @@ class BrushsheLogic(Addons):
 
         self.is_reset_settings_after_exiting = ctk.BooleanVar(value=False)
 
-        self.current_file = None
-
         themes_folder = Path(resource("assets/themes"))
         self.color_themes = [
             str(path.relative_to(themes_folder).with_suffix("")) for path in themes_folder.rglob("*.json")
@@ -51,11 +45,12 @@ class BrushsheLogic(Addons):
         self.canvas_to_pict_xy = self.ui.canvas.to_pict_xy
         self.update_canvas = self.ui.canvas.update_canvas
 
-        self.new_picture(state.bg_color)
-
         self.tool_ops = logic.ToolOperations(self.ui.canvas, self.ui.tool_config_docker)
         self.image_ops = logic.ImageOperations(
             self.ui.canvas, self.tool_ops.get_tool_main_color, self.record_action, self.update_size, self.change_color
+        )
+        self.file_ops = logic.FileOperations(
+            self.ui, self.ui.canvas, self.image_ops.picture_postconfigure, self.update_size, self.record_action
         )
         self.paint_tools = logic.PaintTools(
             self.ui.canvas,
@@ -115,6 +110,7 @@ class BrushsheLogic(Addons):
         else:
             self.panels.import_palette(resource(config.get("Brushshe", "palette")))
 
+        self.file_ops.new_picture(state.bg_color)
         self.brush()
         self.ui.update()  # Update interface before recalculate canvas.
         self.force_resize_canvas()
@@ -122,7 +118,7 @@ class BrushsheLogic(Addons):
         self.selection.set_mask_type(config.getint("Brushshe", "mask"))
 
         if len(sys.argv) > 1:
-            self.open_image(sys.argv[1])
+            self.file_ops.open_image(sys.argv[1])
 
     def on_window_resize(self, event):
         # Update canvas after any resize window.
@@ -153,13 +149,13 @@ class BrushsheLogic(Addons):
 
     def when_closing(self):
         if (
-            self.saved_copy.mode != self.ui.canvas.image.mode
-            or self.saved_copy.size != self.ui.canvas.image.size
-            or ImageChops.difference(self.saved_copy, self.ui.canvas.image).getbbox()
+            self.file_ops.saved_copy.mode != self.ui.canvas.image.mode
+            or self.file_ops.saved_copy.size != self.ui.canvas.image.size
+            or ImageChops.difference(self.file_ops.saved_copy, self.ui.canvas.image).getbbox()
         ):
             msg = messagebox.leave_brushshe(self.ui)
             if msg.get() == _("Save"):
-                self.save_current()
+                self.file_ops.save_current()
             if msg.get() != _("Yes"):
                 return
 
@@ -169,79 +165,14 @@ class BrushsheLogic(Addons):
 
     def record_action(self):
         self.undo_stack.append(self.ui.canvas.image.copy())
-        if self.autosave_var.get() and self.current_file is not None:
-            self.save_current(autosave=True)
-
-    def open_from_file(self):
-        file_path = filedialog.askopenfilename(title=_("Open from file"), filetypes=Constants.OPEN_IMG_FILETYPES)
-        if file_path:
-            self.open_image(file_path)
-
-    def open_from_url(self):
-        dialog = ctk.CTkInputDialog(text=_("Enter URL:"), title=_("Open from URL"))
-        image_url = dialog.get_input()
-        if image_url is not None:
-            try:
-                with urlopen(image_url) as response:
-                    image_data = BytesIO(response.read())
-                    self.open_image(image_data)
-            except Exception as e:
-                messagebox.open_file_error(e)
-
-    def save_current(self, autosave: bool = False):
-        if self.current_file is not None:
-            try:
-                self.ui.canvas.image.save(self.current_file)
-                self.saved_copy = self.ui.canvas.image.copy()
-                if not autosave:
-                    messagebox.save_current()
-            except Exception as e:
-                messagebox.save_file_error(e)
-        else:
-            self.save_as()
-
-    def save_as(self):
-        file_path = filedialog.asksaveasfilename(
-            title=_("Save to device"), filetypes=Constants.SAVE_IMG_FILETYPES, defaultextension=".png"
-        )
-        if file_path:
-            try:
-                self.ui.canvas.image.save(file_path)
-                self.saved_copy = self.ui.canvas.image.copy()
-                messagebox.save_as(Path(file_path).suffix)
-                self.current_file = file_path
-                self.ui.title(os.path.basename(self.current_file) + " - " + _("Brushshe"))
-            except Exception as e:
-                messagebox.save_file_error(e)
+        if self.autosave_var.get() and self.file_ops.current_file is not None:
+            self.file_ops.save_current(autosave=True)
 
     def other_bg_color(self):
         askcolor = AskColor(title=_("Choose a different background color"), initial_color="#ffffff")
         obtained_bg_color = askcolor.get()
         if obtained_bg_color:
-            self.new_picture(obtained_bg_color)
-
-    def new_picture(self, color: str = "#FFFFFF", mode: str = "RGB"):
-        self.ui.canvas.delete("tools")
-        state.bg_color = color
-
-        self.ui.canvas.image = Image.new(mode, (640, 480), color)
-        self.saved_copy = self.ui.canvas.image.copy()
-        state.draw = ImageDraw.Draw(self.ui.canvas.image)
-        self.ui.canvas.xview_moveto(0)
-        self.ui.canvas.yview_moveto(0)
-
-        if self.ui.canvas.canvas_image is None:
-            self.ui.canvas.img_tk = ImageTk.PhotoImage(self.ui.canvas.image)
-            self.ui.canvas.canvas_image = self.ui.canvas.create_image(0, 0, anchor=ctk.NW, image=self.ui.canvas.img_tk)
-
-        self.ui.canvas.selected_mask_img = None
-
-        self.force_resize_canvas()
-        self.update_canvas()
-
-        self.record_action()
-        self.ui.title(_("Unnamed") + " - " + _("Brushshe"))
-        self.current_file = None
+            self.file_ops.new_picture(obtained_bg_color)
 
     def undo(self):
         if len(self.undo_stack) > 1:
@@ -268,18 +199,6 @@ class BrushsheLogic(Addons):
                 self.force_resize_canvas()
             self.update_canvas()
 
-    def save_to_gallery(self):
-        file_path = Constants.GALLERY_FOLDER / f"{uuid4()}.png"
-        while file_path.exists():
-            file_path = Constants.GALLERY_FOLDER / f"{uuid4()}.png"
-        self.ui.canvas.image.save(file_path)
-        self.saved_copy = self.ui.canvas.image.copy()
-
-        self.current_file = str(file_path)
-        self.ui.title(os.path.basename(self.current_file) + " - " + _("Brushshe"))
-
-        messagebox.save_to_gallery()
-
     def change_color(self, new_color: str):
         state.brush_color = new_color
         self.ui.brush_palette.main_color = state.brush_color
@@ -303,30 +222,6 @@ class BrushsheLogic(Addons):
 
         self.ui.brush_palette.main_color = state.brush_color
         self.ui.brush_palette.second_color = state.second_brush_color
-
-    def open_image(self, openimage: Image.Image):
-        try:
-            state.bg_color = "white"
-            self.ui.canvas.image = Image.open(openimage)
-            self.saved_copy = self.ui.canvas.image.copy()
-            self.image_ops.picture_postconfigure()
-
-            self.ui.canvas.selected_mask_img = None
-
-            if not isinstance(openimage, BytesIO):
-                self.current_file = openimage
-                self.ui.title(os.path.basename(self.current_file) + " - " + _("Brushshe"))
-            else:
-                self.ui.title(_("Unnamed") + " - " + _("Brushshe"))
-                self.current_file = None
-        except Exception as e:
-            messagebox.open_file_error(e)
-
-    def paste_image_from_clipboard(self):
-        try:
-            self.image_ops.paste_from_clipboard()
-        except Exception as e:
-            messagebox.paste_error(e)
 
     def set_current_sticker(self, sticker_image: Image.Image | None = None):
         self.tool_ops.set_current_sticker(sticker_image)

@@ -55,17 +55,19 @@ class BrushsheGui(ctk.CTk):
         # --- File menu ---
         file_menu = menu.add_cascade(_("File"))
         file_dropdown = CustomDropdownMenu(widget=file_menu)
-        file_dropdown.add_option(option=_("New"), command=lambda: self.logic.new_picture("white"))
+        file_dropdown.add_option(option=_("New"), command=lambda: self.logic.file_ops.new_picture("white"))
         file_dropdown.add_option(option=_("New with other color"), command=self.logic.other_bg_color)
         file_dropdown.add_option(
-            option=_("New transparent"), command=lambda: self.logic.new_picture(color="#00000000", mode="RGBA")
+            option=_("New transparent"), command=lambda: self.logic.file_ops.new_picture(color="#00000000", mode="RGBA")
         )
         file_dropdown.add_separator()
-        file_dropdown.add_option(option=_("Open from file"), command=self.logic.open_from_file)
-        file_dropdown.add_option(option=_("Open from URL"), command=self.logic.open_from_url)
+        file_dropdown.add_option(option=_("Open from file"), command=lambda: self.logic.file_ops.open_from_file())
+        file_dropdown.add_option(option=_("Open from URL"), command=lambda: self.logic.file_ops.open_from_url())
         file_dropdown.add_separator()
-        file_dropdown.add_option(option=_("Save changes to this picture"), command=self.logic.save_current)
-        file_dropdown.add_option(option=_("Save as new picture"), command=self.logic.save_as)
+        file_dropdown.add_option(
+            option=_("Save changes to this picture"), command=lambda: self.logic.file_ops.save_current()
+        )
+        file_dropdown.add_option(option=_("Save as new picture"), command=lambda: self.logic.file_ops.save_as())
         file_dropdown.add_separator()
         file_dropdown.add_option(
             option=_("Import left toolbar config"), command=lambda: self.logic.panels.set_left_toolbar()
@@ -86,7 +88,9 @@ class BrushsheGui(ctk.CTk):
         image_dropdown.add_option(
             option=_("Create screenshot"), command=lambda: windows.Screenshot(self, self.logic.replace_picture)
         )
-        image_dropdown.add_option(option=_("Paste image from clipboard"), command=self.logic.paste_image_from_clipboard)
+        image_dropdown.add_option(
+            option=_("Paste image from clipboard"), command=lambda: self.logic.file_ops.paste_image_from_clipboard()
+        )
 
         # --- View menu ---
         view_menu = menu.add_cascade(_("View"))
@@ -160,7 +164,9 @@ class BrushsheGui(ctk.CTk):
         )
 
         # --- My gallery menu ---
-        menu.add_cascade(_("My Gallery"), command=lambda: windows.Gallery(self.iconpath, self.logic.open_image))
+        menu.add_cascade(
+            _("My Gallery"), command=lambda: windows.Gallery(self.iconpath, self.logic.file_ops.open_image)
+        )
 
         # --- Add-ons menu ---
         addons_menu = menu.add_cascade(_("Add-ons"))
@@ -225,7 +231,9 @@ class BrushsheGui(ctk.CTk):
         self.tool_config_docker.pack(side="left", padx=4)
         self.tool_config_docker.configure(height=30, fg_color="transparent")
 
-        save_to_gallery_button = ctk.CTkButton(top_bar, text=_("Save to gallery"), command=self.logic.save_to_gallery)
+        save_to_gallery_button = ctk.CTkButton(
+            top_bar, text=_("Save to gallery"), command=lambda: self.logic.file_ops.save_to_gallery()
+        )
         save_to_gallery_button.pack(side="right", padx=1, pady=2)
         Tooltip(save_to_gallery_button, message=_("Save to gallery") + " (Ctrl+S)")
 

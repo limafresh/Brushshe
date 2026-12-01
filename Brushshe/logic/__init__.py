@@ -4,6 +4,7 @@
 
 from . import state as state
 from .edit_tools import EditTools as EditTools
+from .file_operations import FileOperations as FileOperations
 from .image_operations import ImageOperations as ImageOperations
 from .paint_tools import PaintTools as PaintTools
 from .panels import Panels as Panels

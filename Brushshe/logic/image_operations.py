@@ -5,7 +5,7 @@
 from collections.abc import Callable
 
 from core.bhbrush import bh_draw_line
-from PIL import Image, ImageDraw, ImageEnhance, ImageFilter, ImageGrab, ImageOps, ImageStat
+from PIL import Image, ImageDraw, ImageEnhance, ImageFilter, ImageOps, ImageStat
 from ui import BrCanvas
 from utils.translator import _
 
@@ -85,12 +85,6 @@ class ImageOperations:
 
         transparent_bg_img.putdata(new_data)
         self.canvas.image = transparent_bg_img
-        self.picture_postconfigure()
-
-    def paste_from_clipboard(self):
-        pasted_img = ImageGrab.grabclipboard()
-        state.bg_color = "white"
-        self.canvas.image = pasted_img
         self.picture_postconfigure()
 
     def picture_postconfigure(self):
