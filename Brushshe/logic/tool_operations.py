@@ -152,11 +152,11 @@ class ToolOperations:
             return
 
         if state.current_tool in ["brush", "eraser"]:
-            segemented_button = ctk.CTkSegmentedButton(
+            segmented_button = ctk.CTkSegmentedButton(
                 self.tool_config_docker, values=["●", "■"], command=self._change_brush_shape
             )
-            segemented_button.set({"circle": "●", "square": "■"}[state.brush_shape])
-            segemented_button.pack(side="left", padx=5)
+            segmented_button.set({"circle": "●", "square": "■"}[state.brush_shape])
+            segmented_button.pack(side="left", padx=5)
         elif state.current_tool == "fill":
             ctk.CTkCheckBox(
                 self.tool_config_docker,
@@ -227,7 +227,7 @@ class ToolOperations:
         self.paint_tools.font_path = resource(Constants.FONTS_DICT.get(value))
 
     def _toggle_insert_smoothing(self):
-        self.edit_tools_is_insert_smoothing = self.is_insert_smoothing.get()
+        self.edit_tools.is_insert_smoothing = self.is_insert_smoothing.get()
 
     def set_current_sticker(self, sticker_image: Image.Image | None = None):
         if sticker_image:
