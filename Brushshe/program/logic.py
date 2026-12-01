@@ -14,7 +14,6 @@ from uuid import uuid4
 import customtkinter as ctk
 import logic
 from constants import Constants
-from core.gradient_fill import directions
 from logic import state
 from PIL import Image, ImageChops, ImageDraw, ImageTk
 from ui import AskColor, messagebox
@@ -35,14 +34,9 @@ class BrushsheLogic(Addons):
         self.use_title_menu = ctk.BooleanVar(value=config.getboolean("Brushshe", "use_title_menu"))
         self.hide_left_toolbar = ctk.BooleanVar(value=config.getboolean("Brushshe", "hide_left_toolbar"))
 
-        self.is_gradient_fill = ctk.BooleanVar(value=False)
-        self.is_sticker_use_real_size = ctk.BooleanVar(value=False)
-        self.is_insert_smoothing = ctk.BooleanVar(value=False)
         self.is_reset_settings_after_exiting = ctk.BooleanVar(value=False)
 
         self.current_file = None
-        self.current_font = "Open Sans"
-        self.gradient_fill_dict = {_(direction): direction for direction in directions}
 
         themes_folder = Path(resource("assets/themes"))
         self.color_themes = [
@@ -83,6 +77,10 @@ class BrushsheLogic(Addons):
             self.image_ops.crop_picture,
         )
         self.selection = logic.Selection(self.ui.canvas, self.tool_ops.set_tool)
+
+        self.tool_ops.paint_tools = self.paint_tools
+        self.tool_ops.edit_tools = self.edit_tools
+        self.tool_ops.image_ops = self.image_ops
 
         tools_dict = {
             "brush": {"command": self.brush, "hotkey": "Ctrl+B"},
@@ -140,79 +138,18 @@ class BrushsheLogic(Addons):
 
     def brush(self):
         self.paint_tools.brush()
-        self._add_brush_size_toggle()
 
     def eraser(self):
         self.paint_tools.brush(type="eraser")
-        self._add_brush_size_toggle()
 
     def start_fill(self):
         self.paint_tools.fill()
 
-        def checkbox_event():
-            self.paint_tools.is_gradient_fill = self.is_gradient_fill.get()
-
-        def optionmenu_callback(choice: str):
-            self.paint_tools.gradient_fill_direction = self.gradient_fill_dict[choice]
-
-        ctk.CTkCheckBox(
-            self.ui.tool_config_docker,
-            text=_("Gradient"),
-            variable=self.is_gradient_fill,
-            command=checkbox_event,
-        ).pack(side="left", padx=5)
-
-        ctk.CTkOptionMenu(
-            self.ui.tool_config_docker,
-            values=list(self.gradient_fill_dict.keys()),
-            command=optionmenu_callback,
-        ).pack(side="left", padx=1)
-
     def text_tool(self):
         self.paint_tools.text()
 
-        def update_text_content(event):
-            self.paint_tools.text_content = text_entry.get()
-
-        def font_optionmenu_callback(value: str):
-            self.current_font = value
-            self.paint_tools.font_path = resource(Constants.FONTS_DICT.get(value))
-
-        text_entry = ctk.CTkEntry(self.ui.tool_config_docker, placeholder_text=_("Enter text..."))
-        text_entry.pack(side="left", padx=5)
-        text_entry.bind("<KeyRelease>", update_text_content)
-
-        font_optionmenu = ctk.CTkOptionMenu(
-            self.ui.tool_config_docker,
-            values=Constants.FONTS,
-            dynamic_resizing=False,
-            command=font_optionmenu_callback,
-        )
-        font_optionmenu.set(self.current_font)
-        font_optionmenu.pack(side="left", padx=1)
-
     def start_insert(self):
         self.edit_tools.insert()
-
-        def checkbox_event():
-            self.edit_tools_is_insert_smoothing = self.is_insert_smoothing.get()
-
-        ctk.CTkCheckBox(
-            self.ui.tool_config_docker,
-            text=_("Smoothing"),
-            variable=self.is_insert_smoothing,
-            command=checkbox_event,
-        ).pack(side="left", padx=5)
-
-    def _add_brush_size_toggle(self):
-        def segmented_button_callback(value: str):
-            state.brush_shape = {"●": "circle", "■": "square"}[value]
-
-        segemented_button = ctk.CTkSegmentedButton(
-            self.ui.tool_config_docker, values=["●", "■"], command=segmented_button_callback
-        )
-        segemented_button.set({"circle": "●", "square": "■"}[state.brush_shape])
-        segemented_button.pack(side="left", padx=5)
 
     def when_closing(self):
         if (
@@ -392,31 +329,7 @@ class BrushsheLogic(Addons):
             messagebox.paste_error(e)
 
     def set_current_sticker(self, sticker_image: Image.Image | None = None):
-        if not self.is_sticker_use_real_size.get():
-            self.tool_ops.set_tool("sticker", _("Stickers"), Constants.STICKER_SIZE, 10, 250, "cross")
-            self.edit_tools.insert_simple(sticker_image)
-        else:
-            self.tool_ops.set_tool("real size sticker", _("Stickers"), 100, 1, 500, "cross", True)
-            self.edit_tools.insert_simple(sticker_image)
-
-        ctk.CTkCheckBox(
-            self.ui.tool_config_docker,
-            text=_("Use real size"),
-            variable=self.is_sticker_use_real_size,
-            command=self.set_current_sticker,
-        ).pack(side="left", padx=5)
+        self.tool_ops.set_current_sticker(sticker_image)
 
     def effects(self):
         self.tool_ops.set_tool("effects", _("Effects"), 10, 1, 20, "circle")
-
-        effects_optionmenu = ctk.CTkOptionMenu(
-            self.ui.tool_config_docker, values=[_(value) for value in Constants.EFFECTS_VALUES]
-        )
-        effects_optionmenu.pack(side="left", padx=5)
-
-        ctk.CTkButton(
-            self.ui.tool_config_docker,
-            text="OK",
-            width=35,
-            command=lambda: self.image_ops.apply_effect(effects_optionmenu.get()),
-        ).pack(side="left", padx=1)

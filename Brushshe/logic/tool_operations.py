@@ -5,10 +5,17 @@
 import math
 
 import customtkinter as ctk
+from constants import Constants
+from core.gradient_fill import directions
+from PIL import Image
 from ui import BrCanvas, Tooltip
-from utils.common import rgb_tuple_to_rgba_tuple
+from utils.common import resource, rgb_tuple_to_rgba_tuple
+from utils.translator import _
 
 from . import state
+from .edit_tools import EditTools
+from .image_operations import ImageOperations
+from .paint_tools import PaintTools
 
 
 class ToolOperations:
@@ -18,6 +25,17 @@ class ToolOperations:
 
         self.support_size = False
         self.percent = False
+
+        self.paint_tools: PaintTools | None = None
+        self.edit_tools: EditTools | None = None
+        self.image_ops: ImageOperations | None = None
+
+        self.gradient_fill_directions = {_(direction): direction for direction in directions}
+        self.current_font = "Open Sans"
+
+        self.is_gradient_fill = ctk.BooleanVar(value=False)
+        self.is_insert_smoothing = ctk.BooleanVar(value=False)
+        self.is_sticker_use_real_size = ctk.BooleanVar(value=False)
 
     def set_tool(
         self,
@@ -65,6 +83,8 @@ class ToolOperations:
                 self.tool_size_label.configure(text=f"{state.tool_size} %")
             else:
                 self.tool_size_label.configure(text=state.tool_size)
+
+        self._add_widgets_for_individual_tools()
 
         self.canvas.configure(cursor=cursor)
         self.canvas.delete("tools")
@@ -126,3 +146,96 @@ class ToolOperations:
             return (0, 0, 0)
 
         return (r, g, b)
+
+    def _add_widgets_for_individual_tools(self):
+        if self.paint_tools is None or self.edit_tools is None or self.image_ops is None:
+            return
+
+        if state.current_tool in ["brush", "eraser"]:
+            segemented_button = ctk.CTkSegmentedButton(
+                self.tool_config_docker, values=["●", "■"], command=self._change_brush_shape
+            )
+            segemented_button.set({"circle": "●", "square": "■"}[state.brush_shape])
+            segemented_button.pack(side="left", padx=5)
+        elif state.current_tool == "fill":
+            ctk.CTkCheckBox(
+                self.tool_config_docker,
+                text=_("Gradient"),
+                variable=self.is_gradient_fill,
+                command=self._toggle_gradient_fill,
+            ).pack(side="left", padx=5)
+
+            ctk.CTkOptionMenu(
+                self.tool_config_docker,
+                values=list(self.gradient_fill_directions.keys()),
+                command=self._change_gradient_fill_direction,
+            ).pack(side="left", padx=1)
+        elif state.current_tool == "text":
+            text_entry = ctk.CTkEntry(self.tool_config_docker, placeholder_text=_("Enter text..."))
+            text_entry.pack(side="left", padx=5)
+            text_entry.bind("<KeyRelease>", self._update_text_content)
+
+            font_optionmenu = ctk.CTkOptionMenu(
+                self.tool_config_docker,
+                values=Constants.FONTS,
+                dynamic_resizing=False,
+                command=self._font_optionmenu_callback,
+            )
+            font_optionmenu.set(self.current_font)
+            font_optionmenu.pack(side="left", padx=1)
+        elif state.current_tool == "insert":
+            ctk.CTkCheckBox(
+                self.tool_config_docker,
+                text=_("Smoothing"),
+                variable=self.is_insert_smoothing,
+                command=self._toggle_insert_smoothing,
+            ).pack(side="left", padx=5)
+        elif state.current_tool in ["sticker", "real size sticker"]:
+            ctk.CTkCheckBox(
+                self.tool_config_docker,
+                text=_("Use real size"),
+                variable=self.is_sticker_use_real_size,
+                command=self.set_current_sticker,
+            ).pack(side="left", padx=5)
+        elif state.current_tool == "effects":
+            effects_optionmenu = ctk.CTkOptionMenu(
+                self.tool_config_docker, values=[_(value) for value in Constants.EFFECTS_VALUES]
+            )
+            effects_optionmenu.pack(side="left", padx=5)
+
+            ctk.CTkButton(
+                self.tool_config_docker,
+                text="OK",
+                width=35,
+                command=lambda: self.image_ops.apply_effect(effects_optionmenu.get()),
+            ).pack(side="left", padx=1)
+
+    def _change_brush_shape(self, value: str):
+        state.brush_shape = {"●": "circle", "■": "square"}[value]
+
+    def _toggle_gradient_fill(self):
+        self.paint_tools.is_gradient_fill = self.is_gradient_fill.get()
+
+    def _change_gradient_fill_direction(self, choice: str):
+        self.paint_tools.gradient_fill_direction = self.gradient_fill_directions[choice]
+
+    def _update_text_content(self, event):
+        self.paint_tools.text_content = event.widget.get()
+
+    def _font_optionmenu_callback(self, value: str):
+        self.current_font = value
+        self.paint_tools.font_path = resource(Constants.FONTS_DICT.get(value))
+
+    def _toggle_insert_smoothing(self):
+        self.edit_tools_is_insert_smoothing = self.is_insert_smoothing.get()
+
+    def set_current_sticker(self, sticker_image: Image.Image | None = None):
+        if sticker_image:
+            self.last_sticker_image = sticker_image
+
+        if not self.is_sticker_use_real_size.get():
+            self.set_tool("sticker", _("Stickers"), Constants.STICKER_SIZE, 10, 250, "cross")
+            self.edit_tools.insert_simple(self.last_sticker_image)
+        else:
+            self.set_tool("real size sticker", _("Stickers"), 100, 1, 500, "cross", True)
+            self.edit_tools.insert_simple(self.last_sticker_image)
