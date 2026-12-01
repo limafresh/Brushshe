@@ -73,9 +73,7 @@ class BrushsheLogic(Addons):
         )
         self.selection = logic.Selection(self.ui.canvas, self.tool_ops.set_tool)
 
-        self.tool_ops.paint_tools = self.paint_tools
-        self.tool_ops.edit_tools = self.edit_tools
-        self.tool_ops.image_ops = self.image_ops
+        self.tool_ops.bind_providers(self.paint_tools, self.edit_tools, self.image_ops)
 
         tools_dict = {
             "brush": {"command": self.brush, "hotkey": "Ctrl+B"},

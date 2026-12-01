@@ -147,6 +147,11 @@ class ToolOperations:
 
         return (r, g, b)
 
+    def bind_providers(self, paint_tools: PaintTools, edit_tools: EditTools, image_ops: ImageOperations):
+        self.paint_tools = paint_tools
+        self.edit_tools = edit_tools
+        self.image_ops = image_ops
+
     def _add_widgets_for_individual_tools(self):
         if self.paint_tools is None or self.edit_tools is None or self.image_ops is None:
             return
