@@ -20,7 +20,7 @@ from utils.translator import _
 from .addons import Addons
 
 
-class BrushsheLogic(Addons):
+class Logic(Addons):
     def __init__(self, ui):
         self.ui = ui
 

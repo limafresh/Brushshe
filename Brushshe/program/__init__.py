@@ -15,16 +15,16 @@ from ui.CTkMenuBar import CTkMenuBar, CTkTitleMenu, CustomDropdownMenu
 from utils.common import resource
 from utils.translator import _
 
-from .logic import BrushsheLogic
+from .logic import Logic
 from .settings import Settings
 
 
-class BrushsheGui(ctk.CTk):
+class Brushshe(ctk.CTk):
     def __init__(self):
         super().__init__(className="Brushshe")
 
         self.create_necessary_widgets()
-        self.logic = BrushsheLogic(self)
+        self.logic = Logic(self)
 
         self.geometry("790x680")
         self.title(_("Unnamed") + " - " + _("Brushshe"))

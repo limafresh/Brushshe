@@ -5,7 +5,7 @@
 from pathlib import PurePath
 
 import customtkinter as ctk
-from program import BrushsheGui
+from program import Brushshe
 from utils.common import resource
 from utils.config_loader import config
 
@@ -19,5 +19,5 @@ elif not len(PurePath(color_theme).parts) > 1 or PurePath(color_theme).suffix ==
 else:
     ctk.set_default_color_theme(color_theme)
 
-app = BrushsheGui()
+app = Brushshe()
 app.mainloop()
