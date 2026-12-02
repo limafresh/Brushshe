@@ -25,10 +25,8 @@ class AddonAPI:
         self.flip_brush_colors = app.flip_brush_colors
         self.remove_white_background = app.image_ops.remove_white_background
         self.set_addon_tool_size = lambda size: setattr(state, "tool_size", size)
-        self.update_canvas = app.ui.canvas.update_canvas
         self.record_action = app.record_action
         self.get_contrast_color = app.image_ops.get_contrast_color
-        self.canvas_to_pict_xy = app.ui.canvas.to_pict_xy
 
         # Variables
         self.tool_config_docker = app.ui.tool_config_docker

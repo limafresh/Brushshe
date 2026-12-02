@@ -55,8 +55,8 @@ def draw_heart(event):
 def end_heart(event):
     app.canvas.delete(preview_id)
 
-    _x1, _y1 = app.canvas_to_pict_xy(x1, y1)
-    x2, y2 = app.canvas_to_pict_xy(event.x, event.y)
+    _x1, _y1 = app.canvas.to_pict_xy(x1, y1)
+    x2, y2 = app.canvas.to_pict_xy(event.x, event.y)
 
     points = get_heart_points(_x1, _y1, x2, y2)
 
@@ -65,7 +65,7 @@ def end_heart(event):
 
     app.draw_line(int(points[-2]), int(points[-1]), int(points[0]), int(points[1]))
 
-    app.update_canvas()
+    app.canvas.update_canvas()
     app.record_action()
 
 
