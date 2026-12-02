@@ -2,10 +2,12 @@
 # License, v. 2.0. If a copy of the MPL was not distributed with this
 # file, You can obtain one at https://mozilla.org/MPL/2.0/.
 
+import importlib.util
 import os
 import sys
 from collections import deque
 from pathlib import Path
+from tkinter import filedialog
 
 import customtkinter as ctk
 import logic
@@ -17,10 +19,10 @@ from utils.common import resource
 from utils.config_loader import config, config_file_path
 from utils.translator import _
 
-from .addons import Addons
+from .addon_api import AddonAPI
 
 
-class Logic(Addons):
+class Logic:
     def __init__(self, ui):
         self.ui = ui
 
@@ -192,3 +194,27 @@ class Logic(Addons):
 
     def update_size(self):
         self.ui.size_button.configure(text=f"{self.ui.canvas.image.width}x{self.ui.canvas.image.height}")
+
+    def open_addon(self):
+        addon_path = filedialog.askopenfilename(title=_("Open add-on"), filetypes=([("PY", "*.py")]))
+        if addon_path:
+            self.run_addon(addon_path)
+
+    def run_addon(self, path: str):
+        spec = importlib.util.spec_from_file_location("addon", path)
+        module = importlib.util.module_from_spec(spec)
+        spec.loader.exec_module(module)
+
+        if hasattr(module, "register"):
+            try:
+                if hasattr(module, "metadata") and module.metadata.get("tool"):
+                    tool_args = module.metadata["tool"]
+                else:
+                    tool_args = ["Add-on", None, None, None, "arrow"]
+                self.tool_ops.set_tool("addon", *tool_args)
+
+                module.register(AddonAPI(self))
+            except Exception as e:
+                messagebox.addon_error(e)
+        else:
+            messagebox.addon_not_have_register_function()

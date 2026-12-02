@@ -2,12 +2,8 @@
 # License, v. 2.0. If a copy of the MPL was not distributed with this
 # file, You can obtain one at https://mozilla.org/MPL/2.0/.
 
-import importlib.util
-from tkinter import filedialog
 
 from logic import state
-from ui import messagebox
-from utils.translator import _
 
 
 class AddonAPI:
@@ -31,29 +27,3 @@ class AddonAPI:
         # Variables
         self.tool_config_docker = app.ui.tool_config_docker
         self.canvas = app.ui.canvas
-
-
-class Addons:
-    def open_addon(self):
-        addon_path = filedialog.askopenfilename(title=_("Open add-on"), filetypes=([("PY", "*.py")]))
-        if addon_path:
-            self.run_addon(addon_path)
-
-    def run_addon(self, path: str):
-        spec = importlib.util.spec_from_file_location("addon", path)
-        module = importlib.util.module_from_spec(spec)
-        spec.loader.exec_module(module)
-
-        if hasattr(module, "register"):
-            try:
-                if hasattr(module, "metadata") and module.metadata.get("tool"):
-                    tool_args = module.metadata["tool"]
-                else:
-                    tool_args = ["Add-on", None, None, None, "arrow"]
-                self.tool_ops.set_tool("addon", *tool_args)
-
-                module.register(AddonAPI(self))
-            except Exception as e:
-                messagebox.addon_error(e)
-        else:
-            messagebox.addon_not_have_register_function()
