@@ -11,7 +11,7 @@ import customtkinter as ctk
 import logic
 from constants import Constants
 from logic import state
-from PIL import Image, ImageChops, ImageDraw
+from PIL import ImageChops, ImageDraw
 from ui import AskColor, messagebox
 from utils.common import resource
 from utils.config_loader import config, config_file_path
@@ -76,12 +76,12 @@ class BrushsheLogic(Addons):
         self.tool_ops.bind_providers(self.paint_tools, self.edit_tools, self.image_ops)
 
         tools_dict = {
-            "brush": {"command": self.brush, "hotkey": "Ctrl+B"},
-            "eraser": {"command": self.eraser, "hotkey": "Ctrl+E"},
-            "fill": self.start_fill,
+            "brush": {"command": self.paint_tools.brush, "hotkey": "Ctrl+B"},
+            "eraser": {"command": lambda: self.paint_tools.brush(type="eraser"), "hotkey": "Ctrl+E"},
+            "fill": self.paint_tools.fill,
             "recoloring_brush": self.paint_tools.recoloring_brush,
             "spray": self.paint_tools.spray,
-            "text": self.text_tool,
+            "text": self.paint_tools.text,
             "rectangle": lambda: self.shapes.create_shape("Rectangle"),
             "oval": lambda: self.shapes.create_shape("Oval"),
             "fill_rectangle": lambda: self.shapes.create_shape("Fill rectangle"),
@@ -90,14 +90,14 @@ class BrushsheLogic(Addons):
             "bezier": self.shapes.bezier,
             "cut": {"command": lambda: self.edit_tools.copy(deleted=True), "hotkey": "Ctrl+X"},
             "copy": {"command": self.edit_tools.copy, "hotkey": "Ctrl+C"},
-            "insert": {"command": self.start_insert, "hotkey": "Ctrl+V"},
+            "insert": {"command": self.edit_tools.insert, "hotkey": "Ctrl+V"},
             "crop": self.edit_tools.crop,
             "rectangle_select": lambda: self.selection.select_by_shape(shape="rectangle"),
             "polygon_select": self.selection.select_by_polygon,
             "fuzzy_select": lambda: self.selection.select_by_color(fill_limit=True),
             "select_by_color": self.selection.select_by_color,
             "deselect_all": self.selection.deselect_all,
-            "effects": self.effects,
+            "effects": self.tool_ops.effects,
         }
 
         self.panels = logic.Panels(self.ui.tools_frame, self.ui.palette_widget, tools_dict, self.change_color)
@@ -109,7 +109,7 @@ class BrushsheLogic(Addons):
             self.panels.import_palette(resource(config.get("Brushshe", "palette")))
 
         self.file_ops.new_picture(state.bg_color)
-        self.brush()
+        self.paint_tools.brush()
         self.ui.update()  # Update interface before recalculate canvas.
         self.force_resize_canvas()
         self.update_canvas()
@@ -129,21 +129,6 @@ class BrushsheLogic(Addons):
 
     def update_size(self):
         self.ui.size_button.configure(text=f"{self.ui.canvas.image.width}x{self.ui.canvas.image.height}")
-
-    def brush(self):
-        self.paint_tools.brush()
-
-    def eraser(self):
-        self.paint_tools.brush(type="eraser")
-
-    def start_fill(self):
-        self.paint_tools.fill()
-
-    def text_tool(self):
-        self.paint_tools.text()
-
-    def start_insert(self):
-        self.edit_tools.insert()
 
     def when_closing(self):
         if (
@@ -220,9 +205,3 @@ class BrushsheLogic(Addons):
 
         self.ui.brush_palette.main_color = state.brush_color
         self.ui.brush_palette.second_color = state.second_brush_color
-
-    def set_current_sticker(self, sticker_image: Image.Image | None = None):
-        self.tool_ops.set_current_sticker(sticker_image)
-
-    def effects(self):
-        self.tool_ops.set_tool("effects", _("Effects"), 10, 1, 20, "circle")

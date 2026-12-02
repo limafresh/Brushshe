@@ -86,7 +86,8 @@ class BrushsheGui(ctk.CTk):
         image_dropdown.add_option(option=_("Change size"), command=self.open_change_size_dialog)
         image_dropdown.add_separator()
         image_dropdown.add_option(
-            option=_("Create screenshot"), command=lambda: windows.Screenshot(self, self.logic.replace_picture)
+            option=_("Create screenshot"),
+            command=lambda: windows.Screenshot(self, self.logic.image_ops.replace_picture),
         )
         image_dropdown.add_option(
             option=_("Paste image from clipboard"), command=lambda: self.logic.file_ops.paste_image_from_clipboard()
@@ -107,14 +108,12 @@ class BrushsheGui(ctk.CTk):
         tools_dropdown = CustomDropdownMenu(widget=tools_menu)
 
         draw_submenu = tools_dropdown.add_submenu(_("Draw tools"))
-        draw_submenu.add_option(option=_("Brush"), command=self.logic.brush)
-        draw_submenu.add_option(option=_("Eraser"), command=self.logic.eraser)
-        draw_submenu.add_option(option=_("Fill"), command=self.logic.start_fill)
-        draw_submenu.add_option(
-            option=_("Recoloring Brush"), command=lambda: self.logic.paint_tools.logic.recoloring_brush()
-        )
-        draw_submenu.add_option(option=_("Spray"), command=lambda: self.logic.paint_tools.logic.spray())
-        draw_submenu.add_option(option=_("Text"), command=self.logic.text_tool)
+        draw_submenu.add_option(option=_("Brush"), command=lambda: self.logic.paint_tools.brush())
+        draw_submenu.add_option(option=_("Eraser"), command=lambda: self.logic.paint_tools.brush(type="eraser"))
+        draw_submenu.add_option(option=_("Fill"), command=lambda: self.logic.paint_tools.fill())
+        draw_submenu.add_option(option=_("Recoloring Brush"), command=lambda: self.logic.paint_tools.recoloring_brush())
+        draw_submenu.add_option(option=_("Spray"), command=lambda: self.logic.paint_tools.spray())
+        draw_submenu.add_option(option=_("Text"), command=lambda: self.logic.paint_tools.text())
 
         shapes_submenu = tools_dropdown.add_submenu(_("Shapes"))
         shapes_submenu.add_option(option=_("Rectangle"), command=lambda: self.logic.shapes.create_shape("Rectangle"))
@@ -129,7 +128,7 @@ class BrushsheGui(ctk.CTk):
         edit_submenu = tools_dropdown.add_submenu(_("Edit tools"))
         edit_submenu.add_option(option=_("Cut"), command=lambda: self.logic.edit_tools.copy(deleted=True))
         edit_submenu.add_option(option=_("Copy"), command=lambda: self.logic.edit_tools.copy())
-        edit_submenu.add_option(option=_("Insert"), command=self.logic.start_insert)
+        edit_submenu.add_option(option=_("Insert"), command=lambda: self.logic.edit_tools.insert())
         edit_submenu.add_option(option=_("Crop"), command=lambda: self.logic.edit_tools.crop())
 
         select_submenu = tools_dropdown.add_submenu(_("Select"))
@@ -143,14 +142,14 @@ class BrushsheGui(ctk.CTk):
         select_submenu.add_option(option=_("Deselect all"), command=lambda: self.logic.selection.deselect_all())
         select_submenu.add_option(option=_("Select all"), command=lambda: self.logic.selection.select_all())
 
-        tools_dropdown.add_option(option=_("Effects"), command=self.logic.effects)
+        tools_dropdown.add_option(option=_("Effects"), command=lambda: self.logic.tool_ops.effects())
         tools_dropdown.add_separator()
         tools_icon_size = (20, 20)
         smile_icon = ctk.CTkImage(Image.open(resource("assets/icons/smile.png")), size=tools_icon_size)
         tools_dropdown.add_option(
             option=_("Stickers"),
             image=smile_icon,
-            command=lambda: windows.Stickers(self.iconpath, self.logic.set_current_sticker),
+            command=lambda: windows.Stickers(self.iconpath, self.logic.tool_ops.set_current_sticker),
         )
         frame_icon = ctk.CTkImage(Image.open(resource("assets/icons/frame.png")), size=tools_icon_size)
         tools_dropdown.add_option(

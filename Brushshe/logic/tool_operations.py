@@ -244,3 +244,6 @@ class ToolOperations:
             self.set_tool("real size sticker", _("Stickers"), 100, 1, 500, "cross", True)
 
         self.edit_tools.insert_simple(self.last_sticker_image)
+
+    def effects(self):
+        self.set_tool("effects", _("Effects"), 10, 1, 20, "circle")
