@@ -171,7 +171,6 @@
 	"Install add-on from file": "Встановити доповнення з файлу",
 	"Run": "Запустити",
 	"Uninstall add-on": "Видалити доповнення",
-	"Installed add-ons": "Встановлені доповнення",
 	"Import left toolbar config": "Імпортувати конфіг лівої панелі інструментів",
 	"Wiki": "Вікі",
 	"by": "від",
@@ -183,5 +182,8 @@
 	"Set custom language from file": "Встановити користувацьку мову з файлу",
 	"Set custom theme from file": "Встановити користувацьку тему з файлу",
 	"Use title menu": "Використовувати меню в рамці вікна",
-	"Hide left toolbar": "Сховати ліву панель інструментів"
+	"Hide left toolbar": "Сховати ліву панель інструментів",
+	"All add-ons": "Всі доповнення",
+	"User add-ons": "Користувацькі доповнення",
+	"Standard add-ons": "Стандартні доповнення"
 }

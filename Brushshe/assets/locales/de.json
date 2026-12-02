@@ -164,7 +164,6 @@
 	"by": "von",
 	"Uninstall add-on": "Add-on deinstallieren",
 	"Run": "Laufen",
-	"Installed add-ons": "Installierte Add-ons",
 	"Random color": "Zufällige Farbe",
 	"Brightness": "Helligkeit",
 	"Contrast": "Kontrast",
@@ -183,5 +182,8 @@
 	"Add-on error:": "Add-on-Fehler:",
 	"Run add-on": "Add-on ausführen",
 	"The add-on does not have the function": "Das Add-on verfügt nicht über die Funktion",
-	"Smoothing": "Glätten"
+	"Smoothing": "Glätten",
+	"All add-ons": "Alle Add-ons",
+	"User add-ons": "Benutzer-Add-ons",
+	"Standard add-ons": "Standard-Add-ons"
 }

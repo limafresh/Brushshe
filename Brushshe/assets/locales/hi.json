@@ -160,7 +160,6 @@
 	"by": "द्वारा",
 	"Uninstall add-on": "ऐड-ऑन अनइंस्टॉल करें",
 	"Run": "दौड़ना",
-	"Installed add-ons": "इंस्टॉल किए गए ऐड-ऑन",
 	"From set": "सेट से",
 	"From file": "लेख्यपत्र से",
 	"From URL": "URL से",
@@ -183,5 +182,8 @@
 	"Exported": "निर्यात किए गए",
 	"Smoothing": "चौरसाई",
 	"Run add-on": "ऐड-ऑन चलाएँ",
-	"Add-on error:": "ऐड-ऑन त्रुटि:"
+	"Add-on error:": "ऐड-ऑन त्रुटि:",
+	"All add-ons": "सभी ऐड-ऑन",
+	"User add-ons": "उपयोगकर्ता ऐड-ऑन",
+	"Standard add-ons": "मानक ऐड-ऑन"
 }

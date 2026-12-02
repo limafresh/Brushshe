@@ -83,22 +83,36 @@ class AddonManager(ctk.CTkToplevel):
             padx=10, pady=10, fill="x", expand=True, side="left"
         )
 
-        self._addons_frame = ctk.CTkScrollableFrame(self)
-        self._addons_frame.pack(padx=10, pady=10, fill="both", expand=True)
+        self._tabview = ctk.CTkTabview(self, command=self._load_addons)
+        self._tabview.add(_("All add-ons"))
+        self._tabview.add(_("User add-ons"))
+        self._tabview.add(_("Standard add-ons"))
+        self._tabview.pack(padx=10, pady=10, fill="both", expand=True)
 
         self._load_addons()
 
     def _load_addons(self):
-        for widget in self._addons_frame.winfo_children():
+        tabname = self._tabview.get()
+        tab = self._tabview.tab(tabname)
+
+        for widget in tab.winfo_children():
             widget.destroy()
 
-        addons_number = self._load_addons_from_folder(resource("addons")) + self._load_addons_from_folder(
-            Constants.ADDONS_FOLDER
-        )
+        scrollable_frame = ctk.CTkScrollableFrame(tab)
+        scrollable_frame.pack(fill="both", expand=True)
 
-        self._addons_frame.configure(label_text=f"{_('Installed add-ons')} ({addons_number})")
+        if tabname == _("User add-ons"):
+            addons_number = self._load_addons_from_folder(scrollable_frame, Constants.ADDONS_FOLDER)
+        elif tabname == _("Standard add-ons"):
+            addons_number = self._load_addons_from_folder(scrollable_frame, resource("addons"))
+        else:
+            addons_number = self._load_addons_from_folder(
+                scrollable_frame, resource("addons")
+            ) + self._load_addons_from_folder(scrollable_frame, Constants.ADDONS_FOLDER)
 
-    def _load_addons_from_folder(self, folder: str) -> int:
+        scrollable_frame.configure(label_text=f"{_('Add-ons')} ({addons_number})")
+
+    def _load_addons_from_folder(self, scrollable_frame: ctk.CTkScrollableFrame, folder: str) -> int:
         files = os.listdir(folder)
         addons_number = 0
 
@@ -108,7 +122,7 @@ class AddonManager(ctk.CTkToplevel):
                 full_path = os.path.join(folder, f)
                 metadata = self._get_addon_metadata(full_path)
                 AddonManagerItem(
-                    self._addons_frame,
+                    scrollable_frame,
                     title=metadata.get("name", f),
                     author=metadata.get("author"),
                     version=metadata.get("version"),
@@ -160,4 +174,4 @@ class AddonManager(ctk.CTkToplevel):
     def _open_addon(self):
         addon_path = filedialog.askopenfilename(title=_("Open add-on"), filetypes=([("PY", "*.py")]))
         if addon_path:
-            self.run_addon(addon_path)
+            self._run_addon(addon_path)

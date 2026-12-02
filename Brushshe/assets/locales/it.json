@@ -162,7 +162,6 @@
 	"by": "di",
 	"Uninstall add-on": "Disinstalla componente aggiuntivo",
 	"Run": "Correre",
-	"Installed add-ons": "Componenti aggiuntivi installati",
 	"Brightness": "Luminosità",
 	"Contrast": "Contrasto",
 	"Gradient": "Pendenza",
@@ -183,5 +182,8 @@
 	"Palette exported successfully!": "Palette esportata con successo!",
 	"Smoothing": "Levigatura",
 	"Run add-on": "Esegui componente aggiuntivo",
-	"Add-on error:": "Errore del componente aggiuntivo:"
+	"Add-on error:": "Errore del componente aggiuntivo:",
+	"All add-ons": "Tutti i componenti aggiuntivi",
+	"User add-ons": "Componenti aggiuntivi dell'utente",
+	"Standard add-ons": "Componenti aggiuntivi standard"
 }
