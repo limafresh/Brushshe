@@ -31,24 +31,22 @@ class AddonManagerItem(ctk.CTkFrame):
         super().__init__(master, **kwargs)
         super().pack(padx=10, pady=10, fill="x", expand=True)
 
-        self._text_frame = ctk.CTkFrame(self, fg_color="transparent")
-        self._text_frame.pack(padx=10, pady=10, side="left")
+        text_frame = ctk.CTkFrame(self, fg_color="transparent")
+        text_frame.pack(padx=10, pady=10, side="left")
 
-        self._title_label = ctk.CTkLabel(self._text_frame, text=title, font=(None, 14, "bold"))
-        self._title_label.pack(padx=5, side="left")
+        title_label = ctk.CTkLabel(text_frame, text=title, font=(None, 14, "bold"))
+        title_label.pack(padx=5, side="left")
 
         if version:
-            self._version_label = ctk.CTkLabel(self._text_frame, text=version)
-            self._version_label.pack(padx=5, side="left")
+            ctk.CTkLabel(text_frame, text=version).pack(padx=5, side="left")
         if author:
-            self._author_label = ctk.CTkLabel(self._text_frame, text=f"{_('by')} {author}", font=(None, 14, "italic"))
-            self._author_label.pack(padx=5, side="left")
+            ctk.CTkLabel(text_frame, text=f"{_('by')} {author}", font=(None, 14, "italic")).pack(padx=5, side="left")
         if description:
-            self._title_label.configure(cursor="hand2")
-            Tooltip(self._title_label, description)
+            title_label.configure(cursor="hand2")
+            Tooltip(title_label, description)
 
         if delete_button_command:
-            self._delete_button = ctk.CTkButton(
+            delete_button = ctk.CTkButton(
                 self,
                 text="X",
                 width=30,
@@ -57,11 +55,10 @@ class AddonManagerItem(ctk.CTkFrame):
                 text_color="white",
                 command=delete_button_command,
             )
-            self._delete_button.pack(padx=10, pady=10, side="right")
-            Tooltip(self._delete_button, _("Uninstall add-on"))
+            delete_button.pack(padx=10, pady=10, side="right")
+            Tooltip(delete_button, _("Uninstall add-on"))
 
-        self._run_button = ctk.CTkButton(self, text=_("Run"), command=run_button_command)
-        self._run_button.pack(padx=10, pady=10, side="right")
+        ctk.CTkButton(self, text=_("Run"), command=run_button_command).pack(padx=10, pady=10, side="right")
 
 
 class AddonManager(ctk.CTkToplevel):
