@@ -298,7 +298,7 @@ class Brushshe(ctk.CTk):
 
         self.bind("<Control-z>", lambda e: self.logic.undo())
         self.bind("<Control-y>", lambda e: self.logic.redo())
-        self.bind("<Control-s>", lambda e: self.logic.save_to_gallery())
+        self.bind("<Control-s>", lambda e: self.logic.file_ops.save_to_gallery())
 
         self.bind("<Control-x>", lambda e: self.logic.selection.cut())
         self.bind("<Control-c>", lambda e: self.logic.selection.copy())
