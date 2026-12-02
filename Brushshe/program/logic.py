@@ -7,7 +7,6 @@ import os
 import sys
 from collections import deque
 from pathlib import Path
-from tkinter import filedialog
 
 import customtkinter as ctk
 import logic
@@ -194,11 +193,6 @@ class Logic:
 
     def update_size(self):
         self.ui.size_button.configure(text=f"{self.ui.canvas.image.width}x{self.ui.canvas.image.height}")
-
-    def open_addon(self):
-        addon_path = filedialog.askopenfilename(title=_("Open add-on"), filetypes=([("PY", "*.py")]))
-        if addon_path:
-            self.run_addon(addon_path)
 
     def run_addon(self, path: str):
         spec = importlib.util.spec_from_file_location("addon", path)

@@ -173,12 +173,7 @@ class Brushshe(ctk.CTk):
         )
 
         # --- Add-ons menu ---
-        addons_menu = menu.add_cascade(_("Add-ons"))
-        addons_dropdown = CustomDropdownMenu(widget=addons_menu)
-        addons_dropdown.add_option(option=_("Open and run add-on from file"), command=self.logic.open_addon)
-        addons_dropdown.add_option(
-            option=_("Add-on Manager"), command=lambda: windows.AddonManager(self.iconpath, self.logic.run_addon)
-        )
+        menu.add_cascade(_("Add-ons"), command=lambda: windows.AddonManager(self.iconpath, self.logic.run_addon))
 
         # --- More menu ---
         more_menu = menu.add_cascade(_("More"))

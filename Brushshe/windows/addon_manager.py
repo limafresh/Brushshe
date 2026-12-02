@@ -66,14 +66,21 @@ class AddonManager(ctk.CTkToplevel):
         super().__init__()
 
         self.title(_("Add-on Manager"))
-        self.geometry("600x400")
+        self.geometry("700x500")
         self.wm_iconbitmap()
         self.after(300, lambda: self.iconphoto(False, icon))
 
         self._run_addon = run_addon
 
-        ctk.CTkButton(self, text=_("Install add-on from file"), command=self._install_addon).pack(
-            padx=10, pady=10, fill="x"
+        buttons_frame = ctk.CTkFrame(self, fg_color="transparent")
+        buttons_frame.pack(fill="x")
+
+        ctk.CTkButton(buttons_frame, text=_("Run from file without installation"), command=self._open_addon).pack(
+            padx=10, pady=10, fill="x", expand=True, side="left"
+        )
+
+        ctk.CTkButton(buttons_frame, text=_("Install add-on from file"), command=self._install_addon).pack(
+            padx=10, pady=10, fill="x", expand=True, side="left"
         )
 
         self._addons_frame = ctk.CTkScrollableFrame(self)
@@ -149,3 +156,8 @@ class AddonManager(ctk.CTkToplevel):
     def _uninstall_addon(self, path: str):
         os.remove(path)
         self._load_addons()
+
+    def _open_addon(self):
+        addon_path = filedialog.askopenfilename(title=_("Open add-on"), filetypes=([("PY", "*.py")]))
+        if addon_path:
+            self.run_addon(addon_path)
