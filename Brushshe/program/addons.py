@@ -5,6 +5,7 @@
 import importlib.util
 from tkinter import filedialog
 
+from logic import state
 from ui import messagebox
 from utils.translator import _
 
@@ -12,22 +13,22 @@ from utils.translator import _
 class AddonAPI:
     def __init__(self, app):
         # Functions
-        self.draw_line = app.draw_line
+        self.draw_line = app.image_ops.draw_line
         self.undo = app.undo
         self.redo = app.redo
-        self.new_picture = app.new_picture
-        self.rotate = app.rotate
-        self.other_bg_color = app.other_bg_color
+        self.new_picture = app.file_ops.new_picture
+        self.rotate = app.image_ops.rotate
+        self.other_bg_color = app.file_ops.new_picture_with_color
         self.change_color = app.change_color
-        self.crop_picture = app.crop_picture
-        self.open_from_file = app.open_from_file
+        self.crop_picture = app.image_ops.crop_picture
+        self.open_from_file = app.file_ops.open_from_file
         self.flip_brush_colors = app.flip_brush_colors
-        self.remove_white_background = app.remove_white_background
-        self.set_addon_tool_size = lambda size: setattr(app, "tool_size", size)
-        self.update_canvas = app.update_canvas
+        self.remove_white_background = app.image_ops.remove_white_background
+        self.set_addon_tool_size = lambda size: setattr(state, "tool_size", size)
+        self.update_canvas = app.ui.canvas.update_canvas
         self.record_action = app.record_action
-        self.get_contrast_color = app.get_contrast_color
-        self.canvas_to_pict_xy = app.canvas_to_pict_xy
+        self.get_contrast_color = app.image_ops.get_contrast_color
+        self.canvas_to_pict_xy = app.ui.canvas.to_pict_xy
 
         # Variables
         self.tool_config_docker = app.ui.tool_config_docker
@@ -51,7 +52,7 @@ class Addons:
                     tool_args = module.metadata["tool"]
                 else:
                     tool_args = ["Add-on", None, None, None, "arrow"]
-                self.set_tool("addon", *tool_args)
+                self.tool_ops.set_tool("addon", *tool_args)
 
                 module.register(AddonAPI(self))
             except Exception as e:
