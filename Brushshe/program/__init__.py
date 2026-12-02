@@ -288,8 +288,8 @@ class Brushshe(ctk.CTk):
     def add_bindings(self):
         self.canvas.bind("<Button-3>", self.logic.image_ops.eyedropper)
 
-        self.canvas.bind("<Button-2>", self.canvas.begin_moving_canvas)
-        self.canvas.bind("<B2-Motion>", self.canvas.continue_moving_canvas)
+        self.canvas.bind("<Button-2>", self.canvas.begin_moving)
+        self.canvas.bind("<B2-Motion>", self.canvas.continue_moving)
 
         self.bind("<Control-z>", lambda e: self.logic.undo())
         self.bind("<Control-y>", lambda e: self.logic.redo())
@@ -314,13 +314,13 @@ class Brushshe(ctk.CTk):
 
         # Scroll on mouse
         # Windows
-        self.canvas.bind("<MouseWheel>", self.canvas.scroll_on_canvasy)
-        self.canvas.bind("<Shift-MouseWheel>", self.canvas.scroll_on_canvasx)
+        self.canvas.bind("<MouseWheel>", self.canvas.scroll_on_y)
+        self.canvas.bind("<Shift-MouseWheel>", self.canvas.scroll_on_x)
         # Linux
-        self.canvas.bind("<Button-4>", self.canvas.scroll_on_canvasy)
-        self.canvas.bind("<Button-5>", self.canvas.scroll_on_canvasy)
-        self.canvas.bind("<Shift-Button-4>", self.canvas.scroll_on_canvasx)
-        self.canvas.bind("<Shift-Button-5>", self.canvas.scroll_on_canvasx)
+        self.canvas.bind("<Button-4>", self.canvas.scroll_on_y)
+        self.canvas.bind("<Button-5>", self.canvas.scroll_on_y)
+        self.canvas.bind("<Shift-Button-4>", self.canvas.scroll_on_x)
+        self.canvas.bind("<Shift-Button-5>", self.canvas.scroll_on_x)
 
         # Resize window (and canvas)
         self.bind("<Configure>", self.logic.on_window_resize, add="+")

@@ -52,7 +52,7 @@ class FileOperations:
 
         self.canvas.selected_mask_img = None
 
-        self.canvas.force_resize_canvas()
+        self.canvas.force_resize()
         self.update_size()
         self.canvas.update_canvas()
         self.record_action()

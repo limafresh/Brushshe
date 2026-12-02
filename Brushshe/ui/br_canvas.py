@@ -42,7 +42,7 @@ class BrCanvas(Canvas):
         if self._tails_area is not None and self._get__tails_area() != self._tails_area:
             self.update_canvas()
 
-    def scroll_on_canvasy(self, event):
+    def scroll_on_y(self, event):
         if event.num == 5 or event.delta < 0:
             count = 1
         if event.num == 4 or event.delta > 0:
@@ -51,7 +51,7 @@ class BrCanvas(Canvas):
         if self._tails_area is not None and self._get__tails_area() != self._tails_area:
             self.update_canvas()
 
-    def scroll_on_canvasx(self, event):
+    def scroll_on_x(self, event):
         if event.num == 5 or event.delta < 0:
             count = 1
         if event.num == 4 or event.delta > 0:
@@ -60,10 +60,10 @@ class BrCanvas(Canvas):
         if self._tails_area is not None and self._get__tails_area() != self._tails_area:
             self.update_canvas()
 
-    def begin_moving_canvas(self, event):
+    def begin_moving(self, event):
         self.scan_mark(event.x, event.y)
 
-    def continue_moving_canvas(self, event):
+    def continue_moving(self, event):
         self.scan_dragto(event.x, event.y, gain=1)
         if self._tails_area is not None and self._get__tails_area() != self._tails_area:
             self.update_canvas()
@@ -78,7 +78,7 @@ class BrCanvas(Canvas):
         elif self.zoom < 1:
             self.zoom *= 2
 
-        self._force_resize_canvas_with_correct()
+        self._force_resize_with_correct()
         self.update_canvas()
 
     def zoom_out(self, event=None):
@@ -89,7 +89,7 @@ class BrCanvas(Canvas):
         elif 0.05 < self.zoom <= 1:  # Zooming limited down by 0.05.
             self.zoom /= 2
 
-        self._force_resize_canvas_with_correct()
+        self._force_resize_with_correct()
         self.update_canvas()
 
     def reset_zoom(self, event=None):
@@ -97,7 +97,7 @@ class BrCanvas(Canvas):
 
         self.zoom = 1
 
-        self._force_resize_canvas_with_correct()
+        self._force_resize_with_correct()
         self.update_canvas()
 
     def to_pict_xy(self, x, y, f=False):
@@ -109,7 +109,7 @@ class BrCanvas(Canvas):
         # Debug
         # t1 = time.perf_counter(), time.process_time()
 
-        self._tailing_update_canvas()
+        self._tailing_update()
         self._draw_grid()
 
         # Debug
@@ -118,7 +118,7 @@ class BrCanvas(Canvas):
 
         self.timer_mask_last_update = int(time.time() * 1000)  # Set current time in ms
 
-    def _tailing_update_canvas(self):
+    def _tailing_update(self):
         if self.zoom < 1:
             # https://pillow.readthedocs.io/en/stable/handbook/concepts.html#concept-filters
             canvas_image = self.image.resize(
@@ -256,7 +256,7 @@ class BrCanvas(Canvas):
 
         return (x1, y1, x2, y2)
 
-    def force_resize_canvas(self):
+    def force_resize(self):
         cw_full = int(self.image.width * self.zoom)
         ch_full = int(self.image.height * self.zoom)
 
@@ -267,7 +267,7 @@ class BrCanvas(Canvas):
             height=ch_full,
         )
 
-    def _force_resize_canvas_with_correct(self):
+    def _force_resize_with_correct(self):
         wd_x_1 = self.winfo_x()
         wd_y_1 = self.winfo_y()
 
@@ -276,7 +276,7 @@ class BrCanvas(Canvas):
         dx_1 = (cx_frame_2 + cx_frame_1) / 2
         dy_1 = (cy_frame_2 + cy_frame_1) / 2
 
-        self.force_resize_canvas()
+        self.force_resize()
 
         cx_frame_1, cx_frame_2 = self.xview()
         cy_frame_1, cy_frame_2 = self.yview()

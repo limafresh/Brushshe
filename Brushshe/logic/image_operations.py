@@ -161,5 +161,5 @@ class ImageOperations:
         self.record_action()
 
     def force_resize_canvas(self):
-        self.canvas.force_resize_canvas()
+        self.canvas.force_resize()
         self.update_size()
