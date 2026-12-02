@@ -53,7 +53,7 @@ class ImageOperations:
         self.canvas.image = new_image
         state.draw = ImageDraw.Draw(self.canvas.image)
         self.canvas.selected_mask_img = None
-        self._force_resize_canvas()
+        self.force_resize_canvas()
         self.canvas.update_canvas()
 
         self.record_action()
@@ -100,7 +100,7 @@ class ImageOperations:
 
         self.canvas.xview_moveto(0)
         self.canvas.yview_moveto(0)
-        self._force_resize_canvas()
+        self.force_resize_canvas()
         self.canvas.update_canvas()
 
         self.record_action()
@@ -160,6 +160,6 @@ class ImageOperations:
         self.canvas.update_canvas()
         self.record_action()
 
-    def _force_resize_canvas(self):
+    def force_resize_canvas(self):
         self.canvas.force_resize_canvas()
         self.update_size()
