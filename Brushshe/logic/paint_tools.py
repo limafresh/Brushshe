@@ -134,6 +134,9 @@ class PaintTools:
             tag="tools",
         )
 
+    def eraser(self):
+        self.brush(type="eraser")
+
     def fill(self):
         self.set_tool("fill", _("Fill"), None, None, None, "cross")
         self.canvas.bind("<Button-1>", self._fill)

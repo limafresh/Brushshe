@@ -72,6 +72,12 @@ class ImageOperations:
         self.canvas.image = rotated_image
         self.picture_postconfigure()
 
+    def rotate_right(self):
+        self.rotate(-90)
+
+    def rotate_left(self):
+        self.rotate(90)
+
     def remove_white_background(self):
         transparent_bg_img = self.canvas.image.convert("RGBA")
         datas = transparent_bg_img.getdata()

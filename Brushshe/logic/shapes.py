@@ -128,6 +128,21 @@ class Shapes:
         del self.shape_x, self.shape_y
         self.canvas.delete(self.shape_id)
 
+    def rectangle(self):
+        self.create_shape("Rectangle")
+
+    def oval(self):
+        self.create_shape("Oval")
+
+    def fill_rectangle(self):
+        self.create_shape("Fill rectangle")
+
+    def fill_oval(self):
+        self.create_shape("Fill oval")
+
+    def line(self):
+        self.create_shape("Line")
+
     def bezier(self):
         self.canvas_points = []
         self.image_points = []

@@ -285,6 +285,9 @@ class Selection:
         self.canvas.composer.set_force_update_mask()
         self.canvas.update_canvas()
 
+    def fuzzy_select(self):
+        self.select_by_color(fill_limit=True)
+
     def select_all(self):
         self._select_init_mask()
 

@@ -13,7 +13,7 @@ from uuid import uuid4
 import customtkinter as ctk
 from constants import Constants
 from PIL import Image, ImageDraw, ImageGrab, ImageTk
-from ui import messagebox
+from ui import AskColor, messagebox
 from utils.translator import _
 
 from . import state
@@ -58,6 +58,15 @@ class FileOperations:
         self.record_action()
         self.window.title(_("Unnamed") + " - " + _("Brushshe"))
         self.current_file = None
+
+    def new_transparent_picture(self):
+        self.new_picture(color="#00000000", mode="RGBA")
+
+    def new_picture_with_color(self):
+        askcolor = AskColor(title=_("Choose a different background color"), initial_color="#ffffff")
+        obtained_color = askcolor.get()
+        if obtained_color:
+            self.new_picture(obtained_color)
 
     def open_image(self, image: Image.Image):
         try:

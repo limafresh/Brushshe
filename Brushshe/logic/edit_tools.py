@@ -102,6 +102,9 @@ class EditTools:
 
         self.canvas.update_canvas()
 
+    def cut(self):
+        self.copy(deleted=True)
+
     # --- Insert ---
 
     def insert(self):

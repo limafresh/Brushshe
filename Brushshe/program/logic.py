@@ -41,10 +41,6 @@ class BrushsheLogic(Addons):
             if not folder.exists():
                 folder.mkdir(parents=True)
 
-    def after_gui_build(self):
-        self.canvas_to_pict_xy = self.ui.canvas.to_pict_xy
-        self.update_canvas = self.ui.canvas.update_canvas
-
         self.tool_ops = logic.ToolOperations(self.ui.canvas, self.ui.tool_config_docker)
         self.image_ops = logic.ImageOperations(
             self.ui.canvas, self.tool_ops.get_tool_main_color, self.record_action, self.update_size, self.change_color
@@ -77,42 +73,43 @@ class BrushsheLogic(Addons):
 
         tools_dict = {
             "brush": {"command": self.paint_tools.brush, "hotkey": "Ctrl+B"},
-            "eraser": {"command": lambda: self.paint_tools.brush(type="eraser"), "hotkey": "Ctrl+E"},
+            "eraser": {"command": self.paint_tools.eraser, "hotkey": "Ctrl+E"},
             "fill": self.paint_tools.fill,
             "recoloring_brush": self.paint_tools.recoloring_brush,
             "spray": self.paint_tools.spray,
             "text": self.paint_tools.text,
-            "rectangle": lambda: self.shapes.create_shape("Rectangle"),
-            "oval": lambda: self.shapes.create_shape("Oval"),
-            "fill_rectangle": lambda: self.shapes.create_shape("Fill rectangle"),
-            "fill_oval": lambda: self.shapes.create_shape("Fill oval"),
-            "line": lambda: self.shapes.create_shape("Line"),
+            "rectangle": self.shapes.rectangle,
+            "oval": self.shapes.oval,
+            "fill_rectangle": self.shapes.fill_rectangle,
+            "fill_oval": self.shapes.fill_oval,
+            "line": self.shapes.line,
             "bezier": self.shapes.bezier,
-            "cut": {"command": lambda: self.edit_tools.copy(deleted=True), "hotkey": "Ctrl+X"},
+            "cut": {"command": self.edit_tools.cut, "hotkey": "Ctrl+X"},
             "copy": {"command": self.edit_tools.copy, "hotkey": "Ctrl+C"},
             "insert": {"command": self.edit_tools.insert, "hotkey": "Ctrl+V"},
             "crop": self.edit_tools.crop,
-            "rectangle_select": lambda: self.selection.select_by_shape(shape="rectangle"),
+            "rectangle_select": self.selection.select_by_shape,
             "polygon_select": self.selection.select_by_polygon,
-            "fuzzy_select": lambda: self.selection.select_by_color(fill_limit=True),
+            "fuzzy_select": self.selection.fuzzy_select,
             "select_by_color": self.selection.select_by_color,
             "deselect_all": self.selection.deselect_all,
             "effects": self.tool_ops.effects,
         }
 
         self.panels = logic.Panels(self.ui.tools_frame, self.ui.palette_widget, tools_dict, self.change_color)
-
         self.panels.set_left_toolbar(False)
+
         if config.get("Brushshe", "palette") in Constants.STANDARD_PALETTES:
             self.panels.import_palette(resource(f"assets/palettes/{config.get('Brushshe', 'palette')}_palette.hex"))
         else:
             self.panels.import_palette(resource(config.get("Brushshe", "palette")))
 
+    def after_gui_build(self):
         self.file_ops.new_picture(state.bg_color)
         self.paint_tools.brush()
         self.ui.update()  # Update interface before recalculate canvas.
         self.force_resize_canvas()
-        self.update_canvas()
+        self.ui.canvas.update_canvas()
         self.selection.set_mask_type(config.getint("Brushshe", "mask"))
 
         if len(sys.argv) > 1:
@@ -121,7 +118,7 @@ class BrushsheLogic(Addons):
     def on_window_resize(self, event):
         # Update canvas after any resize window.
         if self.ui.canvas.zoom >= 1 and hasattr(self.ui, "canvas"):
-            self.update_canvas()
+            self.ui.canvas.update_canvas()
 
     def force_resize_canvas(self):
         self.ui.canvas.force_resize_canvas()
@@ -151,12 +148,6 @@ class BrushsheLogic(Addons):
         if self.autosave_var.get() and self.file_ops.current_file is not None:
             self.file_ops.save_current(autosave=True)
 
-    def other_bg_color(self):
-        askcolor = AskColor(title=_("Choose a different background color"), initial_color="#ffffff")
-        obtained_bg_color = askcolor.get()
-        if obtained_bg_color:
-            self.file_ops.new_picture(obtained_bg_color)
-
     def undo(self):
         if len(self.undo_stack) > 1:
             tmp_image = self.undo_stack.pop()
@@ -166,7 +157,7 @@ class BrushsheLogic(Addons):
             if self.ui.canvas.image.width != tmp_image.width or self.ui.canvas.image.height != tmp_image.height:
                 self.ui.canvas.selected_mask_img = None
                 self.force_resize_canvas()
-            self.update_canvas()
+            self.ui.canvas.update_canvas()
 
     def redo(self):
         if len(self.redo_stack) > 0:
@@ -180,7 +171,7 @@ class BrushsheLogic(Addons):
             if is_resize:
                 self.ui.canvas.selected_mask_img = None
                 self.force_resize_canvas()
-            self.update_canvas()
+            self.ui.canvas.update_canvas()
 
     def change_color(self, new_color: str):
         state.brush_color = new_color
