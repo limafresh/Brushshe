@@ -76,9 +76,8 @@ class EditTools:
             return
 
         tmp_bg_color = (0, 0, 0, 0)
-        tmp_img_mask = self.canvas.selected_mask_img
         tmp_img = Image.new("RGBA", (self.canvas.image.width, self.canvas.image.height), tmp_bg_color)
-        tmp_img.paste(self.canvas.image, (0, 0), tmp_img_mask)
+        tmp_img.paste(self.canvas.image, (0, 0), self.canvas.selected_mask_img)
 
         bg = Image.new(tmp_img.mode, tmp_img.size, tmp_bg_color)
         diff = ImageChops.difference(tmp_img, bg)
@@ -92,13 +91,7 @@ class EditTools:
         del tmp_img
 
         if deleted:
-            bg_color = state.bg_color
-            if self.canvas.image.mode == "RGBA":
-                bg_color = (0, 0, 0, 0)
-            tmp_img = Image.new(self.canvas.image.mode, (self.canvas.image.width, self.canvas.image.height), bg_color)
-            self.canvas.image.paste(tmp_img, (0, 0), tmp_img_mask)
-            del tmp_img
-            self.record_action()
+            self._delete_selected()
 
         self.canvas.update_canvas()
 
@@ -208,6 +201,10 @@ class EditTools:
         if self.canvas.selected_mask_img is None:
             return
 
+        self._delete_selected()
+        self.canvas.update_canvas()
+
+    def _delete_selected(self):
         bg_color = state.bg_color
         if self.canvas.image.mode == "RGBA":
             bg_color = (0, 0, 0, 0)
@@ -215,4 +212,3 @@ class EditTools:
         self.canvas.image.paste(tmp_img, (0, 0), self.canvas.selected_mask_img)
         del tmp_img
         self.record_action()
-        self.canvas.update_canvas()
