@@ -268,10 +268,10 @@ class Settings(ctk.CTkToplevel):
         save_config("hide_left_toolbar", str(self.logic.hide_left_toolbar.get()))
         if self.logic.hide_left_toolbar.get():
             self.tools_frame.pack_forget()
-            self._hide_left_toolbar_restart_label.destroy()
+            self._hide_left_toolbar_restart_label.pack_forget()
         else:
             self._hide_left_toolbar_restart_label.pack(padx=10, pady=10)
 
     def _reset_left_toolbar_config(self):
         save_config("left_toolbar_config", "default")
-        self.logic.set_left_toolbar(False)
+        self.logic.panels.set_left_toolbar(need_choose_file=False)
