@@ -18,13 +18,11 @@ class ImageOperations:
         canvas: BrCanvas,
         get_tool_main_color: Callable,
         record_action: Callable,
-        update_size: Callable,
         change_color: Callable,
     ):
         self.canvas = canvas
         self.get_tool_main_color = get_tool_main_color
         self.record_action = record_action
-        self.update_size = update_size
         self.change_color = change_color
 
     def draw_line(self, x1, y1, x2, y2):
@@ -53,7 +51,7 @@ class ImageOperations:
         self.canvas.image = new_image
         state.draw = ImageDraw.Draw(self.canvas.image)
         self.canvas.selected_mask_img = None
-        self.force_resize_canvas()
+        self.canvas.force_resize()
         self.canvas.update_canvas()
 
         self.record_action()
@@ -100,7 +98,7 @@ class ImageOperations:
 
         self.canvas.xview_moveto(0)
         self.canvas.yview_moveto(0)
-        self.force_resize_canvas()
+        self.canvas.force_resize()
         self.canvas.update_canvas()
 
         self.record_action()
@@ -159,7 +157,3 @@ class ImageOperations:
 
         self.canvas.update_canvas()
         self.record_action()
-
-    def force_resize_canvas(self):
-        self.canvas.force_resize()
-        self.update_size()

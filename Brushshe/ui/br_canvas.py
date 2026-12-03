@@ -4,6 +4,7 @@
 
 import math
 import time
+from collections.abc import Callable
 from tkinter import Canvas
 
 from core.bhcomposer import BhComposer
@@ -31,6 +32,8 @@ class BrCanvas(Canvas):
 
         self.composer = BhComposer(0, 0)  # Empty init.
         self.composer.mask_type = 0  # Type: 0 - fill, 1 - ants
+
+        self.after_force_resize: Callable | None = None
 
     def v_scrollbar_command(self, a, b, c=None):
         self.yview(a, b, c)
@@ -266,6 +269,9 @@ class BrCanvas(Canvas):
             width=cw_full,
             height=ch_full,
         )
+
+        if self.after_force_resize:
+            self.after_force_resize()
 
     def _force_resize_with_correct(self):
         wd_x_1 = self.winfo_x()

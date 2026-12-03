@@ -44,7 +44,7 @@ class Logic:
 
         self.tool_ops = logic.ToolOperations(self.ui.canvas, self.ui.tool_config_docker)
         self.image_ops = logic.ImageOperations(
-            self.ui.canvas, self.tool_ops.get_tool_main_color, self.record_action, self.update_size, self.change_color
+            self.ui.canvas, self.tool_ops.get_tool_main_color, self.record_action, self.change_color
         )
         self.file_ops = logic.FileOperations(
             self.ui, self.ui.canvas, self.image_ops.picture_postconfigure, self.update_size, self.record_action
@@ -71,6 +71,7 @@ class Logic:
         self.selection = logic.Selection(self.ui.canvas, self.tool_ops.set_tool)
 
         self.tool_ops.bind_providers(self.paint_tools, self.edit_tools, self.image_ops)
+        self.ui.canvas.after_force_resize = self.update_size
 
         tools_dict = {
             "brush": {"command": self.paint_tools.brush, "hotkey": "Ctrl+B"},
@@ -109,7 +110,7 @@ class Logic:
         self.file_ops.new_picture(state.bg_color)
         self.paint_tools.brush()
         self.ui.update()  # Update interface before recalculate canvas.
-        self.image_ops.force_resize_canvas()
+        self.ui.canvas.force_resize()
         self.ui.canvas.update_canvas()
         self.selection.set_mask_type(config.getint("Brushshe", "mask"))
 
@@ -174,7 +175,7 @@ class Logic:
             state.draw = ImageDraw.Draw(self.ui.canvas.image)
             if self._check_different_size(tmp_image):
                 self.ui.canvas.selected_mask_img = None
-                self.image_ops.force_resize_canvas()
+                self.ui.canvas.force_resize()
             self.ui.canvas.update_canvas()
 
     def redo(self):
@@ -185,7 +186,7 @@ class Logic:
             state.draw = ImageDraw.Draw(self.ui.canvas.image)
             if self._check_different_size(tmp_image):
                 self.ui.canvas.selected_mask_img = None
-                self.image_ops.force_resize_canvas()
+                self.ui.canvas.force_resize()
             self.ui.canvas.update_canvas()
 
     def _check_different_size(self, image: Image.Image) -> bool:
