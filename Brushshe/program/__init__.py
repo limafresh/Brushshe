@@ -295,9 +295,9 @@ class Brushshe(ctk.CTk):
         self.bind("<Control-y>", lambda e: self.logic.redo())
         self.bind("<Control-s>", lambda e: self.logic.file_ops.save_to_gallery())
 
-        self.bind("<Control-x>", lambda e: self.logic.selection.cut())
-        self.bind("<Control-c>", lambda e: self.logic.selection.copy())
-        self.bind("<Control-v>", lambda e: self.logic.selection.insert())
+        self.bind("<Control-x>", lambda e: self.logic.edit_tools.cut())
+        self.bind("<Control-c>", lambda e: self.logic.edit_tools.copy())
+        self.bind("<Control-v>", lambda e: self.logic.edit_tools.insert())
         self.bind("<Delete>", lambda e: self.logic.selection.delete_selected())
 
         self.bind("<Control-f>", lambda e: self.logic.flip_brush_colors())
