@@ -201,3 +201,18 @@ class EditTools:
         self.canvas.selected_mask_img = None
 
         self.canvas.update_canvas()
+
+    # --- Other ---
+
+    def delete_selected(self):
+        if self.canvas.selected_mask_img is None:
+            return
+
+        bg_color = state.bg_color
+        if self.canvas.image.mode == "RGBA":
+            bg_color = (0, 0, 0, 0)
+        tmp_img = Image.new(self.canvas.image.mode, (self.canvas.image.width, self.canvas.image.height), bg_color)
+        self.canvas.image.paste(tmp_img, (0, 0), self.canvas.selected_mask_img)
+        del tmp_img
+        self.record_action()
+        self.canvas.update_canvas()
