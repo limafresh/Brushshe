@@ -23,6 +23,7 @@ class ChangeSizeDialog(ctk.CTkToplevel):
         self.wm_iconbitmap()
         self.after(300, lambda: self.iconphoto(False, icon))
         self.transient(master)
+        self.grab_set()
 
         self._image = image
         self._crop_function = crop_function
