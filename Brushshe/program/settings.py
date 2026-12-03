@@ -58,7 +58,7 @@ class Settings(ctk.CTkToplevel):
 
         self._grid_step_spinbox = IntSpinbox(grid_step_frame, width=150)
         self._grid_step_spinbox.pack(padx=10, pady=10)
-        self._grid_step_spinbox.set(self.logic.grid_step)
+        self._grid_step_spinbox.set(self.logic.ui.canvas.grid_step)
 
         ctk.CTkButton(grid_step_frame, text=_("Apply"), command=self._change_grid_step).pack(padx=10, pady=10)
 
@@ -222,9 +222,9 @@ class Settings(ctk.CTkToplevel):
         save_config("undo_levels", str(value))
 
     def _change_grid_step(self):
-        self.logic.grid_step = self._grid_step_spinbox.get()
-        self.logic.update_canvas()
-        save_config("grid_step", str(self.logic.grid_step))
+        self.logic.ui.canvas.grid_step = self._grid_step_spinbox.get()
+        self.logic.ui.canvas.update_canvas()
+        save_config("grid_step", str(self.logic.ui.canvas.grid_step))
 
     def _smooth_switch_event(self):
         self.logic.paint_tools.is_brush_smoothing = self.smooth_var.get()
