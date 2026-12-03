@@ -35,6 +35,24 @@ class BrCanvas(Canvas):
 
         self.after_force_resize: Callable | None = None
 
+        self.keep_events = []
+
+        for event, command in [
+            ("<Button-2>", self._begin_moving),
+            ("<B2-Motion>", self._continue_moving),
+            # Scroll on mouse
+            # Windows
+            ("<MouseWheel>", self._scroll_on_y),
+            ("<Shift-MouseWheel>", self._scroll_on_x),
+            # Linux
+            ("<Button-4>", self._scroll_on_y),
+            ("<Button-5>", self._scroll_on_y),
+            ("<Shift-Button-4>", self._scroll_on_x),
+            ("<Shift-Button-5>", self._scroll_on_x),
+        ]:
+            self.bind(event, command)
+            self.keep_events.append(event)
+
     def v_scrollbar_command(self, a, b, c=None):
         self.yview(a, b, c)
         if self._tails_area is not None and self._get__tails_area() != self._tails_area:
@@ -45,7 +63,7 @@ class BrCanvas(Canvas):
         if self._tails_area is not None and self._get__tails_area() != self._tails_area:
             self.update_canvas()
 
-    def scroll_on_y(self, event):
+    def _scroll_on_y(self, event):
         if event.num == 5 or event.delta < 0:
             count = 1
         if event.num == 4 or event.delta > 0:
@@ -54,7 +72,7 @@ class BrCanvas(Canvas):
         if self._tails_area is not None and self._get__tails_area() != self._tails_area:
             self.update_canvas()
 
-    def scroll_on_x(self, event):
+    def _scroll_on_x(self, event):
         if event.num == 5 or event.delta < 0:
             count = 1
         if event.num == 4 or event.delta > 0:
@@ -63,10 +81,10 @@ class BrCanvas(Canvas):
         if self._tails_area is not None and self._get__tails_area() != self._tails_area:
             self.update_canvas()
 
-    def begin_moving(self, event):
+    def _begin_moving(self, event):
         self.scan_mark(event.x, event.y)
 
-    def continue_moving(self, event):
+    def _continue_moving(self, event):
         self.scan_dragto(event.x, event.y, gain=1)
         if self._tails_area is not None and self._get__tails_area() != self._tails_area:
             self.update_canvas()

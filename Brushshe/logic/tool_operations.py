@@ -50,7 +50,8 @@ class ToolOperations:
         state.current_tool = tool
 
         for event in self.canvas.bind():
-            self.canvas.unbind(event)
+            if event not in self.canvas.keep_events:
+                self.canvas.unbind(event)
 
         for child in self.tool_config_docker.winfo_children():
             child.destroy()

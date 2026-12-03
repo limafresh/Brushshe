@@ -286,10 +286,8 @@ class Brushshe(ctk.CTk):
         self.size_button.pack(side="right", padx=1)
 
     def add_bindings(self):
+        self.canvas.keep_events.append("<Button-3>")
         self.canvas.bind("<Button-3>", self.logic.image_ops.eyedropper)
-
-        self.canvas.bind("<Button-2>", self.canvas.begin_moving)
-        self.canvas.bind("<B2-Motion>", self.canvas.continue_moving)
 
         self.bind("<Control-z>", lambda e: self.logic.undo())
         self.bind("<Control-y>", lambda e: self.logic.redo())
@@ -311,16 +309,6 @@ class Brushshe(ctk.CTk):
         self.bind("<Key-bracketright>", lambda e: self.logic.tool_ops.change_tool_size_bind(e, 1))
         self.bind("<Key-braceleft>", lambda e: self.logic.tool_ops.change_tool_size_bind(e, -10))
         self.bind("<Key-braceright>", lambda e: self.logic.tool_ops.change_tool_size_bind(e, 10))
-
-        # Scroll on mouse
-        # Windows
-        self.canvas.bind("<MouseWheel>", self.canvas.scroll_on_y)
-        self.canvas.bind("<Shift-MouseWheel>", self.canvas.scroll_on_x)
-        # Linux
-        self.canvas.bind("<Button-4>", self.canvas.scroll_on_y)
-        self.canvas.bind("<Button-5>", self.canvas.scroll_on_y)
-        self.canvas.bind("<Shift-Button-4>", self.canvas.scroll_on_x)
-        self.canvas.bind("<Shift-Button-5>", self.canvas.scroll_on_x)
 
         # Resize window (and canvas)
         self.bind("<Configure>", self.logic.on_window_resize, add="+")
