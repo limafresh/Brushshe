@@ -31,6 +31,7 @@ class ToolOperations:
         self.image_ops: ImageOperations | None = None
 
         self.gradient_fill_directions = {_(direction): direction for direction in directions}
+        self.effects_dict = {_(effect): effect for effect in Constants.EFFECTS_VALUES}
         self.current_font = "Open Sans"
 
         self.is_gradient_fill = ctk.BooleanVar(value=False)
@@ -204,16 +205,14 @@ class ToolOperations:
                 command=self.set_current_sticker,
             ).pack(side="left", padx=5)
         elif state.current_tool == "effects":
-            effects_optionmenu = ctk.CTkOptionMenu(
-                self.tool_config_docker, values=[_(value) for value in Constants.EFFECTS_VALUES]
-            )
+            effects_optionmenu = ctk.CTkOptionMenu(self.tool_config_docker, values=list(self.effects_dict.keys()))
             effects_optionmenu.pack(side="left", padx=5)
 
             ctk.CTkButton(
                 self.tool_config_docker,
                 text="OK",
                 width=35,
-                command=lambda: self.image_ops.apply_effect(effects_optionmenu.get()),
+                command=lambda: self.image_ops.apply_effect(self.effects_dict[effects_optionmenu.get()]),
             ).pack(side="left", padx=1)
 
     def _change_brush_shape(self, value: str):

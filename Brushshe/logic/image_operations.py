@@ -4,10 +4,10 @@
 
 from collections.abc import Callable
 
+from constants import Constants
 from core.bhbrush import bh_draw_line
 from PIL import Image, ImageDraw, ImageEnhance, ImageFilter, ImageOps, ImageStat
 from ui import BrCanvas
-from utils.translator import _
 
 from . import state
 
@@ -128,26 +128,28 @@ class ImageOperations:
         self.record_action()
 
     def apply_effect(self, effect_name: str):
-        if effect_name == _("Blur"):
-            result = self.canvas.image.copy().filter(ImageFilter.GaussianBlur(radius=state.tool_size))
-        elif effect_name == _("Detail"):
-            result = ImageEnhance.Sharpness(self.canvas.image.copy()).enhance(state.tool_size)
-        elif effect_name == _("Contour"):
-            result = self.canvas.image.copy().filter(ImageFilter.CONTOUR)
-        elif effect_name == _("Grayscale"):
-            result = ImageOps.grayscale(self.canvas.image.copy())
-        elif effect_name == _("Mirror"):
-            result = ImageOps.mirror(self.canvas.image.copy())
-        elif effect_name == _("Metal"):
-            result = self.canvas.image.copy().filter(ImageFilter.EMBOSS)
-        elif effect_name == _("Inversion"):
-            result = ImageOps.invert(self.canvas.image.copy())
-        elif effect_name == _("Brightness"):
-            result = ImageEnhance.Brightness(self.canvas.image.copy()).enhance(state.tool_size / 10)
-        elif effect_name == _("Contrast"):
-            result = ImageEnhance.Contrast(self.canvas.image.copy()).enhance(state.tool_size / 10)
-        else:
+        if effect_name not in Constants.EFFECT_VALUES:
+            print("Invalid effect name")
             return
+
+        if effect_name == "Blur":
+            result = self.canvas.image.copy().filter(ImageFilter.GaussianBlur(radius=state.tool_size))
+        elif effect_name == "Detail":
+            result = ImageEnhance.Sharpness(self.canvas.image.copy()).enhance(state.tool_size)
+        elif effect_name == "Contour":
+            result = self.canvas.image.copy().filter(ImageFilter.CONTOUR)
+        elif effect_name == "Grayscale":
+            result = ImageOps.grayscale(self.canvas.image.copy())
+        elif effect_name == "Mirror":
+            result = ImageOps.mirror(self.canvas.image.copy())
+        elif effect_name == "Metal":
+            result = self.canvas.image.copy().filter(ImageFilter.EMBOSS)
+        elif effect_name == "Inversion":
+            result = ImageOps.invert(self.canvas.image.copy())
+        elif effect_name == "Brightness":
+            result = ImageEnhance.Brightness(self.canvas.image.copy()).enhance(state.tool_size / 10)
+        elif effect_name == "Contrast":
+            result = ImageEnhance.Contrast(self.canvas.image.copy()).enhance(state.tool_size / 10)
 
         if self.canvas.selected_mask_img is None:
             self.canvas.image = result
