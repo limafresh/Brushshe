@@ -36,11 +36,11 @@ class FileOperations:
 
         self.current_file = None
 
-    def new_picture(self, color: str = "#FFFFFF", mode: str = "RGB"):
+    def new_picture(self, color: str = "#FFFFFF", mode: str = "RGB", size: tuple[int, int] = (640, 480)):
         self.canvas.delete("tools")
 
         state.bg_color = color
-        self.canvas.image = Image.new(mode, (640, 480), color)
+        self.canvas.image = Image.new(mode, size, color)
         self.saved_copy = self.canvas.image.copy()
         state.draw = ImageDraw.Draw(self.canvas.image)
         self.canvas.xview_moveto(0)
