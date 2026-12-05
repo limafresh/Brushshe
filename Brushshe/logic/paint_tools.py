@@ -92,10 +92,6 @@ class PaintTools:
         if self.prev_x is None:
             return
 
-        self.canvas.delete(self.canvas.TAG)
-        x, y = self.canvas.to_pict_xy(event.x, event.y)
-        self._draw_brush_halo(x, y, recoloring)
-
         self.point_history = None
         self.prev_x, self.prev_y = (None, None)
         self.record_action()
