@@ -25,8 +25,9 @@ class ImageOperations:
         self.record_action = record_action
         self.change_color = change_color
 
-    def draw_line(self, x1, y1, x2, y2):
-        color = self.get_tool_main_color()
+    def draw_line(self, x1, y1, x2, y2, color: str | None = None):
+        if color is None:
+            color = self.get_tool_main_color()
 
         if self.canvas.selected_mask_img is None:
             bh_draw_line(state.draw, x1, y1, x2, y2, color, state.tool_size, state.brush_shape, state.current_tool)

@@ -20,8 +20,8 @@ def paint(event):
     if prev_x is None or prev_y is None:
         prev_x, prev_y = x, y
 
-    app.change_color(colors[color_index])
-    app.draw_line(x, y, prev_x, prev_y)
+    color = colors[color_index]
+    app.draw_line(x, y, prev_x, prev_y, color)
 
     color_index = (color_index + 1) % len(colors)
     prev_x, prev_y = x, y
