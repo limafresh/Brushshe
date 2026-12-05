@@ -20,21 +20,12 @@ def draw_halo(x, y):
     d2 = tool_size // 2
 
     app.canvas.create_oval(
-        int((x - d1) * app.canvas.zoom - 1),
-        int((y - d1) * app.canvas.zoom - 1),
-        int((x + d2 + 1) * app.canvas.zoom),
-        int((y + d2 + 1) * app.canvas.zoom),
-        outline="white",
-        width=1,
-        tag=app.canvas.TAG,
-    )
-    app.canvas.create_oval(
         int((x - d1) * app.canvas.zoom),
         int((y - d1) * app.canvas.zoom),
-        int((x + d2 + 1) * app.canvas.zoom - 1),
-        int((y + d2 + 1) * app.canvas.zoom - 1),
-        outline="black",
-        width=1,
+        int((x + d2 + 1) * app.canvas.zoom),
+        int((y + d2 + 1) * app.canvas.zoom),
+        fill=app.get_contrast_color(),
+        width=0,
         tag=app.canvas.TAG,
     )
 
