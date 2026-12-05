@@ -67,7 +67,6 @@ def stop_paint(event):
     if prev_x is None:
         return
 
-    app.canvas.delete(app.canvas.TAG)
     prev_x, prev_y = (None, None)
     app.record_action()
 
