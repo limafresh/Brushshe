@@ -23,6 +23,7 @@ class AddonAPI:
         self.set_addon_tool_size = lambda size: setattr(state, "tool_size", size)
         self.record_action = app.record_action
         self.get_contrast_color = app.image_ops.get_contrast_color
+        self.get_tool_size = app.tool_ops.get_tool_size
 
         # Variables
         self.tool_config_docker = app.ui.tool_config_docker

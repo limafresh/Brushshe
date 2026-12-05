@@ -91,6 +91,9 @@ class ToolOperations:
         self.canvas.configure(cursor=cursor)
         self.canvas.delete(self.canvas.TAG)
 
+    def get_tool_size(self) -> int:
+        return state.tool_size
+
     def change_tool_size_bind(self, event=None, delta: int = 1):
         max_sizes = {
             "brush": 50,
