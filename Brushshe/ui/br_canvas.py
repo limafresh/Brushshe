@@ -92,7 +92,7 @@ class BrCanvas(Canvas):
             self.update_canvas()
 
     def zoom_in(self, event=None):
-        self.delete("tools")
+        self.delete(self.TAG)
 
         if 1 < self.zoom < 2:  # Need if zoom not integer but more 1 and less 2
             self.zoom = 1
@@ -105,7 +105,7 @@ class BrCanvas(Canvas):
         self.update_canvas()
 
     def zoom_out(self, event=None):
-        self.delete("tools")
+        self.delete(self.TAG)
 
         if 1 < self.zoom:
             self.zoom -= 1
@@ -116,7 +116,7 @@ class BrCanvas(Canvas):
         self.update_canvas()
 
     def reset_zoom(self, event=None):
-        self.delete("tools")
+        self.delete(self.TAG)
 
         self.zoom = 1
 
