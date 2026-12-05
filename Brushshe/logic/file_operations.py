@@ -37,7 +37,7 @@ class FileOperations:
         self.current_file = None
 
     def new_picture(self, color: str = "#FFFFFF", mode: str = "RGB", size: tuple[int, int] = (640, 480)):
-        self.canvas.delete("tools")
+        self.canvas.delete(self.canvas.TAG)
 
         state.bg_color = color
         self.canvas.image = Image.new(mode, size, color)

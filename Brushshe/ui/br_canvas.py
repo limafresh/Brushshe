@@ -13,6 +13,8 @@ from utils.config_loader import config
 
 
 class BrCanvas(Canvas):
+    TAG = "tools"
+
     def __init__(self, master, **kwargs):
         super().__init__(master, **kwargs)
 

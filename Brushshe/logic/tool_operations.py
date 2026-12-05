@@ -89,7 +89,7 @@ class ToolOperations:
         self._add_widgets_for_individual_tools()
 
         self.canvas.configure(cursor=cursor)
-        self.canvas.delete("tools")
+        self.canvas.delete(self.canvas.TAG)
 
     def change_tool_size_bind(self, event=None, delta: int = 1):
         max_sizes = {

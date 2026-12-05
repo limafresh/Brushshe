@@ -22,7 +22,7 @@ class Selection:
         self.timer_mask_last_update = 0
         self.timer_mask_update = self.canvas.after(self.timer_mask_time_for_update, self._mask_update)
 
-        self.selector = RectSelector(self.canvas, "tools")
+        self.selector = RectSelector(self.canvas, self.canvas.TAG)
 
     def select_by_shape(self, shape: str = "rectangle"):
         self.set_tool("select", _("Select"), None, None, None, "cross")
@@ -125,7 +125,7 @@ class Selection:
         if self.xy_list is None:
             return
 
-        self.canvas.delete("tools")
+        self.canvas.delete(self.canvas.TAG)
 
         x_max = self.canvas.image.width - 1
         y_max = self.canvas.image.height - 1
@@ -165,7 +165,7 @@ class Selection:
             self._select_by_polygon_select_end(event)
 
     def _select_by_polygon_draw_tool(self, x: float, y: float):
-        self.canvas.delete("tools")
+        self.canvas.delete(self.canvas.TAG)
 
         if self.xy_list is None or 0 == len(self.xy_list):
             x_begin = x
@@ -181,7 +181,7 @@ class Selection:
                 int(y * self.canvas.zoom),
                 fill="black",
                 width=1,
-                tag="tools",
+                tag=self.canvas.TAG,
             )
             self.canvas.create_line(
                 int(self.xy_list[xy_len - 2] * self.canvas.zoom),
@@ -190,13 +190,13 @@ class Selection:
                 int(y * self.canvas.zoom),
                 fill="white",
                 width=1,
-                tag="tools",
+                tag=self.canvas.TAG,
                 dash=(5, 5),
             )
             if xy_len >= 4:
                 tmp_xy_list = [int(x * self.canvas.zoom) for x in self.xy_list]
-                self.canvas.create_line(tmp_xy_list, fill="black", width=1, tag="tools")
-                self.canvas.create_line(tmp_xy_list, fill="white", width=1, tag="tools", dash=(5, 5))
+                self.canvas.create_line(tmp_xy_list, fill="black", width=1, tag=self.canvas.TAG)
+                self.canvas.create_line(tmp_xy_list, fill="white", width=1, tag=self.canvas.TAG, dash=(5, 5))
 
         self.canvas.create_rectangle(
             int(x_begin * self.canvas.zoom + self.delta),
@@ -206,7 +206,7 @@ class Selection:
             outline="black",
             fill="white",
             width=1,
-            tag="tools",
+            tag=self.canvas.TAG,
         )
 
     def select_by_color(self, fill_limit: bool = False):

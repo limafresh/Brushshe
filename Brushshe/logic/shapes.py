@@ -164,7 +164,9 @@ class Shapes:
             self.canvas_points.append((cx, cy))
             self.image_points.append(self.canvas.to_pict_xy(event.x, event.y))
 
-            self.bezier_id = self.canvas.create_line(cx, cy, cx, cy, fill=self.get_contrast_color(), tag="tools")
+            self.bezier_id = self.canvas.create_line(
+                cx, cy, cx, cy, fill=self.get_contrast_color(), tag=self.canvas.TAG
+            )
 
     def _draw_bezier(self, event):
         if self.bezier_id is None or len(self.canvas_points) == 0:

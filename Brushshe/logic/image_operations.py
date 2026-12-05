@@ -93,7 +93,7 @@ class ImageOperations:
         self.picture_postconfigure()
 
     def picture_postconfigure(self):
-        self.canvas.delete("tools")
+        self.canvas.delete(self.canvas.TAG)
 
         state.draw = ImageDraw.Draw(self.canvas.image)
 

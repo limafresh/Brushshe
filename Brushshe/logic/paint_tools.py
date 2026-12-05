@@ -52,7 +52,7 @@ class PaintTools:
         self.canvas.bind("<B1-Motion>", self._paint)
         self.canvas.bind("<ButtonRelease-1>", self._stop_paint)
         self.canvas.bind("<Motion>", self._move_paint)
-        self.canvas.bind("<Leave>", lambda e: self.canvas.delete("tools"))
+        self.canvas.bind("<Leave>", lambda e: self.canvas.delete(self.canvas.TAG))
 
     def _paint(self, event, recoloring: bool = False):
         if self.is_brush_smoothing is False:
@@ -92,7 +92,7 @@ class PaintTools:
         if self.prev_x is None:
             return
 
-        self.canvas.delete("tools")
+        self.canvas.delete(self.canvas.TAG)
         x, y = self.canvas.to_pict_xy(event.x, event.y)
         self._draw_brush_halo(x, y, recoloring)
 
@@ -105,7 +105,7 @@ class PaintTools:
         self._draw_brush_halo(x, y, recoloring)
 
     def _draw_brush_halo(self, x, y, recoloring):
-        self.canvas.delete("tools")
+        self.canvas.delete(self.canvas.TAG)
 
         d1 = (state.tool_size - 1) // 2
         d2 = state.tool_size // 2
@@ -122,7 +122,7 @@ class PaintTools:
             int((y + d2 + 1) * self.canvas.zoom),
             outline="white",
             width=1,
-            tag="tools",
+            tag=self.canvas.TAG,
         )
         canvas_create_shape(
             int((x - d1) * self.canvas.zoom),
@@ -131,7 +131,7 @@ class PaintTools:
             int((y + d2 + 1) * self.canvas.zoom - 1),
             outline="black",
             width=1,
-            tag="tools",
+            tag=self.canvas.TAG,
         )
 
     def eraser(self):
@@ -178,7 +178,7 @@ class PaintTools:
         self.canvas.bind("<B1-Motion>", lambda e: self._paint(e, True))
         self.canvas.bind("<ButtonRelease-1>", lambda e: self._stop_paint(e, True))
         self.canvas.bind("<Motion>", lambda e: self._move_paint(e, True))
-        self.canvas.bind("<Leave>", lambda e: self.canvas.delete("tools"))
+        self.canvas.bind("<Leave>", lambda e: self.canvas.delete(self.canvas.TAG))
 
     def _draw_recoloring_brush(self, x1: float, y1: float, x2: float, y2: float):
         color_to = ImageColor.getrgb(state.brush_color)
@@ -252,7 +252,7 @@ class PaintTools:
         self.set_tool("text", _("Text"), Constants.FONT_SIZE, 11, 96, "cross")
         self.canvas.bind("<Button-1>", self._add_text)
         self.canvas.bind("<Motion>", self._draw_text_halo)
-        self.canvas.bind("<Leave>", lambda e: self.canvas.delete("tools"))
+        self.canvas.bind("<Leave>", lambda e: self.canvas.delete(self.canvas.TAG))
 
     def _add_text(self, event):
         state.draw.text((self.text_x, self.text_y), self.text_content, fill=state.brush_color, font=self.imagefont)
@@ -260,7 +260,7 @@ class PaintTools:
         self.record_action()
 
     def _draw_text_halo(self, event):
-        self.canvas.delete("tools")
+        self.canvas.delete(self.canvas.TAG)
 
         x, y = self.canvas.to_pict_xy(event.x, event.y)
         self.imagefont = ImageFont.truetype(self.font_path, state.tool_size)
@@ -280,7 +280,7 @@ class PaintTools:
             (y + text_height // 2) * self.canvas.zoom,
             outline="white",
             width=1,
-            tag="tools",
+            tag=self.canvas.TAG,
         )
 
         self.canvas.create_rectangle(
@@ -290,6 +290,6 @@ class PaintTools:
             (y + text_height // 2) * self.canvas.zoom,
             outline="black",
             width=1,
-            tag="tools",
+            tag=self.canvas.TAG,
             dash=(5, 5),
         )

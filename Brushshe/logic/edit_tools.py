@@ -22,7 +22,7 @@ class EditTools:
 
         self.is_insert_smoothing = False
 
-        self.selector = RectSelector(self.canvas, "tools")
+        self.selector = RectSelector(self.canvas, self.canvas.TAG)
 
     # --- Copy/cut ---
 
@@ -114,7 +114,7 @@ class EditTools:
 
         self.canvas.bind("<ButtonRelease-1>", self._insert_end)
         self.canvas.bind("<Motion>", lambda e: self._insert_move(e, insert_image))
-        self.canvas.bind("<Leave>", lambda e: self.canvas.delete("tools"))
+        self.canvas.bind("<Leave>", lambda e: self.canvas.delete(self.canvas.TAG))
 
     def _insert_move(self, event, insert_image: Image.Image):
         if state.current_tool == "sticker":
@@ -160,13 +160,13 @@ class EditTools:
         self.record_action()
 
     def _insert_draw_tool(self, x1: float, y1: float, x2: float, y2: float):
-        self.canvas.delete("tools")
+        self.canvas.delete(self.canvas.TAG)
 
         self.canvas.create_image(
             int(x1 * self.canvas.zoom),
             int(y1 * self.canvas.zoom),
             image=self.image_tk,
-            tag="tools",
+            tag=self.canvas.TAG,
             anchor="nw",
         )
 
