@@ -2,7 +2,7 @@
 # License, v. 2.0. If a copy of the MPL was not distributed with this
 # file, You can obtain one at https://mozilla.org/MPL/2.0/.
 
-metadata = {"description": "Adds a rainbow brush", "tool": ["Rainbow brush", 2, 1, 50, "pencil"]}
+metadata = {"description": "Adds a rainbow brush", "tool": ["Rainbow brush", 30, 1, 50, "pencil"]}
 
 app = None
 
