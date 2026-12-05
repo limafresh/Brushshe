@@ -10,7 +10,6 @@ metadata = {"description": "Adds a star drawing feature", "tool": ["Star", 2, 1,
 
 app = None
 x1, y1 = None, None
-preview_id = None
 
 star_type = "5-point"
 
@@ -109,9 +108,7 @@ def get_star_geometry(x1, y1, x2, y2):
 
 
 def draw_star(event):
-    global preview_id
-
-    app.canvas.delete(preview_id)
+    app.canvas.delete(app.canvas.TAG)
 
     points = get_star_geometry(
         app.canvas.canvasx(x1),
@@ -120,15 +117,11 @@ def draw_star(event):
         app.canvas.canvasy(event.y),
     )
 
-    preview_id = app.canvas.create_line(
-        points + points[:2],
-        fill=app.get_contrast_color(),
-        smooth=False,
-    )
+    app.canvas.create_line(points + points[:2], fill=app.get_contrast_color(), smooth=False, tag=app.canvas.TAG)
 
 
 def end_star(event):
-    app.canvas.delete(preview_id)
+    app.canvas.delete(app.canvas.TAG)
 
     _x1, _y1 = app.canvas.to_pict_xy(x1, y1)
     x2, y2 = app.canvas.to_pict_xy(event.x, event.y)

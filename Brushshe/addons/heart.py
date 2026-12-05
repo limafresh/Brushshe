@@ -8,7 +8,6 @@ metadata = {"description": "Adds a heart drawing feature", "tool": ["Heart", 2, 
 
 app = None
 x1, y1 = None, None
-preview_id = None
 
 
 def start_heart(event):
@@ -41,19 +40,17 @@ def get_heart_points(x1, y1, x2, y2):
 
 
 def draw_heart(event):
-    global preview_id
-
-    app.canvas.delete(preview_id)
+    app.canvas.delete(app.canvas.TAG)
 
     points = get_heart_points(
         app.canvas.canvasx(x1), app.canvas.canvasy(y1), app.canvas.canvasx(event.x), app.canvas.canvasy(event.y)
     )
 
-    preview_id = app.canvas.create_line(points, fill=app.get_contrast_color(), smooth=False)
+    app.canvas.create_line(points, fill=app.get_contrast_color(), smooth=False, tag=app.canvas.TAG)
 
 
 def end_heart(event):
-    app.canvas.delete(preview_id)
+    app.canvas.delete(app.canvas.TAG)
 
     _x1, _y1 = app.canvas.to_pict_xy(x1, y1)
     x2, y2 = app.canvas.to_pict_xy(event.x, event.y)
