@@ -2,7 +2,7 @@
 - Refactored code
 - Add-on API capabilities have been expanded
 - Removed pre-installed Hello World Add-on
-- Added built-in Heart and Star add-ons
+- Added built-in Heart, Star and Rainbow brush add-ons
 - Reworked the Add-on Manager with separate lists for all, user-installed, and built-in add-ons
 
 ## 2.8.0 codename "Astana"
