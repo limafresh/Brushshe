@@ -28,6 +28,10 @@ class AskColor(ctk.CTkToplevel):
         self.after(10)
         self.protocol("WM_DELETE_WINDOW", self._on_closing)
 
+        self.iconpath = ImageTk.PhotoImage(file=resource("assets/icons/icon.png"))
+        self.wm_iconbitmap()
+        self.iconphoto(False, self.iconpath)
+
         self.default_hex_color = "#ffffff"
         self.default_rgb = [255, 255, 255]
         self.rgb_color = self.default_rgb[:]
