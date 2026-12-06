@@ -1,9 +1,18 @@
+# Brushshe changelog
+
 ## 2.9.0 codename "Bucharest" (current version)
-- Refactored code
-- Add-on API capabilities have been expanded
-- Removed pre-installed Hello World Add-on
-- Added built-in Heart, Star and Rainbow brush add-ons
-- Reworked the Add-on Manager with separate lists for all, user-installed, and built-in add-ons
+
+### Added
+- Built-in Heart, Star, and Rainbow brush add-ons
+
+### Changed
+- Expanded add-on API capabilities
+- Updated the Add-on Manager:
+  - Split add-ons into three tabs: "All add-ons", "User add-ons", and "Standard add-ons"
+  - Moved the button to run an add-on from a file without installation from the main window menu into the manager
+
+### Removed
+- Pre-installed Hello World add-on
 
 ## 2.8.0 codename "Astana"
 - There are now fewer nested functions
