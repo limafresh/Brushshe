@@ -533,47 +533,7 @@ class Messagebox(ctk.CTkToplevel):
             self.master_window.focus_force()
 
 
-"""Ready-made messages"""
-
-
-def leave_brushshe(master: ctk.CTk):
-    leave_brushshe_msg = Messagebox(
-        master,
-        title=_("You are leaving Brushshe"),
-        message=_("There are unsaved changes. Exit?"),
-        option_1=_("Save"),
-        option_2=_("No"),
-        option_3=_("Yes"),
-        icon="question",
-    )
-    return leave_brushshe_msg
-
-
-def save_current():
-    save_current_msg = Messagebox(
-        title=_("Saved"),
-        message=_("Changes to your existing picture have been saved successfully!"),
-        icon="success",
-    )
-    return save_current_msg
-
-
-def save_as(extension):
-    save_as_msg = Messagebox(
-        title=_("Saved"),
-        message=_("The picture has been successfully saved to your device in format") + f" {extension}!",
-        icon="success",
-    )
-    return save_as_msg
-
-
-def save_to_gallery():
-    save_to_gallery_msg = Messagebox(
-        title=_("Saved"),
-        message=_('The picture has been successfully saved to the gallery ("My Gallery" in the menu at the top)!'),
-        icon="success",
-    )
-    return save_to_gallery_msg
+# --- Reusable message templates and "About" ---
 
 
 def save_file_error(error):
@@ -594,15 +554,6 @@ def open_file_error(error):
     return open_file_error_msg
 
 
-def paste_error(error):
-    paste_error_msg = Messagebox(
-        title=_("Oh, unfortunately, it happened"),
-        message=f"{_('Error - cannot paste image:')} {error}",
-        icon="error",
-    )
-    return paste_error_msg
-
-
 def about_brushshe():
     about_text = _(
         "Brushshe is a painting program where you can create whatever you like.\n\n"
@@ -619,64 +570,3 @@ def about_brushshe():
     )
     if about_msg.get() == "GitHub":
         webbrowser.open(r"https://github.com/limafresh/Brushshe")
-
-
-def confirm_delete():
-    confirm_delete_msg = Messagebox(
-        title=_("Confirm delete"),
-        message=_("Are you sure you want to delete the picture?"),
-        icon="question",
-        option_1=_("Yes"),
-        option_2=_("No"),
-    )
-    return confirm_delete_msg
-
-
-def overwrite_file():
-    overwrite_file_msg = Messagebox(
-        title=_("A file with this name already exists"),
-        message=_("Overwrite this file?"),
-        option_1=_("Yes"),
-        option_2=_("No"),
-        icon="question",
-    )
-    return overwrite_file_msg
-
-
-def continue_big_size():
-    continue_big_size_msg = Messagebox(
-        title=_("The new size will be too big"),
-        message=_("Drawing will be slow") + " " + _("Continue?"),
-        icon="question",
-        option_1=_("No"),
-        option_2=_("Yes"),
-    )
-    return continue_big_size_msg
-
-
-def addon_not_have_register_function():
-    addon_not_have_register_function_msg = Messagebox(
-        title=_("Oh, unfortunately, it happened"),
-        message=_("The add-on does not have the function") + ' "def register(brushshe):"',
-        icon="error",
-    )
-
-    return addon_not_have_register_function_msg
-
-
-def addon_error(error):
-    addon_error_msg = Messagebox(
-        title=_("Oh, unfortunately, it happened"),
-        message=f"{_('Add-on error:')} {error}",
-        icon="error",
-    )
-    return addon_error_msg
-
-
-def export_palette():
-    export_palette_msg = Messagebox(
-        title=_("Exported"),
-        message=_("Palette exported successfully!"),
-        icon="success",
-    )
-    return export_palette_msg

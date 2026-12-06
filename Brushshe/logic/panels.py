@@ -211,7 +211,11 @@ class Panels:
             with open(path, "w") as f:
                 f.writelines(color.lstrip("#") + "\n" for color in self.palette)
 
-            messagebox.export_palette()
+            messagebox.Messagebox(
+                title=_("Exported"),
+                message=_("Palette exported successfully!"),
+                icon="success",
+            )
 
     def _make_color_palette(self):
         max_columns_in_row = 16

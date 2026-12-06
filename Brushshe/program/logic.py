@@ -128,7 +128,15 @@ class Logic:
             or self.file_ops.saved_copy.size != self.ui.canvas.image.size
             or ImageChops.difference(self.file_ops.saved_copy, self.ui.canvas.image).getbbox()
         ):
-            msg = messagebox.leave_brushshe(self.ui)
+            msg = messagebox.Messagebox(
+                self.ui,
+                title=_("You are leaving Brushshe"),
+                message=_("There are unsaved changes. Exit?"),
+                option_1=_("Save"),
+                option_2=_("No"),
+                option_3=_("Yes"),
+                icon="question",
+            )
             if msg.get() == _("Save"):
                 self.file_ops.save_current()
             if msg.get() != _("Yes"):
@@ -210,6 +218,14 @@ class Logic:
 
                 module.register(AddonAPI(self))
             except Exception as e:
-                messagebox.addon_error(e)
+                messagebox.Messagebox(
+                    title=_("Oh, unfortunately, it happened"),
+                    message=f"{_('Add-on error:')} {e}",
+                    icon="error",
+                )
         else:
-            messagebox.addon_not_have_register_function()
+            messagebox.Messagebox(
+                title=_("Oh, unfortunately, it happened"),
+                message=_("The add-on does not have the function") + ' "def register(brushshe):"',
+                icon="error",
+            )

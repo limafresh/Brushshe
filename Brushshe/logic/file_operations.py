@@ -108,7 +108,11 @@ class FileOperations:
                 self.canvas.image.save(self.current_file)
                 self.saved_copy = self.canvas.image.copy()
                 if not autosave:
-                    messagebox.save_current()
+                    messagebox.Messagebox(
+                        title=_("Saved"),
+                        message=_("Changes to your existing picture have been saved successfully!"),
+                        icon="success",
+                    )
             except Exception as e:
                 messagebox.save_file_error(e)
         else:
@@ -122,7 +126,12 @@ class FileOperations:
             try:
                 self.canvas.image.save(file_path)
                 self.saved_copy = self.canvas.image.copy()
-                messagebox.save_as(Path(file_path).suffix)
+                messagebox.Messagebox(
+                    title=_("Saved"),
+                    message=_("The picture has been successfully saved to your device in format")
+                    + f" {Path(file_path).suffix}!",
+                    icon="success",
+                )
                 self.current_file = file_path
                 self.window.title(os.path.basename(self.current_file) + " - " + _("Brushshe"))
             except Exception as e:
@@ -138,7 +147,11 @@ class FileOperations:
         self.current_file = str(file_path)
         self.window.title(os.path.basename(self.current_file) + " - " + _("Brushshe"))
 
-        messagebox.save_to_gallery()
+        messagebox.Messagebox(
+            title=_("Saved"),
+            message=_('The picture has been successfully saved to the gallery ("My Gallery" in the menu at the top)!'),
+            icon="success",
+        )
 
     def paste_image_from_clipboard(self):
         try:
@@ -147,4 +160,8 @@ class FileOperations:
             self.canvas.image = pasted_img
             self.picture_postconfigure()
         except Exception as e:
-            messagebox.paste_error(e)
+            messagebox.Messagebox(
+                title=_("Oh, unfortunately, it happened"),
+                message=f"{_('Error - cannot paste image:')} {e}",
+                icon="error",
+            )

@@ -183,7 +183,13 @@ class Gallery(ctk.CTkToplevel):
             os.rename(img_path, new_path)
             label_text = new_text
         else:
-            msg = messagebox.overwrite_file()
+            msg = messagebox.Messagebox(
+                title=_("A file with this name already exists"),
+                message=_("Overwrite this file?"),
+                option_1=_("Yes"),
+                option_2=_("No"),
+                icon="question",
+            )
             if msg.get() == _("Yes"):
                 os.replace(img_path, new_path)
                 self._load_buttons()
@@ -203,7 +209,13 @@ class Gallery(ctk.CTkToplevel):
         )
 
     def _delete_image(self, img_path: str):
-        msg = messagebox.confirm_delete()
+        msg = messagebox.Messagebox(
+            title=_("Confirm delete"),
+            message=_("Are you sure you want to delete the picture?"),
+            icon="question",
+            option_1=_("Yes"),
+            option_2=_("No"),
+        )
         if msg.get() == _("Yes") and os.path.exists(str(img_path)):
             os.remove(str(img_path))
             self._load_buttons()

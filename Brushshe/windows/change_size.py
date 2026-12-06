@@ -103,7 +103,13 @@ class ChangeSizeDialog(ctk.CTkToplevel):
 
     def _continue_if_big_size(self, new_width: int, new_height: int) -> bool:
         if new_width > self.MAX_IMAGE_WIDTH or new_height > self.MAX_IMAGE_HEIGHT:
-            msg = messagebox.continue_big_size()
+            msg = messagebox.Messagebox(
+                title=_("The new size will be too big"),
+                message=_("Drawing will be slow") + " " + _("Continue?"),
+                icon="question",
+                option_1=_("No"),
+                option_2=_("Yes"),
+            )
             if msg.get() != _("Yes"):
                 return False
 
