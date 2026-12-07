@@ -127,9 +127,9 @@ class EditTools:
             if it_width <= 1 or it_height <= 1:
                 it_width, it_height = (1, 1)
             if self.is_insert_smoothing:
-                resampling = Image.NEAREST
-            else:
                 resampling = Image.BICUBIC
+            else:
+                resampling = Image.NEAREST
 
         self.image_tmp = insert_image.resize((it_width, it_height), resampling)
         x, y = self.canvas.to_pict_xy(event.x, event.y)
