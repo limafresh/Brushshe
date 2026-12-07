@@ -3,6 +3,7 @@
 # file, You can obtain one at https://mozilla.org/MPL/2.0/.
 
 from collections.abc import Callable
+from tkinter import TclError
 
 import customtkinter as ctk
 from PIL import Image, ImageGrab, ImageTk
@@ -21,7 +22,10 @@ class Screenshot(ctk.CTkToplevel):
         super().__init__()
 
         self.attributes("-fullscreen", True)
-        self.state("zoomed")
+        try:
+            self.state("zoomed")
+        except TclError:
+            pass
 
         self.replace_picture = replace_picture
 

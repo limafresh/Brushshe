@@ -17,6 +17,7 @@
 
 ### Fixed
 - The image insertion smoothing option no longer works in reverse
+- Screenshot tool on Linux opening a blank fullscreen window
 
 ## 2.8.0 codename "Astana"
 - There are now fewer nested functions
