@@ -10,7 +10,7 @@ from urllib.request import urlopen
 import customtkinter as ctk
 from constants import Constants
 from PIL import Image, ImageTk
-from ui import messagebox, scroll
+from ui import Scroll, messagebox
 from utils.common import resource
 from utils.translator import _
 
@@ -35,7 +35,7 @@ class Stickers(ctk.CTkToplevel):
 
         scrollable_frame = ctk.CTkScrollableFrame(self._tabview.tab(_("From set")))
         scrollable_frame.pack(fill=ctk.BOTH, expand=True)
-        scroll(scrollable_frame)
+        Scroll(scrollable_frame)
 
         frame = ctk.CTkFrame(scrollable_frame)
         frame.pack()

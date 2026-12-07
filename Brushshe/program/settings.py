@@ -10,7 +10,7 @@ from tkinter import filedialog
 import customtkinter as ctk
 from constants import Constants
 from PIL import ImageTk
-from ui import IntSpinbox, scroll
+from ui import IntSpinbox, Scroll
 from utils.common import resource
 from utils.config_loader import config, save_config
 from utils.translator import _
@@ -31,7 +31,7 @@ class Settings(ctk.CTkToplevel):
 
         self._scrollable_frame = ctk.CTkScrollableFrame(self, fg_color="transparent")
         self._scrollable_frame.pack(padx=10, pady=10, fill="both", expand=True)
-        scroll(self._scrollable_frame)
+        Scroll(self._scrollable_frame)
 
         # --- Theme ---
         theme_frame = self._create_section("Theme")

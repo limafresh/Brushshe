@@ -9,7 +9,7 @@ from pathlib import Path
 import customtkinter as ctk
 from constants import Constants
 from PIL import Image, ImageTk
-from ui import Tooltip, messagebox, scroll
+from ui import Scroll, Tooltip, messagebox
 from ui.CTkMenuBar import CTkMenuBar, CustomDropdownMenu
 from utils import cache
 from utils.common import shorten_filename
@@ -38,7 +38,7 @@ class Gallery(ctk.CTkToplevel):
 
         self._scrollable_frame = ctk.CTkScrollableFrame(self)
         self._scrollable_frame.pack(fill="both", expand=True, padx=0, pady=0)
-        scroll(self._scrollable_frame)
+        Scroll(self._scrollable_frame)
 
         self._frame = ctk.CTkFrame(self._scrollable_frame)
         self._frame.pack(padx=10, pady=10)

@@ -5,34 +5,31 @@
 """A hack for normal CTkScrollableFrame scrolling on Linux"""
 
 import sys
+from tkinter import Event
+
+from customtkinter import CTkScrollableFrame
 
 
-def scroll_on_widget(event):
-    if event.num == 5 or event.delta < 0:
-        count = 1
-    if event.num == 4 or event.delta > 0:
-        count = -1
-    widget._parent_canvas.yview("scroll", count, "units")
+class Scroll:
+    def __init__(self, target_widget: CTkScrollableFrame):
+        self.widget = target_widget
+        if sys.platform == "linux":
+            self.widget.bind("<Enter>", self._set_scroll_event)
+            self.widget.bind("<Leave>", self._remove_scroll_event)
 
+    def _set_scroll_event(self, event: Event):
+        self.widget._parent_canvas.bind_all("<MouseWheel>", self._scroll_on_widget)
+        self.widget._parent_canvas.bind_all("<Button-4>", self._scroll_on_widget)
+        self.widget._parent_canvas.bind_all("<Button-5>", self._scroll_on_widget)
 
-def set_scroll_event(event):
-    widget._parent_canvas.bind_all("<MouseWheel>", lambda e: scroll_on_widget(e))
-    widget._parent_canvas.bind_all("<Button-4>", lambda e: scroll_on_widget(e))
-    widget._parent_canvas.bind_all("<Button-5>", lambda e: scroll_on_widget(e))
+    def _remove_scroll_event(self, event: Event):
+        self.widget._parent_canvas.unbind_all("<MouseWheel>")
+        self.widget._parent_canvas.unbind_all("<Button-4>")
+        self.widget._parent_canvas.unbind_all("<Button-5>")
 
-
-def remove_scroll_event(event):
-    widget._parent_canvas.unbind_all("<MouseWheel>")
-    widget._parent_canvas.unbind_all("<Button-4>")
-    widget._parent_canvas.unbind_all("<Button-5>")
-
-
-def scroll(target_widget):
-    global widget
-    if sys.platform == "linux":
-        widget = target_widget
-        widget.bind("<Enter>", lambda e: set_scroll_event(e))
-        widget.bind("<Leave>", lambda e: remove_scroll_event(e))
-
-
-widget = None
+    def _scroll_on_widget(self, event: Event):
+        if event.num == 5 or event.delta < 0:
+            count = 1
+        if event.num == 4 or event.delta > 0:
+            count = -1
+        self.widget._parent_canvas.yview("scroll", count, "units")
