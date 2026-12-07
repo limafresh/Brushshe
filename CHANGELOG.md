@@ -4,6 +4,7 @@
 
 ### Added
 - Built-in Heart, Star, and Rainbow brush add-ons
+- Holding Shift while drawing creates shapes with equal width and height
 
 ### Changed
 - Expanded add-on API capabilities

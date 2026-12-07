@@ -15,6 +15,8 @@ from . import state
 
 
 class Shapes:
+    SHIFT_MASK = 0x0001
+
     def __init__(
         self,
         canvas: BrCanvas,
@@ -66,6 +68,10 @@ class Shapes:
             return
 
         x, y = self.canvas.canvasx(event.x), self.canvas.canvasy(event.y)
+
+        if event.state & self.SHIFT_MASK:
+            x, y = self._snap_to_square(x, y)
+
         self.canvas.coords(self.shape_id, self.shape_x, self.shape_y, x, y)
 
     def _end_shape(self, event):
@@ -73,6 +79,8 @@ class Shapes:
             return
 
         x_end, y_end = self.canvas.to_pict_xy(event.x, event.y)
+        if event.state & self.SHIFT_MASK:
+            x_end, y_end = self._snap_to_square(x_end, y_end)
 
         if self.x_begin < x_end:
             x0, x1 = self.x_begin, x_end
@@ -127,6 +135,17 @@ class Shapes:
         #   and disabling other side effects.
         del self.shape_x, self.shape_y
         self.canvas.delete(self.shape_id)
+
+    def _snap_to_square(self, x: float, y: float) -> tuple[float, float]:
+        dx = x - self.shape_x
+        dy = y - self.shape_y
+
+        side = max(abs(dx), abs(dy))
+
+        x = self.shape_x + (side if dx >= 0 else -side)
+        y = self.shape_y + (side if dy >= 0 else -side)
+
+        return x, y
 
     def rectangle(self):
         self.create_shape("Rectangle")
