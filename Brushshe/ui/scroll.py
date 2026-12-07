@@ -7,7 +7,7 @@
 import sys
 
 
-def scroll_on_gallery(event):
+def scroll_on_widget(event):
     if event.num == 5 or event.delta < 0:
         count = 1
     if event.num == 4 or event.delta > 0:
@@ -16,9 +16,9 @@ def scroll_on_gallery(event):
 
 
 def set_scroll_event(event):
-    widget._parent_canvas.bind_all("<MouseWheel>", lambda e: scroll_on_gallery(e))
-    widget._parent_canvas.bind_all("<Button-4>", lambda e: scroll_on_gallery(e))
-    widget._parent_canvas.bind_all("<Button-5>", lambda e: scroll_on_gallery(e))
+    widget._parent_canvas.bind_all("<MouseWheel>", lambda e: scroll_on_widget(e))
+    widget._parent_canvas.bind_all("<Button-4>", lambda e: scroll_on_widget(e))
+    widget._parent_canvas.bind_all("<Button-5>", lambda e: scroll_on_widget(e))
 
 
 def remove_scroll_event(event):
