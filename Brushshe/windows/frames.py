@@ -14,12 +14,14 @@ from utils.translator import _
 class Frames(ctk.CTkToplevel):
     COLUMNS = 2
 
-    def __init__(self, icon: ImageTk.PhotoImage, apply_frame: Callable):
+    def __init__(self, apply_frame: Callable):
         super().__init__()
 
         self.title(_("Frames"))
+
+        self.iconpath = ImageTk.PhotoImage(file=resource("assets/icons/icon.png"))
         self.wm_iconbitmap()
-        self.after(300, lambda: self.iconphoto(False, icon))
+        self.after(300, lambda: self.iconphoto(False, self.iconpath))
 
         self._apply_frame = apply_frame
 

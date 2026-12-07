@@ -12,18 +12,20 @@ from PIL import Image, ImageTk
 from ui import Scroll, Tooltip, messagebox
 from ui.CTkMenuBar import CTkMenuBar, CustomDropdownMenu
 from utils import cache
-from utils.common import shorten_filename
+from utils.common import resource, shorten_filename
 from utils.translator import _
 
 
 class Gallery(ctk.CTkToplevel):
-    def __init__(self, icon: ImageTk.PhotoImage, open_image: Callable):
+    def __init__(self, open_image: Callable):
         super().__init__()
 
         self.title(_("Brushshe Gallery"))
         self.geometry("650x580")
+
+        self.iconpath = ImageTk.PhotoImage(file=resource("assets/icons/icon.png"))
         self.wm_iconbitmap()
-        self.after(300, lambda: self.iconphoto(False, icon))
+        self.after(300, lambda: self.iconphoto(False, self.iconpath))
 
         self._open_image = open_image
 

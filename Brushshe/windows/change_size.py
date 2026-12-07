@@ -7,6 +7,7 @@ from collections.abc import Callable
 import customtkinter as ctk
 from PIL import Image, ImageTk
 from ui import IntSpinbox, messagebox
+from utils.common import resource
 from utils.translator import _
 
 
@@ -14,14 +15,15 @@ class ChangeSizeDialog(ctk.CTkToplevel):
     MAX_IMAGE_WIDTH = 2000
     MAX_IMAGE_HEIGHT = 2000
 
-    def __init__(
-        self, master, icon: ImageTk.PhotoImage, image: Image.Image, crop_function: Callable, scale_function: Callable
-    ):
+    def __init__(self, master, image: Image.Image, crop_function: Callable, scale_function: Callable):
         super().__init__(master)
 
         self.title(_("Change size..."))
+
+        self.iconpath = ImageTk.PhotoImage(file=resource("assets/icons/icon.png"))
         self.wm_iconbitmap()
-        self.after(300, lambda: self.iconphoto(False, icon))
+        self.after(300, lambda: self.iconphoto(False, self.iconpath))
+
         self.transient(master)
         self.grab_set()
 

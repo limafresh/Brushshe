@@ -16,13 +16,15 @@ from utils.translator import _
 
 
 class Stickers(ctk.CTkToplevel):
-    def __init__(self, icon: ImageTk.PhotoImage, set_current_sticker: Callable):
+    def __init__(self, set_current_sticker: Callable):
         super().__init__()
 
         self.geometry("370x500")
         self.title(_("Choose a sticker"))
+
+        self.iconpath = ImageTk.PhotoImage(file=resource("assets/icons/icon.png"))
         self.wm_iconbitmap()
-        self.after(300, lambda: self.iconphoto(False, icon))
+        self.after(300, lambda: self.iconphoto(False, self.iconpath))
 
         self._set_current_sticker = set_current_sticker
 

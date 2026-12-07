@@ -17,13 +17,16 @@ from utils.translator import _
 
 
 class Settings(ctk.CTkToplevel):
-    def __init__(self, master, icon: ImageTk.PhotoImage, logic, tools_frame: ctk.CTkFrame):
+    def __init__(self, master, logic, tools_frame: ctk.CTkFrame):
         super().__init__(master)
 
         self.geometry("400x650")
         self.title(_("Settings"))
+
+        self.iconpath = ImageTk.PhotoImage(file=resource("assets/icons/icon.png"))
         self.wm_iconbitmap()
-        self.after(300, lambda: self.iconphoto(False, icon))
+        self.after(300, lambda: self.iconphoto(False, self.iconpath))
+
         self.transient(master)
 
         self.logic = logic

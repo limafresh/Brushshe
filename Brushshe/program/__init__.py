@@ -154,13 +154,11 @@ class Brushshe(ctk.CTk):
         tools_dropdown.add_option(
             option=_("Stickers"),
             image=smile_icon,
-            command=lambda: windows.Stickers(self.iconpath, self.logic.tool_ops.set_current_sticker),
+            command=lambda: windows.Stickers(self.logic.tool_ops.set_current_sticker),
         )
         frame_icon = ctk.CTkImage(Image.open(resource("assets/icons/frame.png")), size=tools_icon_size)
         tools_dropdown.add_option(
-            option=_("Frames"),
-            image=frame_icon,
-            command=lambda: windows.Frames(self.iconpath, self.logic.image_ops.apply_frame),
+            option=_("Frames"), image=frame_icon, command=lambda: windows.Frames(self.logic.image_ops.apply_frame)
         )
         tools_dropdown.add_separator()
         tools_dropdown.add_option(
@@ -168,19 +166,15 @@ class Brushshe(ctk.CTk):
         )
 
         # --- My gallery menu ---
-        menu.add_cascade(
-            _("My Gallery"), command=lambda: windows.Gallery(self.iconpath, self.logic.file_ops.open_image)
-        )
+        menu.add_cascade(_("My Gallery"), command=lambda: windows.Gallery(self.logic.file_ops.open_image))
 
         # --- Add-ons menu ---
-        menu.add_cascade(_("Add-ons"), command=lambda: windows.AddonManager(self.iconpath, self.logic.run_addon))
+        menu.add_cascade(_("Add-ons"), command=lambda: windows.AddonManager(self.logic.run_addon))
 
         # --- More menu ---
         more_menu = menu.add_cascade(_("More"))
         more_dropdown = CustomDropdownMenu(widget=more_menu)
-        more_dropdown.add_option(
-            option=_("Settings"), command=lambda: Settings(self, self.iconpath, self.logic, self.tools_frame)
-        )
+        more_dropdown.add_option(option=_("Settings"), command=lambda: Settings(self, self.logic, self.tools_frame))
         more_dropdown.add_option(
             option=_("Wiki"), command=lambda: webbrowser.open(r"https://github.com/limafresh/Brushshe/wiki")
         )
@@ -315,9 +309,5 @@ class Brushshe(ctk.CTk):
 
     def open_change_size_dialog(self):
         windows.ChangeSizeDialog(
-            self,
-            self.iconpath,
-            self.canvas.image,
-            self.logic.image_ops.crop_picture,
-            self.logic.image_ops.scale_picture,
+            self, self.canvas.image, self.logic.image_ops.crop_picture, self.logic.image_ops.scale_picture
         )
