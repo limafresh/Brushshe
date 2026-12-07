@@ -12,24 +12,6 @@ colors = ["red", "orange", "yellow", "green", "skyblue", "blue", "purple"]
 color_index = 0
 
 
-def draw_halo(x, y):
-    app.canvas.delete(app.canvas.TAG)
-
-    tool_size = app.get_tool_size()
-    d1 = (tool_size - 1) // 2
-    d2 = tool_size // 2
-
-    app.canvas.create_oval(
-        int((x - d1) * app.canvas.zoom),
-        int((y - d1) * app.canvas.zoom),
-        int((x + d2 + 1) * app.canvas.zoom),
-        int((y + d2 + 1) * app.canvas.zoom),
-        fill=app.get_contrast_color(),
-        width=0,
-        tag=app.canvas.TAG,
-    )
-
-
 def paint(event):
     global prev_x, prev_y, color_index
 
@@ -44,12 +26,26 @@ def paint(event):
     color_index = (color_index + 1) % len(colors)
     prev_x, prev_y = x, y
     app.canvas.update_canvas()
-    draw_halo(x, y)
 
 
-def move_paint(event):
+def draw_halo(event):
+    app.canvas.delete(app.canvas.TAG)
+
     x, y = app.canvas.to_pict_xy(event.x, event.y)
-    draw_halo(x, y)
+
+    tool_size = app.get_tool_size()
+    d1 = (tool_size - 1) // 2
+    d2 = tool_size // 2
+
+    app.canvas.create_oval(
+        int((x - d1) * app.canvas.zoom),
+        int((y - d1) * app.canvas.zoom),
+        int((x + d2 + 1) * app.canvas.zoom),
+        int((y + d2 + 1) * app.canvas.zoom),
+        fill=app.get_contrast_color(),
+        width=0,
+        tag=app.canvas.TAG,
+    )
 
 
 def stop_paint(event):
@@ -68,6 +64,7 @@ def register(brushshe):
 
     app.canvas.bind("<Button-1>", paint)
     app.canvas.bind("<B1-Motion>", paint)
+    app.canvas.bind("<B1-Motion>", draw_halo, add="+")
     app.canvas.bind("<ButtonRelease-1>", stop_paint)
-    app.canvas.bind("<Motion>", move_paint)
+    app.canvas.bind("<Motion>", draw_halo)
     app.canvas.bind("<Leave>", lambda e: app.canvas.delete(app.canvas.TAG))

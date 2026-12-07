@@ -50,8 +50,9 @@ class PaintTools:
 
         self.canvas.bind("<Button-1>", self._paint)
         self.canvas.bind("<B1-Motion>", self._paint)
+        self.canvas.bind("<B1-Motion>", self._draw_brush_halo, add="+")
         self.canvas.bind("<ButtonRelease-1>", self._stop_paint)
-        self.canvas.bind("<Motion>", self._move_paint)
+        self.canvas.bind("<Motion>", self._draw_brush_halo)
         self.canvas.bind("<Leave>", lambda e: self.canvas.delete(self.canvas.TAG))
 
     def _paint(self, event, recoloring: bool = False):
@@ -86,7 +87,6 @@ class PaintTools:
 
         self.prev_x, self.prev_y = x, y
         self.canvas.update_canvas()
-        self._draw_brush_halo(x, y, recoloring)
 
     def _stop_paint(self, event, recoloring: bool = False):
         if self.prev_x is None:
@@ -96,12 +96,10 @@ class PaintTools:
         self.prev_x, self.prev_y = (None, None)
         self.record_action()
 
-    def _move_paint(self, event, recoloring: bool = False):
-        x, y = self.canvas.to_pict_xy(event.x, event.y)
-        self._draw_brush_halo(x, y, recoloring)
-
-    def _draw_brush_halo(self, x, y, recoloring):
+    def _draw_brush_halo(self, event, recoloring: bool = False):
         self.canvas.delete(self.canvas.TAG)
+
+        x, y = self.canvas.to_pict_xy(event.x, event.y)
 
         d1 = (state.tool_size - 1) // 2
         d2 = state.tool_size // 2
@@ -172,8 +170,9 @@ class PaintTools:
 
         self.canvas.bind("<Button-1>", lambda e: self._paint(e, True))
         self.canvas.bind("<B1-Motion>", lambda e: self._paint(e, True))
+        self.canvas.bind("<B1-Motion>", lambda e: self._draw_brush_halo(e, True), add="+")
         self.canvas.bind("<ButtonRelease-1>", lambda e: self._stop_paint(e, True))
-        self.canvas.bind("<Motion>", lambda e: self._move_paint(e, True))
+        self.canvas.bind("<Motion>", lambda e: self._draw_brush_halo(e, True))
         self.canvas.bind("<Leave>", lambda e: self.canvas.delete(self.canvas.TAG))
 
     def _draw_recoloring_brush(self, x1: float, y1: float, x2: float, y2: float):
