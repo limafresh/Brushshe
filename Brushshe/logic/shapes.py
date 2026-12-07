@@ -70,7 +70,7 @@ class Shapes:
         x, y = self.canvas.canvasx(event.x), self.canvas.canvasy(event.y)
 
         if event.state & self.SHIFT_MASK:
-            x, y = self._snap_to_square(self.shape_x, self.shape_y, x, y)
+            x, y = self.snap_to_square(self.shape_x, self.shape_y, x, y)
 
         self.canvas.coords(self.shape_id, self.shape_x, self.shape_y, x, y)
 
@@ -80,7 +80,7 @@ class Shapes:
 
         x_end, y_end = self.canvas.to_pict_xy(event.x, event.y)
         if event.state & self.SHIFT_MASK:
-            x_end, y_end = self._snap_to_square(self.x_begin, self.y_begin, x_end, y_end)
+            x_end, y_end = self.snap_to_square(self.x_begin, self.y_begin, x_end, y_end)
 
         if self.x_begin < x_end:
             x0, x1 = self.x_begin, x_end
@@ -136,7 +136,7 @@ class Shapes:
         del self.shape_x, self.shape_y
         self.canvas.delete(self.shape_id)
 
-    def _snap_to_square(self, x0: float, y0: float, x1: float, y1: float) -> tuple[float, float]:
+    def snap_to_square(self, x0: float, y0: float, x1: float, y1: float) -> tuple[float, float]:
         dx = x1 - x0
         dy = y1 - y0
 
