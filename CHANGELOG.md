@@ -10,9 +10,13 @@
 - Updated the Add-on Manager:
   - Split add-ons into three tabs: "All add-ons", "User add-ons", and "Standard add-ons"
   - Moved the button to run an add-on from a file without installation from the main window menu into the manager
+- The color picker window on Windows now uses the application icon instead of the default framework icon
 
 ### Removed
 - Pre-installed Hello World add-on
+
+### Fixed
+- The image insertion smoothing option no longer works in reverse
 
 ## 2.8.0 codename "Astana"
 - There are now fewer nested functions
