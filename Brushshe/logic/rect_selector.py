@@ -9,9 +9,8 @@ from ui import BrCanvas
 
 
 class RectSelector:
-    def __init__(self, canvas: BrCanvas, tag: str):
+    def __init__(self, canvas: BrCanvas):
         self.canvas = canvas
-        self.tag = tag
 
         self.reset_positions()
 
@@ -48,7 +47,7 @@ class RectSelector:
         y1 = min(self.y_begin, self.y_end)
         y2 = max(self.y_begin, self.y_end)
 
-        self.canvas.delete(self.tag)
+        self.canvas.delete(self.canvas.TAG)
         self.draw_dashed_rect(x1, y1, x2, y2)
 
     def draw_dashed_rect(self, x1: float, y1: float, x2: float, y2: float):
@@ -59,7 +58,7 @@ class RectSelector:
             int((y2 + 1) * self.canvas.zoom - 1),
             outline="white",
             width=1,
-            tag=self.tag,
+            tag=self.canvas.TAG,
         )
         self.canvas.create_rectangle(
             int(x1 * self.canvas.zoom),
@@ -68,7 +67,7 @@ class RectSelector:
             int((y2 + 1) * self.canvas.zoom - 1),
             outline="black",
             width=1,
-            tag=self.tag,
+            tag=self.canvas.TAG,
             dash=(5, 5),
         )
 
@@ -81,7 +80,7 @@ class RectSelector:
         y1 = min(self.y_begin, self.y_end)
         y2 = max(self.y_begin, self.y_end)
 
-        self.canvas.delete(self.tag)
+        self.canvas.delete(self.canvas.TAG)
 
         self.reset_positions()
 

@@ -23,7 +23,7 @@ class Selection:
         self.timer_mask_last_update = 0
         self.timer_mask_update = self.canvas.after(self.timer_mask_time_for_update, self._mask_update)
 
-        self.selector = RectSelector(self.canvas, self.canvas.TAG)
+        self.selector = RectSelector(self.canvas)
 
     def select_by_shape(self, shape: str = "rectangle"):
         self.set_tool("select", _("Select"), None, None, None, "cross")

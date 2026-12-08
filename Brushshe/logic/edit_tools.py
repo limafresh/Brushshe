@@ -23,7 +23,7 @@ class EditTools:
 
         self.is_insert_smoothing = False
 
-        self.selector = RectSelector(self.canvas, self.canvas.TAG)
+        self.selector = RectSelector(self.canvas)
 
     # --- Copy/cut ---
 
