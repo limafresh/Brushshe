@@ -3,7 +3,6 @@
 # file, You can obtain one at https://mozilla.org/MPL/2.0/.
 
 import math
-import time
 from collections.abc import Callable
 from tkinter import Canvas, Event
 from typing import Any, Literal
@@ -139,8 +138,6 @@ class BrCanvas(Canvas):
         # Debug
         # t2 = time.perf_counter(), time.process_time()
         # print(f" Real time: {t2[0] - t1[0]:.6f} sec. CPU time: {t2[1] - t1[1]:.6f} sec")
-
-        self.timer_mask_last_update = int(time.time() * 1000)  # Set current time in ms
 
     def _tailing_update(self):
         if self.zoom < 1:
