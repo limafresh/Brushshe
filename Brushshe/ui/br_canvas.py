@@ -124,7 +124,7 @@ class BrCanvas(Canvas):
         self._force_resize_with_correct()
         self.update_canvas()
 
-    def to_pict_xy(self, x: float, y: float, f: bool = False):
+    def to_pict_xy(self, x: float, y: float, f: bool = False) -> tuple[int | float, int | float]:
         if f:
             return self.canvasx(x) / self.zoom, self.canvasy(y) / self.zoom
         return self.canvasx(x) // self.zoom, self.canvasy(y) // self.zoom
@@ -259,7 +259,7 @@ class BrCanvas(Canvas):
         self._is_grid_visible = not self._is_grid_visible
         self.update_canvas()
 
-    def _get_tails_area(self):
+    def _get_tails_area(self) -> tuple[int, int, int, int]:
         cw_full = int(self.image.width * self.zoom)
         ch_full = int(self.image.height * self.zoom)
 
