@@ -3,6 +3,8 @@
 # file, You can obtain one at https://mozilla.org/MPL/2.0/.
 
 
+from tkinter import Event
+
 from ui import BrCanvas
 
 
@@ -19,7 +21,7 @@ class RectSelector:
         self.x_end = None
         self.y_end = None
 
-    def update(self, event):
+    def update(self, event: Event):
         x, y = self.canvas.to_pict_xy(event.x, event.y)
 
         if self.x_begin is None or self.y_begin is None:

@@ -3,6 +3,7 @@
 # file, You can obtain one at https://mozilla.org/MPL/2.0/.
 
 from collections.abc import Callable
+from tkinter import Event
 
 from constants import Constants
 from core.bezier import make_bezier
@@ -44,7 +45,7 @@ class Shapes:
         self.canvas.bind("<B1-Motion>", self._draw_shape)
         self.canvas.bind("<ButtonRelease-1>", self._end_shape)
 
-    def _start_shape(self, event):
+    def _start_shape(self, event: Event):
         self.shape_x, self.shape_y = self.canvas.canvasx(event.x), self.canvas.canvasy(event.y)
         self.x_begin, self.y_begin = self.canvas.to_pict_xy(event.x, event.y)
 
@@ -63,7 +64,7 @@ class Shapes:
                 self.shape_x, self.shape_y, self.shape_x, self.shape_y, **{param: self.get_contrast_color()}
             )
 
-    def _draw_shape(self, event):
+    def _draw_shape(self, event: Event):
         if not hasattr(self, "shape_x"):
             return
 
@@ -74,7 +75,7 @@ class Shapes:
 
         self.canvas.coords(self.shape_id, self.shape_x, self.shape_y, x, y)
 
-    def _end_shape(self, event):
+    def _end_shape(self, event: Event):
         if not hasattr(self, "shape_x"):
             return
 
@@ -176,7 +177,7 @@ class Shapes:
         self.canvas.bind("<ButtonRelease-1>", self._end_bezier)
         self.canvas.bind("<Motion>", self._draw_bezier)
 
-    def _start_bezier(self, event):
+    def _start_bezier(self, event: Event):
         if len(self.canvas_points) == 0:
             cx, cy = self.canvas.canvasx(event.x), self.canvas.canvasy(event.y)
 
@@ -187,7 +188,7 @@ class Shapes:
                 cx, cy, cx, cy, fill=self.get_contrast_color(), tag=self.canvas.TAG
             )
 
-    def _draw_bezier(self, event):
+    def _draw_bezier(self, event: Event):
         if self.bezier_id is None or len(self.canvas_points) == 0:
             return
 
@@ -210,7 +211,7 @@ class Shapes:
 
         self.canvas.coords(self.bezier_id, *points_flat)
 
-    def _end_bezier(self, event):
+    def _end_bezier(self, event: Event):
         if self.bezier_id is None or len(self.canvas_points) == 0:
             return
 

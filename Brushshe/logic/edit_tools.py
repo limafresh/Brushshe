@@ -4,6 +4,7 @@
 
 import math
 from collections.abc import Callable
+from tkinter import Event
 
 from PIL import Image, ImageChops, ImageDraw, ImageTk
 from ui import BrCanvas
@@ -116,7 +117,7 @@ class EditTools:
         self.canvas.bind("<Motion>", lambda e: self._insert_move(e, insert_image))
         self.canvas.bind("<Leave>", lambda e: self.canvas.delete(self.canvas.TAG))
 
-    def _insert_move(self, event, insert_image: Image.Image):
+    def _insert_move(self, event: Event, insert_image: Image.Image):
         if state.current_tool == "sticker":
             it_width = state.tool_size
             it_height = int(insert_image.height * state.tool_size / insert_image.width)
@@ -147,7 +148,7 @@ class EditTools:
 
         self._insert_draw_tool(self.x1, self.y1, x2, y2)
 
-    def _insert_end(self, event):
+    def _insert_end(self, event: Event):
         if self.x1 is None or self.y1 is None:
             return
 
@@ -183,7 +184,7 @@ class EditTools:
         self.canvas.bind("<B1-Motion>", self.selector.update)
         self.canvas.bind("<ButtonRelease-1>", self._crop_end)
 
-    def _crop_end(self, event):
+    def _crop_end(self, event: Event):
         result = self.selector.finish()
         if result is None:
             return

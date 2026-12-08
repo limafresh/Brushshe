@@ -4,7 +4,7 @@
 
 import json
 from collections.abc import Callable
-from tkinter import filedialog
+from tkinter import Event, filedialog
 
 import customtkinter as ctk
 from PIL import Image, ImageOps
@@ -246,7 +246,7 @@ class Panels:
                     lambda event, button=color_button, i=index: self._change_palette_button_color(event, button, i),
                 )
 
-    def _change_palette_button_color(self, event, button: ctk.CTkButton, index: int):
+    def _change_palette_button_color(self, event: Event, button: ctk.CTkButton, index: int):
         askcolor = AskColor(title=_("Color select"), initial_color=button.cget("fg_color"))
         obtained_color = askcolor.get()
         if obtained_color:

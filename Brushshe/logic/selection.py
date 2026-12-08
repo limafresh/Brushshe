@@ -4,6 +4,7 @@
 
 import time
 from collections.abc import Callable
+from tkinter import Event
 
 from PIL import Image, ImageDraw, ImageOps
 from ui import BrCanvas
@@ -36,14 +37,14 @@ class Selection:
         self.canvas.bind("<B1-Motion>", lambda e: self._select_by_shape_selecting(e, None))
         self.canvas.bind("<ButtonRelease-1>", self._select_by_shape_select_end)
 
-    def _select_by_shape_selecting(self, event, mode: str | None):
+    def _select_by_shape_selecting(self, event: Event, mode: str | None):
         if mode is not None:
             self._mode = mode
         self._select_init_mask()
 
         self.selector.update(event)
 
-    def _select_by_shape_select_end(self, event):
+    def _select_by_shape_select_end(self, event: Event):
         result = self.selector.finish()
         if result is None:
             return
@@ -81,7 +82,7 @@ class Selection:
         self.canvas.bind("<BackSpace>", self._select_by_polygon_key_backspace)
         self.canvas.bind("<Return>", self._select_by_polygon_key_enter)
 
-    def _select_by_polygon_selecting(self, event, mode: str | None, type: str = "click"):
+    def _select_by_polygon_selecting(self, event: Event, mode: str | None, type: str = "click"):
         self.canvas.focus_set()  # For the key binding.
 
         if mode is not None:
@@ -121,7 +122,7 @@ class Selection:
 
         self._select_by_polygon_draw_tool(x, y)
 
-    def _select_by_polygon_select_end(self, event):
+    def _select_by_polygon_select_end(self, event: Event):
         if self.xy_list is None:
             return
 
@@ -145,7 +146,7 @@ class Selection:
         self.canvas.composer.set_force_update_mask()
         self.canvas.update_canvas()
 
-    def _select_by_polygon_key_backspace(self, event):
+    def _select_by_polygon_key_backspace(self, event: Event):
         if self.xy_list is None:
             return
 
@@ -157,7 +158,7 @@ class Selection:
             xy_len = len(self.xy_list)
             self._select_by_polygon_draw_tool(self.xy_list[xy_len - 2], self.xy_list[xy_len - 1])
 
-    def _select_by_polygon_key_enter(self, event):
+    def _select_by_polygon_key_enter(self, event: Event):
         if self.xy_list is None:
             return
 
@@ -219,7 +220,7 @@ class Selection:
         self.canvas.bind("<Shift-Button-1>", lambda e: self._select_by_color_selecting(e, "add", fill_limit))
         self.canvas.bind("<Control-Button-1>", lambda e: self._select_by_color_selecting(e, "subtract", fill_limit))
 
-    def _select_by_color_selecting(self, event, mode: str, fill_limit: bool):
+    def _select_by_color_selecting(self, event: Event, mode: str, fill_limit: bool):
         self.canvas.focus_set()
 
         if mode is not None:

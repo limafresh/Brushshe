@@ -3,6 +3,7 @@
 # file, You can obtain one at https://mozilla.org/MPL/2.0/.
 
 import math
+from tkinter import Event
 
 import customtkinter as ctk
 from constants import Constants
@@ -94,7 +95,7 @@ class ToolOperations:
     def get_tool_size(self) -> int:
         return state.tool_size
 
-    def change_tool_size_bind(self, event=None, delta: int = 1):
+    def change_tool_size_bind(self, event: Event | None = None, delta: int = 1):
         max_sizes = {
             "brush": 50,
             "r-brush": 50,
@@ -227,7 +228,7 @@ class ToolOperations:
     def _change_gradient_fill_direction(self, choice: str):
         self.paint_tools.gradient_fill_direction = self.gradient_fill_directions[choice]
 
-    def _update_text_content(self, event):
+    def _update_text_content(self, event: Event):
         self.paint_tools.text_content = event.widget.get()
 
     def _font_optionmenu_callback(self, value: str):

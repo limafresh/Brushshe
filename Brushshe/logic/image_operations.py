@@ -3,6 +3,7 @@
 # file, You can obtain one at https://mozilla.org/MPL/2.0/.
 
 from collections.abc import Callable
+from tkinter import Event
 
 from constants import Constants
 from core.bhbrush import bh_draw_line
@@ -104,7 +105,7 @@ class ImageOperations:
 
         self.record_action()
 
-    def eyedropper(self, event):
+    def eyedropper(self, event: Event):
         x, y = self.canvas.to_pict_xy(event.x, event.y)
 
         color = self.canvas.image.getpixel((x, y))

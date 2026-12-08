@@ -4,6 +4,7 @@
 
 from collections.abc import Callable
 from random import randint
+from tkinter import Event
 
 from constants import Constants
 from core.bhbrush import bh_draw_recoloring_line
@@ -55,7 +56,7 @@ class PaintTools:
         self.canvas.bind("<Motion>", self._draw_brush_halo)
         self.canvas.bind("<Leave>", lambda e: self.canvas.delete(self.canvas.TAG))
 
-    def _paint(self, event, recoloring: bool = False):
+    def _paint(self, event: Event, recoloring: bool = False):
         if self.is_brush_smoothing is False:
             x, y = self.canvas.to_pict_xy(event.x, event.y)
         else:
@@ -88,7 +89,7 @@ class PaintTools:
         self.prev_x, self.prev_y = x, y
         self.canvas.update_canvas()
 
-    def _stop_paint(self, event, recoloring: bool = False):
+    def _stop_paint(self, event: Event, recoloring: bool = False):
         if self.prev_x is None:
             return
 
@@ -96,7 +97,7 @@ class PaintTools:
         self.prev_x, self.prev_y = (None, None)
         self.record_action()
 
-    def _draw_brush_halo(self, event, recoloring: bool = False):
+    def _draw_brush_halo(self, event: Event, recoloring: bool = False):
         self.canvas.delete(self.canvas.TAG)
 
         x, y = self.canvas.to_pict_xy(event.x, event.y)
@@ -135,7 +136,7 @@ class PaintTools:
         self.set_tool("fill", _("Fill"), None, None, None, "cross")
         self.canvas.bind("<Button-1>", self._fill)
 
-    def _fill(self, event):
+    def _fill(self, event: Event):
         x, y = self.canvas.to_pict_xy(event.x, event.y)
         tmp_image = self.canvas.image if self.canvas.selected_mask_img is None else self.canvas.image.copy()
 
@@ -200,7 +201,7 @@ class PaintTools:
         self.canvas.bind("<B1-Motion>", self._move_spray)
         self.canvas.bind("<ButtonRelease-1>", self._stop_spray)
 
-    def _start_spray(self, event):
+    def _start_spray(self, event: Event):
         self.prev_x, self.prev_y = self.canvas.to_pict_xy(event.x, event.y)
         self.spraying = True
         self._do_spray()
@@ -232,10 +233,10 @@ class PaintTools:
         self.canvas.update_canvas()
         self.spray_job = self.canvas.after(50, self._do_spray)
 
-    def _move_spray(self, event):
+    def _move_spray(self, event: Event):
         self.prev_x, self.prev_y = self.canvas.to_pict_xy(event.x, event.y)
 
-    def _stop_spray(self, event):
+    def _stop_spray(self, event: Event):
         self.spraying = False
         if self.spray_job:
             self.canvas.after_cancel(self.spray_job)
@@ -249,12 +250,12 @@ class PaintTools:
         self.canvas.bind("<Motion>", self._draw_text_halo)
         self.canvas.bind("<Leave>", lambda e: self.canvas.delete(self.canvas.TAG))
 
-    def _add_text(self, event):
+    def _add_text(self, event: Event):
         state.draw.text((self.text_x, self.text_y), self.text_content, fill=state.brush_color, font=self.imagefont)
         self.canvas.update_canvas()
         self.record_action()
 
-    def _draw_text_halo(self, event):
+    def _draw_text_halo(self, event: Event):
         self.canvas.delete(self.canvas.TAG)
 
         x, y = self.canvas.to_pict_xy(event.x, event.y)
