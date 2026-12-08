@@ -5,7 +5,8 @@
 import math
 import time
 from collections.abc import Callable
-from tkinter import Canvas
+from tkinter import Canvas, Event
+from typing import Any, Literal
 
 from core.bhcomposer import BhComposer
 from PIL import Image, ImageTk
@@ -13,31 +14,31 @@ from utils.config_loader import config
 
 
 class BrCanvas(Canvas):
-    TAG = "tools"
+    TAG = "tools"  # A universal tag for temporary objects, such as a brush halo
+    _GRID_TAG = "grid"
+    # Max tile can not be more 4 MB = 1024 (width) x 1024 (height) x 4 (rgba).
+    # _TAIL_SIZE: Max = 1024. Default = 128. Min = 16.
+    _TAIL_SIZE = 128
+    _MAX_ZOOM = 12
+    _MIN_ZOOM = 0.05
 
-    def __init__(self, master, **kwargs):
+    def __init__(self, master: Any, **kwargs):
         super().__init__(master, **kwargs)
 
-        # Max tail can not be more 4 MB = 1024 (width) x 1024 (height) x 4 (rgba).
-        # _tail_size: Max = 1024. Default = 128. Min = 16.
-        self._tail_size = 128
         # If None - no crop, if set - need check out of crop.
-        self._tails_area = None
-
-        self.grid_step = config.getint("Brushshe", "grid_step")
-        self.is_grid_visible = False
-
-        self.zoom = 1
-        self.selected_mask_img = None  # Can be gray_image or None
-        self.image = None
-        self.canvas_image = None
+        self._tails_area: tuple[int, int, int, int] | None = None
+        self._is_grid_visible: bool = False
 
         self.composer = BhComposer(0, 0)  # Empty init.
         self.composer.mask_type = 0  # Type: 0 - fill, 1 - ants
 
+        self.grid_step: int = config.getint("Brushshe", "grid_step")
+        self.zoom: int | float = 1
+        self.selected_mask_img: Image.Image | None = None
+        self.image: Image.Image | None = None
+        self.canvas_image: int | None = None
         self.after_force_resize: Callable | None = None
-
-        self.keep_events = []
+        self.keep_events: list[str] = []
 
         for event, command in [
             ("<Button-2>", self._begin_moving),
@@ -55,48 +56,48 @@ class BrCanvas(Canvas):
             self.bind(event, command)
             self.keep_events.append(event)
 
-    def v_scrollbar_command(self, a, b, c=None):
+    def v_scrollbar_command(self, a: Literal["moveto", "scroll"], b: str, c: Literal["units", "pages"] | None = None):
         self.yview(a, b, c)
-        if self._tails_area is not None and self._get__tails_area() != self._tails_area:
+        if self._tails_area is not None and self._get_tails_area() != self._tails_area:
             self.update_canvas()
 
-    def h_scrollbar_command(self, a, b, c=None):
+    def h_scrollbar_command(self, a: Literal["moveto", "scroll"], b: str, c: Literal["units", "pages"] | None = None):
         self.xview(a, b, c)
-        if self._tails_area is not None and self._get__tails_area() != self._tails_area:
+        if self._tails_area is not None and self._get_tails_area() != self._tails_area:
             self.update_canvas()
 
-    def _scroll_on_y(self, event):
+    def _scroll_on_y(self, event: Event):
         if event.num == 5 or event.delta < 0:
             count = 1
         if event.num == 4 or event.delta > 0:
             count = -1
         self.yview_scroll(count, "units")
-        if self._tails_area is not None and self._get__tails_area() != self._tails_area:
+        if self._tails_area is not None and self._get_tails_area() != self._tails_area:
             self.update_canvas()
 
-    def _scroll_on_x(self, event):
+    def _scroll_on_x(self, event: Event):
         if event.num == 5 or event.delta < 0:
             count = 1
         if event.num == 4 or event.delta > 0:
             count = -1
         self.xview_scroll(count, "units")
-        if self._tails_area is not None and self._get__tails_area() != self._tails_area:
+        if self._tails_area is not None and self._get_tails_area() != self._tails_area:
             self.update_canvas()
 
-    def _begin_moving(self, event):
+    def _begin_moving(self, event: Event):
         self.scan_mark(event.x, event.y)
 
-    def _continue_moving(self, event):
+    def _continue_moving(self, event: Event):
         self.scan_dragto(event.x, event.y, gain=1)
-        if self._tails_area is not None and self._get__tails_area() != self._tails_area:
+        if self._tails_area is not None and self._get_tails_area() != self._tails_area:
             self.update_canvas()
 
-    def zoom_in(self, event=None):
+    def zoom_in(self, event: Event | None = None):
         self.delete(self.TAG)
 
         if 1 < self.zoom < 2:  # Need if zoom not integer but more 1 and less 2
             self.zoom = 1
-        if 1 <= self.zoom < 12:
+        if 1 <= self.zoom < self._MAX_ZOOM:
             self.zoom += 1
         elif self.zoom < 1:
             self.zoom *= 2
@@ -104,18 +105,18 @@ class BrCanvas(Canvas):
         self._force_resize_with_correct()
         self.update_canvas()
 
-    def zoom_out(self, event=None):
+    def zoom_out(self, event: Event | None = None):
         self.delete(self.TAG)
 
         if 1 < self.zoom:
             self.zoom -= 1
-        elif 0.05 < self.zoom <= 1:  # Zooming limited down by 0.05.
+        elif self._MIN_ZOOM < self.zoom <= 1:
             self.zoom /= 2
 
         self._force_resize_with_correct()
         self.update_canvas()
 
-    def reset_zoom(self, event=None):
+    def reset_zoom(self, event: Event | None = None):
         self.delete(self.TAG)
 
         self.zoom = 1
@@ -123,7 +124,7 @@ class BrCanvas(Canvas):
         self._force_resize_with_correct()
         self.update_canvas()
 
-    def to_pict_xy(self, x, y, f=False):
+    def to_pict_xy(self, x: float, y: float, f: bool = False):
         if f:
             return self.canvasx(x) / self.zoom, self.canvasy(y) / self.zoom
         return self.canvasx(x) // self.zoom, self.canvasy(y) // self.zoom
@@ -178,7 +179,7 @@ class BrCanvas(Canvas):
             cw_full = math.ceil(self.image.width * self.zoom)
             ch_full = math.ceil(self.image.height * self.zoom)
 
-            (x1, y1, x2, y2) = self._get__tails_area()
+            (x1, y1, x2, y2) = self._get_tails_area()
 
             # Check, maybe the image all on canvas.
             if x1 == 0 and y1 == 0 and x2 == cw_full - 1 and y2 == ch_full - 1:
@@ -238,8 +239,8 @@ class BrCanvas(Canvas):
             return
 
     def _draw_grid(self):
-        self.delete("grid")
-        if not getattr(self, "is_grid_visible", False) or self.image is None:
+        self.delete(self._GRID_TAG)
+        if not self._is_grid_visible or self.image is None:
             return
 
         step = max(4, int(self.grid_step * self.zoom))
@@ -248,17 +249,17 @@ class BrCanvas(Canvas):
         dash_pattern = (2, 2)
 
         for x in range(0, cw_full, step):
-            self.create_line(x, 0, x, ch_full, fill="white", width=1, dash=dash_pattern, tags="grid")
-            self.create_line(x + 1, 0, x + 1, ch_full, fill="black", width=1, dash=dash_pattern, tags="grid")
+            self.create_line(x, 0, x, ch_full, fill="white", width=1, dash=dash_pattern, tags=self._GRID_TAG)
+            self.create_line(x + 1, 0, x + 1, ch_full, fill="black", width=1, dash=dash_pattern, tags=self._GRID_TAG)
         for y in range(0, ch_full, step):
-            self.create_line(0, y, cw_full, y, fill="white", width=1, dash=dash_pattern, tags="grid")
-            self.create_line(0, y + 1, cw_full, y + 1, fill="black", width=1, dash=dash_pattern, tags="grid")
+            self.create_line(0, y, cw_full, y, fill="white", width=1, dash=dash_pattern, tags=self._GRID_TAG)
+            self.create_line(0, y + 1, cw_full, y + 1, fill="black", width=1, dash=dash_pattern, tags=self._GRID_TAG)
 
     def toggle_grid(self):
-        self.is_grid_visible = not getattr(self, "is_grid_visible", False)
+        self._is_grid_visible = not self._is_grid_visible
         self.update_canvas()
 
-    def _get__tails_area(self):
+    def _get_tails_area(self):
         cw_full = int(self.image.width * self.zoom)
         ch_full = int(self.image.height * self.zoom)
 
@@ -270,10 +271,10 @@ class BrCanvas(Canvas):
         cy_frame_1, cy_frame_2 = self.yview()
 
         # Find the area without subpixel correct.
-        x1 = math.floor(cx_frame_1 * cw_full / self._tail_size) * self._tail_size
-        y1 = math.floor(cy_frame_1 * ch_full / self._tail_size) * self._tail_size
-        x2 = math.ceil(cx_frame_2 * cw_full / self._tail_size) * self._tail_size - 1
-        y2 = math.ceil(cy_frame_2 * ch_full / self._tail_size) * self._tail_size - 1
+        x1 = math.floor(cx_frame_1 * cw_full / self._TAIL_SIZE) * self._TAIL_SIZE
+        y1 = math.floor(cy_frame_1 * ch_full / self._TAIL_SIZE) * self._TAIL_SIZE
+        x2 = math.ceil(cx_frame_2 * cw_full / self._TAIL_SIZE) * self._TAIL_SIZE - 1
+        y2 = math.ceil(cy_frame_2 * ch_full / self._TAIL_SIZE) * self._TAIL_SIZE - 1
         x2 = min(x2, cw_full - 1)
         y2 = min(y2, ch_full - 1)
 
