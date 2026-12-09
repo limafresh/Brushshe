@@ -42,13 +42,13 @@ class ChangeSizeDialog(ctk.CTkToplevel):
 
         ctk.CTkLabel(dimensions_frame, text=_("Width")).grid(row=1, column=1, padx=10, pady=10)
 
-        self._width_spinbox = IntSpinbox(dimensions_frame, width=150)
+        self._width_spinbox = IntSpinbox(dimensions_frame)
         self._width_spinbox.grid(row=2, column=1, padx=10, pady=10)
         self._width_spinbox.set(self._image.width)
 
         ctk.CTkLabel(dimensions_frame, text=_("Height")).grid(row=1, column=2, padx=10, pady=10)
 
-        self._height_spinbox = IntSpinbox(dimensions_frame, width=150)
+        self._height_spinbox = IntSpinbox(dimensions_frame)
         self._height_spinbox.grid(row=2, column=2, padx=10, pady=10)
         self._height_spinbox.set(self._image.height)
 

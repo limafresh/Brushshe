@@ -50,7 +50,7 @@ class Settings(ctk.CTkToplevel):
         # --- Maximum undo/redo levels ---
         undo_levels_frame = self._create_section("Maximum undo/redo levels")
 
-        self._undo_levels_spinbox = IntSpinbox(undo_levels_frame, width=150)
+        self._undo_levels_spinbox = IntSpinbox(undo_levels_frame)
         self._undo_levels_spinbox.pack(padx=10, pady=10)
         self._undo_levels_spinbox.set(self.logic.undo_stack.maxlen)
 
@@ -59,7 +59,7 @@ class Settings(ctk.CTkToplevel):
         # --- Grid step ---
         grid_step_frame = self._create_section("Grid step")
 
-        self._grid_step_spinbox = IntSpinbox(grid_step_frame, width=150)
+        self._grid_step_spinbox = IntSpinbox(grid_step_frame)
         self._grid_step_spinbox.pack(padx=10, pady=10)
         self._grid_step_spinbox.set(self.logic.ui.canvas.grid_step)
 
