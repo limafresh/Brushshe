@@ -170,7 +170,7 @@ class BrCanvas(Canvas):
 
             return
 
-        else:  # data.zoom > 1 or data.zoom = 1:
+        else:  # self.zoom > 1 or self.zoom = 1:
             # It work incorrect at this implementation for zoom < 1.
 
             cw_full = math.ceil(self.image.width * self.zoom)
