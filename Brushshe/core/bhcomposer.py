@@ -24,7 +24,7 @@ class BhComposer:
         self.background_size = 256
         self.background_tile_size = 16
         self.ants_tile_size = 16
-        self.mask_type = 0
+        self.mask_type = 0  # Type: 0 - fill, 1 - ants
         self.background_tile_image = self.generate_tile_image()
         self.ants_tile_image = self.generate_ants_image()
 

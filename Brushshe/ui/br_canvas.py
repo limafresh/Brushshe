@@ -28,9 +28,7 @@ class BrCanvas(Canvas):
         self._tails_area: tuple[int, int, int, int] | None = None
         self._is_grid_visible: bool = False
 
-        self.composer = BhComposer(0, 0)  # Empty init.
-        self.composer.mask_type = 0  # Type: 0 - fill, 1 - ants
-
+        self.composer: BhComposer = BhComposer(0, 0)  # Empty init.
         self.grid_step: int = config.getint("Brushshe", "grid_step")
         self.zoom: int | float = 1
         self.selected_mask_img: Image.Image | None = None
