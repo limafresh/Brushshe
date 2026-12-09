@@ -200,7 +200,7 @@ class Messagebox(ctk.CTkToplevel):
     def _theme_color(self, widget_name: str, key: str) -> Any:
         return self._apply_appearance_mode(ctk.ThemeManager.theme[widget_name][key])
 
-    def _load_icon(self, icon: str, icon_size: tuple[int, int]):
+    def _load_icon(self, icon: str, icon_size: tuple[int, int]) -> ctk.CTkImage:
         if icon not in self._icons or self._icons[icon] is None:
             if icon in ["success", "error", "question", "brucklin"]:
                 image_path = os.path.join(
@@ -219,7 +219,7 @@ class Messagebox(ctk.CTkToplevel):
             self.after(200, lambda: self.iconphoto(False, self._icon_bitmap[icon]))
         return self._icons[icon]
 
-    def get(self):
+    def get(self) -> str | None:
         if self.winfo_exists():
             self.master.wait_window(self)
         return self.event
@@ -233,7 +233,7 @@ class Messagebox(ctk.CTkToplevel):
         self._x = event.x_root - self._oldx
         self.geometry(f"+{self._x}+{self._y}")
 
-    def _button_event(self, event: Event | None = None):
+    def _button_event(self, event: str | None = None):
         try:
             self.button_1.configure(state="disabled")
             self.button_2.configure(state="disabled")
@@ -249,7 +249,7 @@ class Messagebox(ctk.CTkToplevel):
 # --- Reusable message templates and "About" ---
 
 
-def save_file_error(error: str):
+def save_file_error(error: str) -> Messagebox:
     save_file_error_msg = Messagebox(
         title=_("Oh, unfortunately, it happened"),
         message=f"{_('Error - cannot save file:')} {error}",
@@ -258,7 +258,7 @@ def save_file_error(error: str):
     return save_file_error_msg
 
 
-def open_file_error(error: str):
+def open_file_error(error: str) -> Messagebox:
     open_file_error_msg = Messagebox(
         title=_("Oh, unfortunately, it happened"),
         message=f"{_('Error - cannot open file:')} {error}",
