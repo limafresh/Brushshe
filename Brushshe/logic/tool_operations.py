@@ -120,7 +120,7 @@ class ToolOperations:
             state.tool_size = int(value)
 
             self.tool_size_slider.set(state.tool_size)
-            self.tool_size_tooltip.configure(message=state.tool_size)
+            self.tool_size_tooltip.set(state.tool_size)
 
             if self.percent:
                 self.tool_size_label.configure(text=f"{state.tool_size} %")
