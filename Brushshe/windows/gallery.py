@@ -188,8 +188,7 @@ class Gallery(ctk.CTkToplevel):
             msg = messagebox.Messagebox(
                 title=_("A file with this name already exists"),
                 message=_("Overwrite this file?"),
-                option_1=_("Yes"),
-                option_2=_("No"),
+                option=[_("Yes"), _("No")],
                 icon="question",
             )
             if msg.get() == _("Yes"):
@@ -215,8 +214,7 @@ class Gallery(ctk.CTkToplevel):
             title=_("Confirm delete"),
             message=_("Are you sure you want to delete the picture?"),
             icon="question",
-            option_1=_("Yes"),
-            option_2=_("No"),
+            options=[_("No"), _("Yes")],
         )
         if msg.get() == _("Yes") and os.path.exists(str(img_path)):
             os.remove(str(img_path))

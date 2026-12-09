@@ -129,12 +129,9 @@ class Logic:
             or ImageChops.difference(self.file_ops.saved_copy, self.ui.canvas.image).getbbox()
         ):
             msg = messagebox.Messagebox(
-                self.ui,
                 title=_("You are leaving Brushshe"),
                 message=_("There are unsaved changes. Exit?"),
-                option_1=_("Save"),
-                option_2=_("No"),
-                option_3=_("Yes"),
+                options=[_("Yes"), _("No"), _("Save")],
                 icon="question",
             )
             if msg.get() == _("Save"):

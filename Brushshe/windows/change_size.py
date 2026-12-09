@@ -109,8 +109,7 @@ class ChangeSizeDialog(ctk.CTkToplevel):
                 title=_("The new size will be too big"),
                 message=_("Drawing will be slow") + " " + _("Continue?"),
                 icon="question",
-                option_1=_("No"),
-                option_2=_("Yes"),
+                options=[_("Yes"), _("No")],
             )
             if msg.get() != _("Yes"):
                 return False
