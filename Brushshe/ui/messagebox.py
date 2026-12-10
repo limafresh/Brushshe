@@ -149,7 +149,7 @@ class Messagebox(ctk.CTkToplevel):
             height_offset = int((info._text_label.winfo_reqheight()) - (height / 2) + height)
             self.geometry(f"{width}x{height_offset}")
 
-        self.button_1 = ctk.CTkButton(
+        self._button_1 = ctk.CTkButton(
             frame_top,
             text=option_1,
             fg_color=button_color,
@@ -161,7 +161,7 @@ class Messagebox(ctk.CTkToplevel):
         )
 
         if option_2:
-            self.button_2 = ctk.CTkButton(
+            self._button_2 = ctk.CTkButton(
                 frame_top,
                 text=option_2,
                 fg_color=button_color,
@@ -172,7 +172,7 @@ class Messagebox(ctk.CTkToplevel):
                 command=lambda: self._button_event(option_2),
             )
         if option_3:
-            self.button_3 = ctk.CTkButton(
+            self._button_3 = ctk.CTkButton(
                 frame_top,
                 text=option_3,
                 fg_color=button_color,
@@ -186,11 +186,11 @@ class Messagebox(ctk.CTkToplevel):
         frame_top.columnconfigure((0, 1, 2, 3, 4, 5), weight=1)
         columns = [4, 2, 0]
         span = 2
-        self.button_1.grid(row=2, column=columns[0], columnspan=span, sticky="news", padx=(0, 10), pady=10)
+        self._button_1.grid(row=2, column=columns[0], columnspan=span, sticky="news", padx=(0, 10), pady=10)
         if option_2:
-            self.button_2.grid(row=2, column=columns[1], columnspan=span, sticky="news", padx=10, pady=10)
+            self._button_2.grid(row=2, column=columns[1], columnspan=span, sticky="news", padx=10, pady=10)
         if option_3:
-            self.button_3.grid(row=2, column=columns[2], columnspan=span, sticky="news", padx=(10, 0), pady=10)
+            self._button_3.grid(row=2, column=columns[2], columnspan=span, sticky="news", padx=(10, 0), pady=10)
 
         if self.winfo_exists():
             self.grab_set()
@@ -235,9 +235,9 @@ class Messagebox(ctk.CTkToplevel):
 
     def _button_event(self, text: str | None = None):
         try:
-            self.button_1.configure(state="disabled")
-            self.button_2.configure(state="disabled")
-            self.button_3.configure(state="disabled")
+            self._button_1.configure(state="disabled")
+            self._button_2.configure(state="disabled")
+            self._button_3.configure(state="disabled")
         except AttributeError:
             pass
 
