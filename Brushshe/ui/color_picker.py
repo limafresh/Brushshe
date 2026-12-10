@@ -37,7 +37,7 @@ class AskColor(ctk.CTkToplevel):
         self.after(300, lambda: self.iconphoto(False, self._icon))
 
         self._hex_color: str = "#ffffff"
-        self._rgb_color: list = list(self._DEFAULT_RGB)
+        self._rgb_color: tuple[int, int, int] = self._DEFAULT_RGB
         self._image_dimension: int = self._apply_window_scaling(250)
         self._target_dimension: int = self._apply_window_scaling(20)
 
@@ -193,15 +193,10 @@ class AskColor(ctk.CTkToplevel):
             y = int(self._target_img_tk_y)
             if x < 0 or y < 0 or x >= self._wheel_img.width or y >= self._wheel_img.height:
                 raise IndexError
-            self._rgb_color = self._wheel_img.getpixel((x, y))
-
-            r = self._rgb_color[0]
-            g = self._rgb_color[1]
-            b = self._rgb_color[2]
-            self._rgb_color = [r, g, b]
-
+            r, g, b, _ = self._wheel_img.getpixel((x, y))
+            self._rgb_color = (r, g, b)
         except (AttributeError, IndexError, ValueError):
-            self._rgb_color = list(self._DEFAULT_RGB)
+            self._rgb_color = self._DEFAULT_RGB
 
     def _update_colors(self):
         brightness = self._brightness_slider_var.get()
@@ -216,7 +211,7 @@ class AskColor(ctk.CTkToplevel):
         g = int(self._rgb_color[1] * (brightness / 255))
         b = int(self._rgb_color[2] * (brightness / 255))
 
-        self._rgb_color = [r, g, b]
+        self._rgb_color = (r, g, b)
 
         self._update_slider()
 
@@ -274,7 +269,7 @@ class AskColor(ctk.CTkToplevel):
             x = mid_x + x_offset
             y = mid_y + y_offset
 
-            self._rgb_color = [r, g, b]
+            self._rgb_color = (r, g, b)
             self._brightness_slider_var.set(v)
             self._update_slider()
             self._update_wheel(x, y)
