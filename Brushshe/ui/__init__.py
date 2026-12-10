@@ -7,8 +7,8 @@
 from . import CTkMenuBar as CTkMenuBar
 from . import messagebox as messagebox
 from .br_canvas import BrCanvas as BrCanvas
-from .brush_palette import BrushPalette as BrushPalette
 from .color_picker import AskColor as AskColor
-from .int_spinbox import IntSpinbox as IntSpinbox
 from .scroll import Scroll as Scroll
-from .tooltip import Tooltip as Tooltip
+from .small_widgets import BrushPalette as BrushPalette
+from .small_widgets import IntSpinbox as IntSpinbox
+from .small_widgets import Tooltip as Tooltip
