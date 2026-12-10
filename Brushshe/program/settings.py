@@ -176,10 +176,11 @@ class Settings(ctk.CTkToplevel):
         # --- Hide left toolbar ---
         hide_left_toolbar_frame = self._create_section()
 
+        self.hide_left_toolbar_var = ctk.BooleanVar(value=self.logic.panels.hide_left_toolbar)
         ctk.CTkCheckBox(
             hide_left_toolbar_frame,
             text=_("Hide left toolbar"),
-            variable=self.logic.hide_left_toolbar,
+            variable=self.hide_left_toolbar_var,
             command=self._left_toolbar_checkbox_event,
         ).pack(padx=10, pady=10)
 
@@ -268,8 +269,9 @@ class Settings(ctk.CTkToplevel):
             save_config("language", file_path)
 
     def _left_toolbar_checkbox_event(self):
-        save_config("hide_left_toolbar", str(self.logic.hide_left_toolbar.get()))
-        if self.logic.hide_left_toolbar.get():
+        save_config("hide_left_toolbar", str(self.hide_left_toolbar_var.get()))
+        self.logic.panels.hide_left_toolbar = self.hide_left_toolbar_var.get()
+        if self.logic.panels.hide_left_toolbar:
             self.tools_frame.pack_forget()
             self._hide_left_toolbar_restart_label.pack_forget()
         else:

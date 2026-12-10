@@ -38,7 +38,7 @@ class Panels:
         self.change_color = change_color
 
         self.palette: list[str] = []
-        self.hide_left_toolbar = False
+        self.hide_left_toolbar: bool = config.getboolean("Brushshe", "hide_left_toolbar")
 
     # --- Left toolbar ---
 

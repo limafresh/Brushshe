@@ -29,7 +29,6 @@ class Logic:
         self.redo_stack = deque(maxlen=config.getint("Brushshe", "undo_levels"))
         self.autosave_var = ctk.BooleanVar(value=config.getboolean("Brushshe", "autosave"))
         self.use_title_menu = ctk.BooleanVar(value=config.getboolean("Brushshe", "use_title_menu"))
-        self.hide_left_toolbar = ctk.BooleanVar(value=config.getboolean("Brushshe", "hide_left_toolbar"))
 
         self.is_reset_settings_after_exiting = ctk.BooleanVar(value=False)
 
