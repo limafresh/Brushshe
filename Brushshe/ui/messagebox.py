@@ -222,7 +222,7 @@ class Messagebox(ctk.CTkToplevel):
     def get(self) -> str | None:
         if self.winfo_exists():
             self.master.wait_window(self)
-        return self.event
+        return self._chosen_button_text
 
     def _oldxyset(self, event: Event):
         self._oldx = event.x
@@ -233,7 +233,7 @@ class Messagebox(ctk.CTkToplevel):
         self._x = event.x_root - self._oldx
         self.geometry(f"+{self._x}+{self._y}")
 
-    def _button_event(self, event: str | None = None):
+    def _button_event(self, text: str | None = None):
         try:
             self.button_1.configure(state="disabled")
             self.button_2.configure(state="disabled")
@@ -243,7 +243,7 @@ class Messagebox(ctk.CTkToplevel):
 
         self.grab_release()
         self.destroy()
-        self.event = event
+        self._chosen_button_text = text
 
 
 # --- Reusable message templates and "About" ---
