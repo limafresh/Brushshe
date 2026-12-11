@@ -21,55 +21,55 @@ class ImageOperations:
         record_action: Callable,
         change_color: Callable,
     ):
-        self.canvas = canvas
-        self.get_tool_main_color = get_tool_main_color
-        self.record_action = record_action
-        self.change_color = change_color
+        self._canvas = canvas
+        self._get_tool_main_color = get_tool_main_color
+        self._record_action = record_action
+        self._change_color = change_color
 
     def draw_line(self, x1, y1, x2, y2, color: str | None = None):
         if color is None:
-            color = self.get_tool_main_color()
+            color = self._get_tool_main_color()
 
-        if self.canvas.selected_mask_img is None:
+        if self._canvas.selected_mask_img is None:
             bh_draw_line(state.draw, x1, y1, x2, y2, color, state.tool_size, state.brush_shape, state.current_tool)
         else:
-            tmp_image = self.canvas.image.copy()
+            tmp_image = self._canvas.image.copy()
             tmp_draw = ImageDraw.Draw(tmp_image)
             bh_draw_line(tmp_draw, x1, y1, x2, y2, color, state.tool_size, state.brush_shape, state.current_tool)
-            self.canvas.image.paste(tmp_image, (0, 0), self.canvas.selected_mask_img)
+            self._canvas.image.paste(tmp_image, (0, 0), self._canvas.selected_mask_img)
             del tmp_image
 
     def crop_picture(self, x1, y1, x2, y2):
         new_width = x2 - x1
         new_height = y2 - y1
 
-        if self.canvas.image.mode == "RGBA":
+        if self._canvas.image.mode == "RGBA":
             new_image = Image.new("RGBA", (new_width, new_height), "#00000000")
-            new_image.paste(self.canvas.image, (-x1, -y1), self.canvas.image)
+            new_image.paste(self._canvas.image, (-x1, -y1), self._canvas.image)
         else:
             new_image = Image.new("RGB", (new_width, new_height), state.bg_color)
-            new_image.paste(self.canvas.image, (-x1, -y1))
+            new_image.paste(self._canvas.image, (-x1, -y1))
 
-        self.canvas.image = new_image
-        state.draw = ImageDraw.Draw(self.canvas.image)
-        self.canvas.selected_mask_img = None
-        self.canvas.force_resize()
-        self.canvas.update_canvas()
+        self._canvas.image = new_image
+        state.draw = ImageDraw.Draw(self._canvas.image)
+        self._canvas.selected_mask_img = None
+        self._canvas.force_resize()
+        self._canvas.update_canvas()
 
-        self.record_action()
+        self._record_action()
 
     def scale_picture(self, new_width: int, new_height: int):
-        scaled_image = self.canvas.image.resize((new_width, new_height), Image.NEAREST)
-        self.canvas.image = scaled_image
+        scaled_image = self._canvas.image.resize((new_width, new_height), Image.NEAREST)
+        self._canvas.image = scaled_image
         self.picture_postconfigure()
 
     def replace_picture(self, image: Image.Image):
-        self.canvas.image = image
+        self._canvas.image = image
         self.picture_postconfigure()
 
     def rotate(self, degree: int):
-        rotated_image = self.canvas.image.rotate(degree, expand=True)
-        self.canvas.image = rotated_image
+        rotated_image = self._canvas.image.rotate(degree, expand=True)
+        self._canvas.image = rotated_image
         self.picture_postconfigure()
 
     def rotate_right(self):
@@ -79,7 +79,7 @@ class ImageOperations:
         self.rotate(90)
 
     def remove_white_background(self):
-        transparent_bg_img = self.canvas.image.convert("RGBA")
+        transparent_bg_img = self._canvas.image.convert("RGBA")
         datas = transparent_bg_img.getdata()
 
         new_data = []
@@ -90,44 +90,44 @@ class ImageOperations:
                 new_data.append(item)
 
         transparent_bg_img.putdata(new_data)
-        self.canvas.image = transparent_bg_img
+        self._canvas.image = transparent_bg_img
         self.picture_postconfigure()
 
     def picture_postconfigure(self):
-        self.canvas.delete(self.canvas.TAG)
+        self._canvas.delete(self._canvas.TAG)
 
-        state.draw = ImageDraw.Draw(self.canvas.image)
+        state.draw = ImageDraw.Draw(self._canvas.image)
 
-        self.canvas.xview_moveto(0)
-        self.canvas.yview_moveto(0)
-        self.canvas.force_resize()
-        self.canvas.update_canvas()
+        self._canvas.xview_moveto(0)
+        self._canvas.yview_moveto(0)
+        self._canvas.force_resize()
+        self._canvas.update_canvas()
 
-        self.record_action()
+        self._record_action()
 
     def eyedropper(self, event: Event):
-        x, y = self.canvas.to_pict_xy(event.x, event.y)
+        x, y = self._canvas.to_pict_xy(event.x, event.y)
 
-        color = self.canvas.image.getpixel((x, y))
+        color = self._canvas.image.getpixel((x, y))
         if isinstance(color, tuple):
             color = color[:3]
 
         obtained_color = "#{:02x}{:02x}{:02x}".format(*color)
 
-        self.change_color(obtained_color)
+        self._change_color(obtained_color)
 
     def get_contrast_color(self) -> str:
-        stat = ImageStat.Stat(self.canvas.image)
+        stat = ImageStat.Stat(self._canvas.image)
         r, g, b = stat.mean[:3]
         contrast_color = "#232323" if (r + g + b) / 3 > 127 else "#e8e8e8"
 
         return contrast_color
 
     def apply_frame(self, frame: Image.Image):
-        resized_frame = frame.resize((self.canvas.image.width, self.canvas.image.height))
-        self.canvas.image.paste(resized_frame, (0, 0), resized_frame)
-        self.canvas.update_canvas()
-        self.record_action()
+        resized_frame = frame.resize((self._canvas.image.width, self._canvas.image.height))
+        self._canvas.image.paste(resized_frame, (0, 0), resized_frame)
+        self._canvas.update_canvas()
+        self._record_action()
 
     def apply_effect(self, effect_name: str):
         if effect_name not in Constants.EFFECT_VALUES:
@@ -135,29 +135,29 @@ class ImageOperations:
             return
 
         if effect_name == "Blur":
-            result = self.canvas.image.copy().filter(ImageFilter.GaussianBlur(radius=state.tool_size))
+            result = self._canvas.image.copy().filter(ImageFilter.GaussianBlur(radius=state.tool_size))
         elif effect_name == "Detail":
-            result = ImageEnhance.Sharpness(self.canvas.image.copy()).enhance(state.tool_size)
+            result = ImageEnhance.Sharpness(self._canvas.image.copy()).enhance(state.tool_size)
         elif effect_name == "Contour":
-            result = self.canvas.image.copy().filter(ImageFilter.CONTOUR)
+            result = self._canvas.image.copy().filter(ImageFilter.CONTOUR)
         elif effect_name == "Grayscale":
-            result = ImageOps.grayscale(self.canvas.image.copy())
+            result = ImageOps.grayscale(self._canvas.image.copy())
         elif effect_name == "Mirror":
-            result = ImageOps.mirror(self.canvas.image.copy())
+            result = ImageOps.mirror(self._canvas.image.copy())
         elif effect_name == "Metal":
-            result = self.canvas.image.copy().filter(ImageFilter.EMBOSS)
+            result = self._canvas.image.copy().filter(ImageFilter.EMBOSS)
         elif effect_name == "Inversion":
-            result = ImageOps.invert(self.canvas.image.copy())
+            result = ImageOps.invert(self._canvas.image.copy())
         elif effect_name == "Brightness":
-            result = ImageEnhance.Brightness(self.canvas.image.copy()).enhance(state.tool_size / 10)
+            result = ImageEnhance.Brightness(self._canvas.image.copy()).enhance(state.tool_size / 10)
         elif effect_name == "Contrast":
-            result = ImageEnhance.Contrast(self.canvas.image.copy()).enhance(state.tool_size / 10)
+            result = ImageEnhance.Contrast(self._canvas.image.copy()).enhance(state.tool_size / 10)
 
-        if self.canvas.selected_mask_img is None:
-            self.canvas.image = result
-            state.draw = ImageDraw.Draw(self.canvas.image)
+        if self._canvas.selected_mask_img is None:
+            self._canvas.image = result
+            state.draw = ImageDraw.Draw(self._canvas.image)
         else:
-            self.canvas.image.paste(result, (0, 0), self.canvas.selected_mask_img)
+            self._canvas.image.paste(result, (0, 0), self._canvas.selected_mask_img)
 
-        self.canvas.update_canvas()
-        self.record_action()
+        self._canvas.update_canvas()
+        self._record_action()
