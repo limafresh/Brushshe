@@ -32,13 +32,14 @@ class Panels:
         tools_dict: dict,
         change_color: Callable,
     ):
-        self.tools_frame = tools_frame
-        self.palette_frame = palette_frame
-        self.tools_dict = tools_dict
-        self.change_color = change_color
+        self._tools_frame = tools_frame
+        self._palette_frame = palette_frame
+        self._tools_dict = tools_dict
+        self._change_color = change_color
 
-        self.palette: list[str] = []
-        self.hide_left_toolbar: bool = config.getboolean("Brushshe", "hide_left_toolbar")
+        self._palette: list[str] = []
+
+        self.is_left_toolbar_hidden: bool = config.getboolean("Brushshe", "hide_left_toolbar")
 
     # --- Left toolbar ---
 
@@ -46,7 +47,7 @@ class Panels:
         # Brush size used to paint all the icons in the toolbar: 50
         # Width and height of all icons - 512 px
 
-        if self.hide_left_toolbar:
+        if self.is_left_toolbar_hidden:
             return
 
         if need_choose_file:
@@ -65,7 +66,7 @@ class Panels:
             else:
                 json_path = config_entry
 
-        for widget in self.tools_frame.winfo_children():
+        for widget in self._tools_frame.winfo_children():
             widget.destroy()
 
         try:
@@ -88,21 +89,21 @@ class Panels:
                 print("No 'item' key in item!")
                 continue
 
-            if not self.tools_dict.get(item["item"]) and item["item"] != "separator":
+            if not self._tools_dict.get(item["item"]) and item["item"] != "separator":
                 print(f"Invalid 'item' value: {item['item']}!")
                 continue
 
             if item["item"] == "separator":
                 column = 0
                 row += 1
-                ctk.CTkFrame(self.tools_frame, width=30, height=4).grid(column=column, row=row, pady=1, padx=1)
+                ctk.CTkFrame(self._tools_frame, width=30, height=4).grid(column=column, row=row, pady=1, padx=1)
                 row += 1
                 continue
 
-            if isinstance(self.tools_dict[item["item"]], dict):
-                tool_command = self.tools_dict[item["item"]]["command"]
+            if isinstance(self._tools_dict[item["item"]], dict):
+                tool_command = self._tools_dict[item["item"]]["command"]
             else:
-                tool_command = self.tools_dict[item["item"]]
+                tool_command = self._tools_dict[item["item"]]
 
             if item.get("name"):
                 if item["name"].get("translate"):
@@ -111,11 +112,11 @@ class Panels:
                     tool_name = item["name"]["text"]
 
                 if (
-                    isinstance(self.tools_dict[item["item"]], dict)
-                    and self.tools_dict[item["item"]].get("hotkey")
+                    isinstance(self._tools_dict[item["item"]], dict)
+                    and self._tools_dict[item["item"]].get("hotkey")
                     and not item.get("notShowHotkey")
                 ):
-                    tooltip_text = f"{tool_name} ({self.tools_dict[item['item']]['hotkey']})"
+                    tooltip_text = f"{tool_name} ({self._tools_dict[item['item']]['hotkey']})"
                 else:
                     tooltip_text = tool_name
             else:
@@ -124,8 +125,8 @@ class Panels:
             try:
                 icon_path = f"assets/icons/toolbar/{item['item']}.png"
                 text_color = ctk.ThemeManager.theme["CTkButton"]["text_color"]
-                is_white_0 = sum(self.tools_frame.winfo_rgb(text_color[0])) / 3 > 32767
-                is_white_1 = sum(self.tools_frame.winfo_rgb(text_color[1])) / 3 > 32767
+                is_white_0 = sum(self._tools_frame.winfo_rgb(text_color[0])) / 3 > 32767
+                is_white_1 = sum(self._tools_frame.winfo_rgb(text_color[1])) / 3 > 32767
 
                 tool_icon = ctk.CTkImage(
                     light_image=Image.open(resource(icon_path))
@@ -152,7 +153,7 @@ class Panels:
                     )
 
             tool_button = ctk.CTkButton(
-                self.tools_frame, text=None, width=30, height=30, image=tool_icon, command=tool_command
+                self._tools_frame, text=None, width=30, height=30, image=tool_icon, command=tool_command
             )
             tool_button.grid(column=column, row=row, pady=1, padx=1)
 
@@ -189,7 +190,7 @@ class Panels:
                     if not color.startswith("#"):
                         color = "#" + color
                     try:
-                        self.palette_frame.winfo_rgb(color)
+                        self._palette_frame.winfo_rgb(color)
                     except Exception:
                         print(f"Warning: String `{color}` is not correct color.")
                         continue
@@ -200,7 +201,7 @@ class Panels:
             print("Incorrect file format?")
             return
 
-        self.palette = colors
+        self._palette = colors
         self._make_color_palette()
 
     def export_palette(self):
@@ -209,7 +210,7 @@ class Panels:
         )
         if path:
             with open(path, "w") as f:
-                f.writelines(color.lstrip("#") + "\n" for color in self.palette)
+                f.writelines(color.lstrip("#") + "\n" for color in self._palette)
 
             messagebox.Messagebox(
                 title=_("Exported"),
@@ -220,15 +221,15 @@ class Panels:
     def _make_color_palette(self):
         max_columns_in_row = 16
 
-        for child in self.palette_frame.winfo_children():
+        for child in self._palette_frame.winfo_children():
             child.destroy()
 
-        for index, color in enumerate(self.palette):
+        for index, color in enumerate(self._palette):
             row = index // max_columns_in_row
             column = index % max_columns_in_row
 
             color_button = ctk.CTkButton(
-                self.palette_frame,
+                self._palette_frame,
                 fg_color=color,
                 hover=False,
                 text=None,
@@ -236,7 +237,7 @@ class Panels:
                 height=24,
                 border_width=1,
                 corner_radius=1,
-                command=lambda c=color: self.change_color(c),
+                command=lambda c=color: self._change_color(c),
             )
             color_button.grid(row=row, column=column, padx=1, pady=1)
 
@@ -253,7 +254,7 @@ class Panels:
             button.configure(
                 fg_color=obtained_color,
                 hover_color=obtained_color,
-                command=lambda c=obtained_color: self.change_color(c),
+                command=lambda c=obtained_color: self._change_color(c),
             )
-            self.change_color(obtained_color)
-            self.palette[index] = obtained_color
+            self._change_color(obtained_color)
+            self._palette[index] = obtained_color

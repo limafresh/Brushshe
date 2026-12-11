@@ -232,7 +232,7 @@ class Brushshe(ctk.CTk):
         self.main_frame.pack_propagate(False)
         self.main_frame.pack(fill="both", expand=True)
 
-        if not self.logic.panels.hide_left_toolbar:
+        if not self.logic.panels.is_left_toolbar_hidden:
             self.tools_frame.pack(side="left", fill="y")
 
         self.canvas_frame.pack_propagate(False)
