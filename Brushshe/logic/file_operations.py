@@ -28,35 +28,36 @@ class FileOperations:
         update_size: Callable,
         record_action: Callable,
     ):
-        self.window = window
-        self.canvas = canvas
-        self.picture_postconfigure = picture_postconfigure
-        self.update_size = update_size
-        self.record_action = record_action
+        self._window = window
+        self._canvas = canvas
+        self._picture_postconfigure = picture_postconfigure
+        self._update_size = update_size
+        self._record_action = record_action
 
-        self.current_file = None
+        self.current_file: str | None = None
+        self.saved_copy: Image.Image | None
 
     def new_picture(self, color: str = "#FFFFFF", mode: str = "RGB", size: tuple[int, int] = (640, 480)):
-        self.canvas.delete(self.canvas.TAG)
+        self._canvas.delete(self._canvas.TAG)
 
         state.bg_color = color
-        self.canvas.image = Image.new(mode, size, color)
-        self.saved_copy = self.canvas.image.copy()
-        state.draw = ImageDraw.Draw(self.canvas.image)
-        self.canvas.xview_moveto(0)
-        self.canvas.yview_moveto(0)
+        self._canvas.image = Image.new(mode, size, color)
+        self.saved_copy = self._canvas.image.copy()
+        state.draw = ImageDraw.Draw(self._canvas.image)
+        self._canvas.xview_moveto(0)
+        self._canvas.yview_moveto(0)
 
-        if self.canvas.canvas_image is None:
-            self.canvas.img_tk = ImageTk.PhotoImage(self.canvas.image)
-            self.canvas.canvas_image = self.canvas.create_image(0, 0, anchor=ctk.NW, image=self.canvas.img_tk)
+        if self._canvas.canvas_image is None:
+            self._canvas.img_tk = ImageTk.PhotoImage(self._canvas.image)
+            self._canvas.canvas_image = self._canvas.create_image(0, 0, anchor=ctk.NW, image=self._canvas.img_tk)
 
-        self.canvas.selected_mask_img = None
+        self._canvas.selected_mask_img = None
 
-        self.canvas.force_resize()
-        self.update_size()
-        self.canvas.update_canvas()
-        self.record_action()
-        self.window.title(_("Unnamed") + " - " + _("Brushshe"))
+        self._canvas.force_resize()
+        self._update_size()
+        self._canvas.update_canvas()
+        self._record_action()
+        self._window.title(_("Unnamed") + " - " + _("Brushshe"))
         self.current_file = None
 
     def new_transparent_picture(self):
@@ -71,17 +72,17 @@ class FileOperations:
     def open_image(self, image: Image.Image):
         try:
             state.bg_color = "white"
-            self.canvas.image = Image.open(image)
-            self.saved_copy = self.canvas.image.copy()
-            self.picture_postconfigure()
+            self._canvas.image = Image.open(image)
+            self.saved_copy = self._canvas.image.copy()
+            self._picture_postconfigure()
 
-            self.canvas.selected_mask_img = None
+            self._canvas.selected_mask_img = None
 
             if not isinstance(image, BytesIO):
                 self.current_file = image
-                self.window.title(os.path.basename(self.current_file) + " - " + _("Brushshe"))
+                self._window.title(os.path.basename(self.current_file) + " - " + _("Brushshe"))
             else:
-                self.window.title(_("Unnamed") + " - " + _("Brushshe"))
+                self._window.title(_("Unnamed") + " - " + _("Brushshe"))
                 self.current_file = None
         except Exception as e:
             messagebox.open_file_error(e)
@@ -105,8 +106,8 @@ class FileOperations:
     def save_current(self, autosave: bool = False):
         if self.current_file is not None:
             try:
-                self.canvas.image.save(self.current_file)
-                self.saved_copy = self.canvas.image.copy()
+                self._canvas.image.save(self.current_file)
+                self.saved_copy = self._canvas.image.copy()
                 if not autosave:
                     messagebox.Messagebox(
                         title=_("Saved"),
@@ -124,8 +125,8 @@ class FileOperations:
         )
         if file_path:
             try:
-                self.canvas.image.save(file_path)
-                self.saved_copy = self.canvas.image.copy()
+                self._canvas.image.save(file_path)
+                self.saved_copy = self._canvas.image.copy()
                 messagebox.Messagebox(
                     title=_("Saved"),
                     message=_("The picture has been successfully saved to your device in format")
@@ -133,7 +134,7 @@ class FileOperations:
                     icon="success",
                 )
                 self.current_file = file_path
-                self.window.title(os.path.basename(self.current_file) + " - " + _("Brushshe"))
+                self._window.title(os.path.basename(self.current_file) + " - " + _("Brushshe"))
             except Exception as e:
                 messagebox.save_file_error(e)
 
@@ -142,10 +143,10 @@ class FileOperations:
         while file_path.exists():
             file_path = Constants.GALLERY_FOLDER / f"{uuid4()}.png"
 
-        self.canvas.image.save(file_path)
-        self.saved_copy = self.canvas.image.copy()
+        self._canvas.image.save(file_path)
+        self.saved_copy = self._canvas.image.copy()
         self.current_file = str(file_path)
-        self.window.title(os.path.basename(self.current_file) + " - " + _("Brushshe"))
+        self._window.title(os.path.basename(self.current_file) + " - " + _("Brushshe"))
 
         messagebox.Messagebox(
             title=_("Saved"),
@@ -157,8 +158,8 @@ class FileOperations:
         try:
             pasted_img = ImageGrab.grabclipboard()
             state.bg_color = "white"
-            self.canvas.image = pasted_img
-            self.picture_postconfigure()
+            self._canvas.image = pasted_img
+            self._picture_postconfigure()
         except Exception as e:
             messagebox.Messagebox(
                 title=_("Oh, unfortunately, it happened"),
