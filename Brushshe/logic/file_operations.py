@@ -69,17 +69,17 @@ class FileOperations:
         if obtained_color:
             self.new_picture(obtained_color)
 
-    def open_image(self, image: Image.Image):
+    def open_image(self, image_path: str | BytesIO):
         try:
             state.bg_color = "white"
-            self._canvas.image = Image.open(image)
+            self._canvas.image = Image.open(image_path)
             self.saved_copy = self._canvas.image.copy()
             self._picture_postconfigure()
 
             self._canvas.selected_mask_img = None
 
-            if not isinstance(image, BytesIO):
-                self.current_file = image
+            if not isinstance(image_path, BytesIO):
+                self.current_file = image_path
                 self._window.title(os.path.basename(self.current_file) + " - " + _("Brushshe"))
             else:
                 self._window.title(_("Unnamed") + " - " + _("Brushshe"))
