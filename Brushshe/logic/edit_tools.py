@@ -23,6 +23,11 @@ class EditTools:
 
         self._selector: RectSelector = RectSelector(self._canvas)
         self._buffer_local: Image.Image | None = None
+        self._image_tmp: Image.Image | None = None
+        self._image_tmp_view: Image.Image | None = None
+        self._image_tk: ImageTk.PhotoImage | None = None
+        self._x1: int | None = None
+        self._y1: int | None = None
 
         self.is_insert_smoothing: bool = False
 
@@ -109,10 +114,9 @@ class EditTools:
 
     def insert_simple(self, insert_image: Image.Image):
         self._image_tmp = insert_image
-        self._image_tmp_view: Image.Image | None = None
-        self._image_tk: ImageTk.PhotoImage | None = None
-        self._x1: int | None = None
-        self._y1: int | None = None
+        self._image_tmp_view = None
+        self._image_tk = None
+        self._x1, self._y1 = None, None
 
         self._canvas.bind("<ButtonRelease-1>", self._insert_end)
         self._canvas.bind("<Motion>", lambda e: self._insert_move(e, insert_image))
