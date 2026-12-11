@@ -11,7 +11,7 @@ from ui import BrCanvas
 from utils.translator import _
 
 from . import state
-from .rect_selector import RectSelector
+from ._rect_selector import RectSelector
 
 
 class EditTools:
