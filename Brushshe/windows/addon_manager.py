@@ -68,9 +68,9 @@ class AddonManager(ctk.CTkToplevel):
         self.title(_("Add-on Manager"))
         self.geometry("700x500")
 
-        self.iconpath = ImageTk.PhotoImage(file=resource("assets/icons/icon.png"))
+        self._icon = ImageTk.PhotoImage(file=resource("assets/icons/icon.png"))
         self.wm_iconbitmap()
-        self.after(300, lambda: self.iconphoto(False, self.iconpath))
+        self.after(300, lambda: self.iconphoto(False, self._icon))
 
         self._run_addon = run_addon
 

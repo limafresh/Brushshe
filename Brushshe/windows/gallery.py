@@ -23,9 +23,9 @@ class Gallery(ctk.CTkToplevel):
         self.title(_("Brushshe Gallery"))
         self.geometry("650x580")
 
-        self.iconpath = ImageTk.PhotoImage(file=resource("assets/icons/icon.png"))
+        self._icon = ImageTk.PhotoImage(file=resource("assets/icons/icon.png"))
         self.wm_iconbitmap()
-        self.after(300, lambda: self.iconphoto(False, self.iconpath))
+        self.after(300, lambda: self.iconphoto(False, self._icon))
 
         self._open_image = open_image
 

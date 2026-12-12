@@ -20,9 +20,9 @@ class ChangeSizeDialog(ctk.CTkToplevel):
 
         self.title(_("Change size..."))
 
-        self.iconpath = ImageTk.PhotoImage(file=resource("assets/icons/icon.png"))
+        self._icon = ImageTk.PhotoImage(file=resource("assets/icons/icon.png"))
         self.wm_iconbitmap()
-        self.after(300, lambda: self.iconphoto(False, self.iconpath))
+        self.after(300, lambda: self.iconphoto(False, self._icon))
 
         self.transient(master)
         self.grab_set()

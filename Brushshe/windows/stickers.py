@@ -22,9 +22,9 @@ class Stickers(ctk.CTkToplevel):
         self.geometry("370x500")
         self.title(_("Choose a sticker"))
 
-        self.iconpath = ImageTk.PhotoImage(file=resource("assets/icons/icon.png"))
+        self._icon = ImageTk.PhotoImage(file=resource("assets/icons/icon.png"))
         self.wm_iconbitmap()
-        self.after(300, lambda: self.iconphoto(False, self.iconpath))
+        self.after(300, lambda: self.iconphoto(False, self._icon))
 
         self._set_current_sticker = set_current_sticker
 
