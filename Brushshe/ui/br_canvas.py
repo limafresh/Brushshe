@@ -7,7 +7,7 @@ from collections.abc import Callable
 from tkinter import Canvas, Event
 from typing import Any, Literal
 
-from core.bhcomposer import BhComposer
+from core import BhComposer
 from PIL import Image, ImageTk
 from utils.config_loader import config
 

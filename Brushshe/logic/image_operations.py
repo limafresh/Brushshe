@@ -6,7 +6,7 @@ from collections.abc import Callable
 from tkinter import Event
 
 from constants import Constants
-from core.bhbrush import bh_draw_line
+from core import bh_draw_line
 from PIL import Image, ImageDraw, ImageEnhance, ImageFilter, ImageOps, ImageStat
 from ui import BrCanvas
 

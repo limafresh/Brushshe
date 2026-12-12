@@ -8,7 +8,7 @@
 def make_bezier(xys):
     # xys should be a sequence of 2-tuples (Bezier control points)
     n = len(xys)
-    combinations = pascal_row(n - 1)
+    combinations = _pascal_row(n - 1)
 
     def bezier(ts):
         result = []
@@ -22,7 +22,7 @@ def make_bezier(xys):
     return bezier
 
 
-def pascal_row(n, memo=None):
+def _pascal_row(n, memo=None):
     # This returns the nth row of Pascal's Triangle
     if memo is None:
         memo = {}

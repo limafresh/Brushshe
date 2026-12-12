@@ -6,8 +6,7 @@ from collections.abc import Callable
 from tkinter import Event
 
 from constants import Constants
-from core.bezier import make_bezier
-from core.bhbrush import bh_draw_line
+from core import bh_draw_line, make_bezier
 from PIL import ImageDraw
 from ui import BrCanvas
 from utils.translator import _

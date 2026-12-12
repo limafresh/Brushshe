@@ -7,9 +7,7 @@ from random import randint
 from tkinter import Event
 
 from constants import Constants
-from core.bhbrush import bh_draw_recoloring_line
-from core.bhhistory import BhHistory, BhPoint
-from core.gradient_fill import gradient_fill
+from core import BhHistory, BhPoint, bh_draw_recoloring_line, gradient_fill
 from PIL import ImageColor, ImageDraw, ImageFont
 from ui import BrCanvas
 from utils.common import resource, rgb_tuple_to_rgba_tuple
@@ -157,7 +155,7 @@ class PaintTools:
             fill_color = ImageColor.getrgb(state.brush_color)
 
         if self.is_gradient_fill:
-            filled = gradient_fill(
+            filled = gradient_fill.gradient_fill(
                 x, y, self._canvas.image, state.brush_color, state.second_brush_color, self.gradient_fill_direction
             )
             if filled is not None:
