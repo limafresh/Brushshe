@@ -7,7 +7,7 @@ from collections.abc import Callable
 from tkinter import Canvas, Event
 from typing import Any, Literal
 
-from core import BhComposer
+from core import Composer
 from PIL import Image, ImageTk
 from utils.config_loader import config
 
@@ -28,7 +28,7 @@ class BrCanvas(Canvas):
         self._tails_area: tuple[int, int, int, int] | None = None
         self._is_grid_visible: bool = False
 
-        self.composer: BhComposer = BhComposer(0, 0)  # Empty init.
+        self.composer: Composer = Composer(0, 0)  # Empty init.
         self.grid_step: int = config.getint("Brushshe", "grid_step")
         self.zoom: int | float = 1
         self.selected_mask_img: Image.Image | None = None

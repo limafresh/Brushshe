@@ -6,7 +6,7 @@ from collections.abc import Callable
 from tkinter import Event
 
 from constants import Constants
-from core import bezier, bh_draw_line
+from core import bezier, draw_line
 from PIL import ImageDraw
 from ui import BrCanvas
 from utils.translator import _
@@ -113,7 +113,7 @@ class Shapes:
         elif self._shape == "Oval":
             tmp_draw.ellipse([x0, y0, x1, y1], outline=state.brush_color, width=state.tool_size)
         elif self._shape == "Line":
-            bh_draw_line(
+            draw_line(
                 tmp_draw,
                 self._img_x,
                 self._img_y,
@@ -271,7 +271,7 @@ class Shapes:
 
             for it, tt in enumerate(points):
                 if it < points_len - 1:
-                    bh_draw_line(
+                    draw_line(
                         tmp_draw,
                         int(tt[0]),
                         int(tt[1]),

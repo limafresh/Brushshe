@@ -5,7 +5,7 @@
 from PIL import Image, ImageDraw
 
 
-def bh_draw_line(
+def draw_line(
     image_draw: ImageDraw.Draw,
     x1: float,
     y1: float,
@@ -55,7 +55,7 @@ def bh_draw_line(
             y1 += sy
 
 
-def bh_draw_recoloring_line(
+def draw_recoloring_line(
     image: Image,
     x1: float,
     y1: float,

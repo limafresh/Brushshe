@@ -6,7 +6,7 @@ from collections.abc import Callable
 from tkinter import Event
 
 from constants import Constants
-from core import bh_draw_line
+from core import draw_line
 from PIL import Image, ImageDraw, ImageEnhance, ImageFilter, ImageOps, ImageStat
 from ui import BrCanvas
 
@@ -31,11 +31,11 @@ class ImageOperations:
             color = self._get_tool_main_color()
 
         if self._canvas.selected_mask_img is None:
-            bh_draw_line(state.draw, x1, y1, x2, y2, color, state.tool_size, state.brush_shape, state.current_tool)
+            draw_line(state.draw, x1, y1, x2, y2, color, state.tool_size, state.brush_shape, state.current_tool)
         else:
             tmp_image = self._canvas.image.copy()
             tmp_draw = ImageDraw.Draw(tmp_image)
-            bh_draw_line(tmp_draw, x1, y1, x2, y2, color, state.tool_size, state.brush_shape, state.current_tool)
+            draw_line(tmp_draw, x1, y1, x2, y2, color, state.tool_size, state.brush_shape, state.current_tool)
             self._canvas.image.paste(tmp_image, (0, 0), self._canvas.selected_mask_img)
             del tmp_image
 

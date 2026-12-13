@@ -7,7 +7,7 @@ from random import randint
 from tkinter import Event
 
 from constants import Constants
-from core import BrushSmoother, SmoothedPoint, bh_draw_recoloring_line, gradient_fill
+from core import BrushSmoother, SmoothedPoint, draw_recoloring_line, gradient_fill
 from PIL import ImageColor, ImageDraw, ImageFont
 from ui import BrCanvas
 from utils.common import resource, rgb_tuple_to_rgba_tuple
@@ -192,10 +192,10 @@ class PaintTools:
             color_to = rgb_tuple_to_rgba_tuple(color_to, 255)
 
         if self._canvas.selected_mask_img is None:
-            bh_draw_recoloring_line(self._canvas.image, x1, y1, x2, y2, color_from, color_to, state.tool_size)
+            draw_recoloring_line(self._canvas.image, x1, y1, x2, y2, color_from, color_to, state.tool_size)
         else:
             tmp_image = self._canvas.image.copy()
-            bh_draw_recoloring_line(tmp_image, x1, y1, x2, y2, color_from, color_to, state.tool_size)
+            draw_recoloring_line(tmp_image, x1, y1, x2, y2, color_from, color_to, state.tool_size)
             self._canvas.image.paste(tmp_image, (0, 0), self._canvas.selected_mask_img)
             del tmp_image
 

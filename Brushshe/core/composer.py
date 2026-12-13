@@ -5,7 +5,7 @@
 from PIL import Image, ImageChops, ImageDraw, ImageFilter
 
 
-class BhComposer:
+class Composer:
     _BACKGROUND_COLOR_1 = "#F0F0F0"
     _BACKGROUND_COLOR_2 = "#D0D0D0"
     _BACKGROUND_SIZE = 256
