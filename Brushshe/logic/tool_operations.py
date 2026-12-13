@@ -7,7 +7,7 @@ from tkinter import Event
 
 import customtkinter as ctk
 from constants import Constants
-from core.gradient_fill import directions
+from core.gradient_fill import DIRECTIONS
 from PIL import Image
 from ui import BrCanvas, Tooltip
 from utils.common import resource, rgb_tuple_to_rgba_tuple
@@ -31,7 +31,7 @@ class ToolOperations:
         self._edit_tools: EditTools | None = None
         self._image_ops: ImageOperations | None = None
 
-        self._gradient_fill_directions: dict[str, str] = {_(direction): direction for direction in directions}
+        self._gradient_fill_directions: dict[str, str] = {_(direction): direction for direction in DIRECTIONS}
         self._effects_dict: dict[str, str] = {_(effect): effect for effect in Constants.EFFECTS_VALUES}
         self._current_font: str = "Open Sans"
 

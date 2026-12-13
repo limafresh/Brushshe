@@ -7,13 +7,13 @@ import random
 
 from PIL import Image, ImageChops, ImageColor, ImageDraw
 
-directions = ["Vertically", "Horizontally", "Diagonally", "Radially", "Rings", "Noise"]
+DIRECTIONS = ("Vertically", "Horizontally", "Diagonally", "Radially", "Rings", "Noise")
 
 
 def gradient_fill(
     x: float, y: float, image: Image.Image, color_1: str, color_2: str, direction: str
 ) -> Image.Image | None:
-    if direction not in directions:
+    if direction not in DIRECTIONS:
         raise ValueError("Unknown direction")
 
     if not (0 <= x < image.width and 0 <= y < image.height):
