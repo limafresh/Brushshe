@@ -16,7 +16,7 @@ class BhHistory:
     _MAX_LENGTH = 256
 
     def __init__(self, limit_length: int = 256):
-        self._history = []
+        self._history: list[BhPoint] = []
         self._limit_length = min(limit_length, self._MAX_LENGTH)
 
     def add_point(self, point: BhPoint):
@@ -26,10 +26,10 @@ class BhHistory:
             del self._history[0]
             self._history.append(point)
 
-    def _get_history_length(self):
+    def _get_history_length(self) -> int:
         return len(self._history)
 
-    def get_smoothing_point(self, smoothing_quality, smoothing_factor):
+    def get_smoothing_point(self, smoothing_quality: int, smoothing_factor: int) -> BhPoint:
         ll = self._get_history_length()
         if ll == 0:
             return None
