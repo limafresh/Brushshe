@@ -6,62 +6,39 @@ import math
 
 
 class BhPoint:
-    def __init__(
-        self,
-        x: float,
-        y: float,
-        pressure: float = 1,
-        *args,
-        **kwargs,
-    ):
+    def __init__(self, x: float, y: float, pressure: float = 1):
         self.x = x
         self.y = y
         self.pressure = pressure
 
-        # Will need in future.
-
-        # self.distance = 0
-        # self.velocity = 0
-        # self.direction = 0
-
 
 class BhHistory:
+    _MAX_LENGTH = 256
+
     def __init__(self, limit_length: int = 256):
-        max_length = 256
-        self.history = []
-        self.limit_length = limit_length
-        self.limit_length = min(self.limit_length, max_length)
+        self._history = []
+        self._limit_length = min(limit_length, self._MAX_LENGTH)
 
     def add_point(self, point: BhPoint):
-        if len(self.history) < self.limit_length:
-            self.history.append(point)
+        if len(self._history) < self._limit_length:
+            self._history.append(point)
         else:
-            del self.history[0]
-            self.history.append(point)
+            del self._history[0]
+            self._history.append(point)
 
-    def get_history(self):
-        return self.history
-
-    def get_history_length(self):
-        return len(self.history)
-
-    def get_last_points(self, count):
-        ll = self.get_history_length()
-        if count <= ll:
-            return self.history[ll - count : ll - 1]
-        else:
-            return self.history
+    def _get_history_length(self):
+        return len(self._history)
 
     def get_smoothing_point(self, smoothing_quality, smoothing_factor):
-        ll = self.get_history_length()
+        ll = self._get_history_length()
         if ll == 0:
             return None
         if ll == 1:
-            return self.history[0]
+            return self._history[0]
 
         coords_x = 0.0
         coords_y = 0.0
-        velocity = 0.01  # TODO: Get from BhPoint
+        velocity = 0.01
         velocity_sum = 0.0
         scale_sum = 0.0
         gaussian_weight = 0.0
@@ -73,11 +50,11 @@ class BhHistory:
         if gaussian_weight_sqr != 0.0:
             gaussian_weight = 1 / (math.sqrt(2 * math.pi) * smoothing_factor)
 
-        last_point = self.history[max_index]
+        last_point = self._history[max_index]
 
         for index in range(max_index, min_index, -1):
             rate = 0.0
-            next_coord = self.history[index]
+            next_coord = self._history[index]
 
             if gaussian_weight_sqr != 0.0:
                 velocity_sum += velocity * 100
