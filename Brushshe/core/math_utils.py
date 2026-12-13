@@ -41,20 +41,20 @@ def _pascal_row(n: int) -> list[float]:
 
 
 @dataclass
-class BhPoint:
+class SmoothedPoint:
     x: float
     y: float
     pressure: float = 1
 
 
-class BhHistory:
+class BrushSmoother:
     _MAX_LENGTH = 256
 
     def __init__(self, limit_length: int = 256):
-        self._history: list[BhPoint] = []
+        self._history: list[SmoothedPoint] = []
         self._limit_length: int = min(limit_length, self._MAX_LENGTH)
 
-    def add_point(self, point: BhPoint):
+    def add_point(self, point: SmoothedPoint):
         if len(self._history) < self._limit_length:
             self._history.append(point)
         else:
@@ -64,7 +64,7 @@ class BhHistory:
     def _get_history_length(self) -> int:
         return len(self._history)
 
-    def get_smoothing_point(self, smoothing_quality: int, smoothing_factor: int) -> BhPoint:
+    def get_smoothed_point(self, smoothing_quality: int, smoothing_factor: int) -> SmoothedPoint:
         ll = self._get_history_length()
         if ll == 0:
             return None
@@ -104,4 +104,4 @@ class BhHistory:
         else:
             coords_x /= scale_sum
             coords_y /= scale_sum
-            return BhPoint(coords_x, coords_y, last_point.pressure)
+            return SmoothedPoint(coords_x, coords_y, last_point.pressure)

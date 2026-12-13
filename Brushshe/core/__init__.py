@@ -6,6 +6,6 @@ from . import gradient_fill as gradient_fill
 from .bhbrush import bh_draw_line as bh_draw_line
 from .bhbrush import bh_draw_recoloring_line as bh_draw_recoloring_line
 from .bhcomposer import BhComposer as BhComposer
-from .math_utils import BhHistory as BhHistory
-from .math_utils import BhPoint as BhPoint
+from .math_utils import BrushSmoother as BrushSmoother
+from .math_utils import SmoothedPoint as SmoothedPoint
 from .math_utils import bezier as bezier

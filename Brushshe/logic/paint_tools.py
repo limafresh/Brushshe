@@ -7,7 +7,7 @@ from random import randint
 from tkinter import Event
 
 from constants import Constants
-from core import BhHistory, BhPoint, bh_draw_recoloring_line, gradient_fill
+from core import BrushSmoother, SmoothedPoint, bh_draw_recoloring_line, gradient_fill
 from PIL import ImageColor, ImageDraw, ImageFont
 from ui import BrCanvas
 from utils.common import resource, rgb_tuple_to_rgba_tuple
@@ -26,7 +26,7 @@ class PaintTools:
 
         self._prev_x: int | float | None = None
         self._prev_y: int | float | None = None
-        self._point_history: BhHistory | None = None
+        self._point_history: BrushSmoother | None = None
         self._spraying: bool = False
         self._spray_job: str | None = None
         self._imagefont: ImageFont.FreeTypeFont | None = None
@@ -66,11 +66,11 @@ class PaintTools:
             x, y = self._canvas.to_pict_xy(event.x, event.y)
         else:
             if self._point_history is None:
-                self._point_history = BhHistory(limit_length=self.brush_smoothing_factor)
+                self._point_history = BrushSmoother(limit_length=self.brush_smoothing_factor)
 
             xf, yf = self._canvas.to_pict_xy(event.x, event.y, f=True)
-            self._point_history.add_point(BhPoint(x=xf, y=yf, pressure=1.0))
-            s_point = self._point_history.get_smoothing_point(
+            self._point_history.add_point(SmoothedPoint(x=xf, y=yf, pressure=1.0))
+            s_point = self._point_history.get_smoothed_point(
                 self.brush_smoothing_factor,
                 self.brush_smoothing_quality,
             )
