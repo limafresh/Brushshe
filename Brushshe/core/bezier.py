@@ -4,24 +4,21 @@
 
 """Variant calculate Bezier curve without NumPy."""
 
-from collections.abc import Callable, Iterable
+from collections.abc import Iterable
 
 
-def make_bezier(xys: list[tuple[float, float]]) -> Callable[[Iterable[float]], list[tuple[float, float]]]:
-    # xys should be a sequence of 2-tuples (Bezier control points)
+def bezier(xys: list[tuple[float, float]], ts: Iterable[float]) -> list[tuple[float, float]]:
+    result: list[tuple[float, float]] = []
     n = len(xys)
     combinations = _pascal_row(n - 1)
 
-    def bezier(ts: Iterable[float]) -> list[tuple[float, float]]:
-        result: list[tuple[float, float]] = []
-        for t in ts:
-            tpowers = (t**i for i in range(n))
-            upowers = reversed([(1 - t) ** i for i in range(n)])
-            coefs = [c * a * b for c, a, b in zip(combinations, tpowers, upowers)]
-            result.append(tuple(sum([coef * p for coef, p in zip(coefs, ps)]) for ps in zip(*xys)))
-        return result
+    for t in ts:
+        tpowers = (t**i for i in range(n))
+        upowers = reversed([(1 - t) ** i for i in range(n)])
+        coefs = [c * a * b for c, a, b in zip(combinations, tpowers, upowers)]
+        result.append(tuple(sum([coef * p for coef, p in zip(coefs, ps)]) for ps in zip(*xys)))
 
-    return bezier
+    return result
 
 
 def _pascal_row(n: int, memo: dict[int, list[float]] | None = None) -> list[float]:

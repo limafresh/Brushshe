@@ -6,7 +6,7 @@ from collections.abc import Callable
 from tkinter import Event
 
 from constants import Constants
-from core import bh_draw_line, make_bezier
+from core import bezier, bh_draw_line
 from PIL import ImageDraw
 from ui import BrCanvas
 from utils.translator import _
@@ -209,8 +209,7 @@ class Shapes:
             canvas_points_tmp[len_p - 1] = (cx, cy)
 
         ts = [t / 32.0 for t in range(33)]  # 32 lines for preview.
-        b = make_bezier(canvas_points_tmp)
-        points = b(ts)
+        points = bezier(canvas_points_tmp, ts)
 
         # Do 2d array flat for canvas.coords
         points_flat = [j for sub in points for j in sub]
@@ -258,8 +257,7 @@ class Shapes:
 
             # Draw on picture.
             ts = [t / max_segments for t in range(int(max_segments + 1))]
-            b = make_bezier(self._image_points)
-            points = b(ts)
+            points = bezier(self._image_points, ts)
             points_len = len(points)
 
             color = self._get_tool_main_color()
