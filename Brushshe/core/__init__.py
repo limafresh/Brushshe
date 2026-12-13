@@ -3,9 +3,9 @@
 # file, You can obtain one at https://mozilla.org/MPL/2.0/.
 
 from . import gradient_fill as gradient_fill
-from .bezier import bezier as bezier
 from .bhbrush import bh_draw_line as bh_draw_line
 from .bhbrush import bh_draw_recoloring_line as bh_draw_recoloring_line
 from .bhcomposer import BhComposer as BhComposer
-from .bhhistory import BhHistory as BhHistory
-from .bhhistory import BhPoint as BhPoint
+from .math_utils import BhHistory as BhHistory
+from .math_utils import BhPoint as BhPoint
+from .math_utils import bezier as bezier

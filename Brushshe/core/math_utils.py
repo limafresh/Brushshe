@@ -3,6 +3,40 @@
 # file, You can obtain one at https://mozilla.org/MPL/2.0/.
 
 import math
+from collections.abc import Iterable
+
+
+def bezier(xys: list[tuple[float, float]], ts: Iterable[float]) -> list[tuple[float, float]]:
+    result: list[tuple[float, float]] = []
+    n = len(xys)
+    combinations = _pascal_row(n - 1)
+
+    for t in ts:
+        tpowers = (t**i for i in range(n))
+        upowers = reversed([(1 - t) ** i for i in range(n)])
+        coefs = [c * a * b for c, a, b in zip(combinations, tpowers, upowers)]
+        result.append(tuple(sum([coef * p for coef, p in zip(coefs, ps)]) for ps in zip(*xys)))
+
+    return result
+
+
+def _pascal_row(n: int) -> list[float]:
+    result: list[float] = [1]
+    x = 1
+    numerator = n
+
+    for denominator in range(1, n // 2 + 1):
+        x *= numerator
+        x /= denominator
+        result.append(x)
+        numerator -= 1
+
+    if n & 1 == 0:
+        result.extend(reversed(result[:-1]))
+    else:
+        result.extend(reversed(result))
+
+    return result
 
 
 class BhPoint:
@@ -17,7 +51,7 @@ class BhHistory:
 
     def __init__(self, limit_length: int = 256):
         self._history: list[BhPoint] = []
-        self._limit_length = min(limit_length, self._MAX_LENGTH)
+        self._limit_length: int = min(limit_length, self._MAX_LENGTH)
 
     def add_point(self, point: BhPoint):
         if len(self._history) < self._limit_length:
