@@ -26,7 +26,7 @@ class ImageOperations:
         self._record_action = record_action
         self._change_color = change_color
 
-    def draw_line(self, x1, y1, x2, y2, color: str | None = None):
+    def draw_line(self, x1: float, y1: float, x2: float, y2: float, color: str | None = None):
         if color is None:
             color = self._get_tool_main_color()
 
@@ -39,7 +39,7 @@ class ImageOperations:
             self._canvas.image.paste(tmp_image, (0, 0), self._canvas.selected_mask_img)
             del tmp_image
 
-    def crop_picture(self, x1, y1, x2, y2):
+    def crop_picture(self, x1: float, y1: float, x2: float, y2: float):
         new_width = x2 - x1
         new_height = y2 - y1
 

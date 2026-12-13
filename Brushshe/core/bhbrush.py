@@ -2,8 +2,20 @@
 # License, v. 2.0. If a copy of the MPL was not distributed with this
 # file, You can obtain one at https://mozilla.org/MPL/2.0/.
 
+from PIL import Image, ImageDraw
 
-def bh_draw_line(image_draw, x1, y1, x2, y2, color, size, brush_shape, tool):
+
+def bh_draw_line(
+    image_draw: ImageDraw.Draw,
+    x1: float,
+    y1: float,
+    x2: float,
+    y2: float,
+    color: str | tuple,
+    size: int,
+    brush_shape: str,
+    tool: str,
+):
     dx = abs(x2 - x1)
     dy = abs(y2 - y1)
     sx = 1 if x1 < x2 else -1
@@ -43,7 +55,16 @@ def bh_draw_line(image_draw, x1, y1, x2, y2, color, size, brush_shape, tool):
             y1 += sy
 
 
-def bh_draw_recoloring_line(image, x1, y1, x2, y2, color_from, color_to, size):
+def bh_draw_recoloring_line(
+    image: Image,
+    x1: float,
+    y1: float,
+    x2: float,
+    y2: float,
+    color_from: tuple,
+    color_to: tuple,
+    size: int,
+):
     d1 = (size - 1) // 2
     d2 = size // 2
     # dd = (d2 - d1) / 2
