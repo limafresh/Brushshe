@@ -21,22 +21,20 @@ def bezier(xys: list[tuple[float, float]], ts: Iterable[float]) -> list[tuple[fl
     return result
 
 
-def _pascal_row(n: int, memo: dict[int, list[float]] | None = None) -> list[float]:
-    # This returns the nth row of Pascal's Triangle
-    if memo is None:
-        memo = {}
-    if n in memo:
-        return memo[n]
-    result = [1]
-    x, numerator = 1, n
+def _pascal_row(n: int) -> list[float]:
+    result: list[float] = [1]
+    x = 1
+    numerator = n
+
     for denominator in range(1, n // 2 + 1):
         x *= numerator
         x /= denominator
         result.append(x)
         numerator -= 1
+
     if n & 1 == 0:
         result.extend(reversed(result[:-1]))
     else:
         result.extend(reversed(result))
-    memo[n] = result
+
     return result
