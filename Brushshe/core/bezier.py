@@ -4,14 +4,16 @@
 
 """Variant calculate Bezier curve without NumPy."""
 
+from collections.abc import Callable, Iterable
 
-def make_bezier(xys):
+
+def make_bezier(xys: list[tuple[float, float]]) -> Callable[[Iterable[float]], list[tuple[float, float]]]:
     # xys should be a sequence of 2-tuples (Bezier control points)
     n = len(xys)
     combinations = _pascal_row(n - 1)
 
-    def bezier(ts):
-        result = []
+    def bezier(ts: Iterable[float]) -> list[tuple[float, float]]:
+        result: list[tuple[float, float]] = []
         for t in ts:
             tpowers = (t**i for i in range(n))
             upowers = reversed([(1 - t) ** i for i in range(n)])
@@ -22,7 +24,7 @@ def make_bezier(xys):
     return bezier
 
 
-def _pascal_row(n, memo=None):
+def _pascal_row(n: int, memo: dict[int, list[float]] | None = None) -> list[float]:
     # This returns the nth row of Pascal's Triangle
     if memo is None:
         memo = {}
