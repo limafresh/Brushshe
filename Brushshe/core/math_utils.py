@@ -4,6 +4,7 @@
 
 import math
 from collections.abc import Iterable
+from dataclasses import dataclass
 
 
 def bezier(xys: list[tuple[float, float]], ts: Iterable[float]) -> list[tuple[float, float]]:
@@ -39,11 +40,11 @@ def _pascal_row(n: int) -> list[float]:
     return result
 
 
+@dataclass
 class BhPoint:
-    def __init__(self, x: float, y: float, pressure: float = 1):
-        self.x = x
-        self.y = y
-        self.pressure = pressure
+    x: float
+    y: float
+    pressure: float = 1
 
 
 class BhHistory:
