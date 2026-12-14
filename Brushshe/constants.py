@@ -19,6 +19,7 @@ class Constants:
 
     IMG_EXTENSIONS = [
         ".png",
+        ".jpg",
         ".jpeg",
         ".gif",
         ".bmp",
@@ -38,7 +39,11 @@ class Constants:
         ".pdf",  # only for save, not for open
     ]
     SAVE_IMG_FILETYPES = [(ext.upper().lstrip("."), "*" + ext) for ext in IMG_EXTENSIONS]
-    OPEN_IMG_FILETYPES = [(ext.upper().lstrip("."), "*" + ext) for ext in IMG_EXTENSIONS[:-1]]  # without PDF
+    OPEN_IMG_FILETYPES = (
+        [("All supported", " ".join("*" + ext for ext in IMG_EXTENSIONS if ext != ".pdf"))]
+        + [(ext.upper().lstrip("."), "*" + ext) for ext in IMG_EXTENSIONS if ext != ".pdf"]
+        + [("All files", "*.*")]
+    )
 
     # Width and height of all sticker images - 88 px
     # Width and height of new sticker images - 512 px

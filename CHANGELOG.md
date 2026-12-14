@@ -5,6 +5,7 @@
 ### Added
 - Built-in Heart, Star, and Rainbow brush add-ons
 - Holding Shift while drawing creates shapes with equal width and height
+- "All supported" and "All files" options in the image-opening dialog; JPG option in file dialogs
 
 ### Changed
 - Expanded add-on API capabilities
