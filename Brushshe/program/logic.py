@@ -18,7 +18,21 @@ from utils.common import resource
 from utils.config_loader import config, config_file_path
 from utils.translator import _
 
-from .addon_api import AddonAPI
+
+class AddonAPI:
+    def __init__(self, app):
+        # Functions
+        self.draw_line = app.image_ops.draw_line
+        self.new_picture = app.file_ops.new_picture
+        self.crop_picture = app.image_ops.crop_picture
+        self.record_action = app.record_action
+        self.get_contrast_color = app.image_ops.get_contrast_color
+        self.get_tool_size = app.tool_ops.get_tool_size
+        self.snap_to_square = app.shapes.snap_to_square
+
+        # Variables
+        self.tool_config_docker = app.ui.tool_config_docker
+        self.canvas = app.ui.canvas
 
 
 class Logic:

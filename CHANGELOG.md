@@ -8,7 +8,7 @@
 - "All supported" and "All files" options in the image-opening dialog; JPG option in file dialogs
 
 ### Changed
-- Expanded add-on API capabilities
+- Refined the add-on API for real-world use by replacing overly broad, low-utility functions with practical ones
 - Updated the Add-on Manager:
   - Split add-ons into three tabs: "All add-ons", "User add-ons", and "Standard add-ons"
   - Moved the button to run an add-on from a file without installation from the main window menu into the manager
