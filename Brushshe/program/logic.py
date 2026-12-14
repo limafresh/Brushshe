@@ -28,6 +28,7 @@ class AddonAPI:
         self.record_action = app.record_action
         self.get_contrast_color = app.image_ops.get_contrast_color
         self.get_tool_size = app.tool_ops.get_tool_size
+        self.get_brush_shape = app.tool_ops.get_brush_shape
         self.snap_to_square = app.shapes.snap_to_square
 
         # Variables

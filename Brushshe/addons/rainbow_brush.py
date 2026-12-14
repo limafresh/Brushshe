@@ -37,7 +37,12 @@ def draw_halo(event):
     d1 = (tool_size - 1) // 2
     d2 = tool_size // 2
 
-    app.canvas.create_oval(
+    if app.get_brush_shape() == "square":
+        create_method = app.canvas.create_rectangle
+    else:
+        create_method = app.canvas.create_oval
+
+    create_method(
         int((x - d1) * app.canvas.zoom),
         int((y - d1) * app.canvas.zoom),
         int((x + d2 + 1) * app.canvas.zoom),

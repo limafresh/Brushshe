@@ -106,6 +106,9 @@ class ToolOperations:
     def get_tool_size(self) -> int:
         return state.tool_size
 
+    def get_brush_shape(self) -> str:
+        return state.brush_shape
+
     def change_tool_size_bind(self, event: Event | None = None, delta: int = 1):
         max_sizes = {
             "brush": 50,
