@@ -27,19 +27,28 @@ class ImageOperations:
         self._change_color = change_color
 
     def draw_line(
-        self, x1: float, y1: float, x2: float, y2: float, color: str | None = None, thickness: float | None = None
+        self,
+        x1: float,
+        y1: float,
+        x2: float,
+        y2: float,
+        color: str | None = None,
+        thickness: float | None = None,
+        shape: str | None = None,
     ):
         if color is None:
             color = self._get_tool_main_color()
         if thickness is None:
             thickness = state.tool_size
+        if shape is None:
+            shape = state.brush_shape
 
         if self._canvas.selected_mask_img is None:
-            draw_line(state.draw, x1, y1, x2, y2, color, thickness, state.brush_shape, state.current_tool)
+            draw_line(state.draw, x1, y1, x2, y2, color, thickness, shape, state.current_tool)
         else:
             tmp_image = self._canvas.image.copy()
             tmp_draw = ImageDraw.Draw(tmp_image)
-            draw_line(tmp_draw, x1, y1, x2, y2, color, thickness, state.brush_shape, state.current_tool)
+            draw_line(tmp_draw, x1, y1, x2, y2, color, thickness, shape, state.current_tool)
             self._canvas.image.paste(tmp_image, (0, 0), self._canvas.selected_mask_img)
             del tmp_image
 
