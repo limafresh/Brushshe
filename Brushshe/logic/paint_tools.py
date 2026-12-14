@@ -44,15 +44,14 @@ class PaintTools:
         self.text_content: str = ""
 
     def brush(self, type: str = "brush"):
-        self._reset_stroke_state()
-
         if type == "brush":
-            self._set_tool("brush", _("Brush"), Constants.BRUSH_SIZE, 1, 50, "pencil")
+            self._set_tool("brush", _("Brush"), Constants.BRUSH_SIZE, 1, 50, "pencil", change_brush_shape=True)
         elif type == "eraser":
-            self._set_tool("eraser", _("Eraser"), Constants.ERASER_SIZE, 1, 50, "target")
+            self._set_tool("eraser", _("Eraser"), Constants.ERASER_SIZE, 1, 50, "target", change_brush_shape=True)
         else:
-            print("Warning: Incorrect brush type. Set default as.")
-            self._set_tool("brush", _("Brush"), Constants.BRUSH_SIZE, 1, 50, "pencil")
+            raise ValueError("Incorrect brush type")
+
+        self._reset_stroke_state()
 
         self._canvas.bind("<Button-1>", self._paint)
         self._canvas.bind("<B1-Motion>", self._paint)

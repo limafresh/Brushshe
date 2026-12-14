@@ -48,6 +48,7 @@ class ToolOperations:
         to: int | None,
         cursor: str,
         percent: bool = False,
+        change_brush_shape: bool = False,
     ):
         state.current_tool = tool
 
@@ -87,10 +88,20 @@ class ToolOperations:
             else:
                 self.tool_size_label.configure(text=state.tool_size)
 
+        if change_brush_shape:
+            segmented_button = ctk.CTkSegmentedButton(
+                self._tool_config_docker, values=["●", "■"], command=self._change_brush_shape
+            )
+            segmented_button.set({"circle": "●", "square": "■"}[state.brush_shape])
+            segmented_button.pack(side="left", padx=5)
+
         self._add_widgets_for_individual_tools()
 
         self._canvas.configure(cursor=cursor)
         self._canvas.delete(self._canvas.TAG)
+
+    def _change_brush_shape(self, value: str):
+        state.brush_shape = {"●": "circle", "■": "square"}[value]
 
     def get_tool_size(self) -> int:
         return state.tool_size
@@ -162,13 +173,7 @@ class ToolOperations:
         if self._paint_tools is None or self._edit_tools is None or self._image_ops is None:
             return
 
-        if state.current_tool in ["brush", "eraser"]:
-            segmented_button = ctk.CTkSegmentedButton(
-                self._tool_config_docker, values=["●", "■"], command=self._change_brush_shape
-            )
-            segmented_button.set({"circle": "●", "square": "■"}[state.brush_shape])
-            segmented_button.pack(side="left", padx=5)
-        elif state.current_tool == "fill":
+        if state.current_tool == "fill":
             ctk.CTkCheckBox(
                 self._tool_config_docker,
                 text=_("Gradient"),
@@ -218,9 +223,6 @@ class ToolOperations:
                 width=35,
                 command=lambda: self._image_ops.apply_effect(self._effects_dict[effects_optionmenu.get()]),
             ).pack(side="left", padx=1)
-
-    def _change_brush_shape(self, value: str):
-        state.brush_shape = {"●": "circle", "■": "square"}[value]
 
     def _toggle_gradient_fill(self):
         self._paint_tools.is_gradient_fill = self._is_gradient_fill.get()
