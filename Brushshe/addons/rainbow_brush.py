@@ -8,7 +8,7 @@ app = None
 
 prev_x, prev_y = None, None
 
-colors = ["red", "orange", "yellow", "green", "skyblue", "blue", "purple"]
+colors = ("red", "orange", "yellow", "green", "skyblue", "blue", "purple")
 color_index = 0
 
 
