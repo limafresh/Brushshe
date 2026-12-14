@@ -44,11 +44,11 @@ class ImageOperations:
             shape = state.brush_shape
 
         if self._canvas.selected_mask_img is None:
-            draw_line(state.draw, x1, y1, x2, y2, color, thickness, shape, state.current_tool)
+            draw_line(state.draw, x1, y1, x2, y2, color, thickness, shape)
         else:
             tmp_image = self._canvas.image.copy()
             tmp_draw = ImageDraw.Draw(tmp_image)
-            draw_line(tmp_draw, x1, y1, x2, y2, color, thickness, shape, state.current_tool)
+            draw_line(tmp_draw, x1, y1, x2, y2, color, thickness, shape)
             self._canvas.image.paste(tmp_image, (0, 0), self._canvas.selected_mask_img)
             del tmp_image
 

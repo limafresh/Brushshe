@@ -121,8 +121,7 @@ class Shapes:
                 y_end,
                 color,
                 state.tool_size,
-                state.brush_shape,
-                state.current_tool,
+                "circle",
             )
         elif self._shape == "Fill rectangle":
             tmp_draw.rectangle([x0, y0, x1, y1], fill=state.brush_color)
@@ -279,8 +278,7 @@ class Shapes:
                         int(points[it + 1][1]),
                         color,
                         state.tool_size,
-                        state.brush_shape,
-                        state.current_tool,
+                        "circle",
                     )
 
             if self._canvas.selected_mask_img is None:

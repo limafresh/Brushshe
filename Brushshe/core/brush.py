@@ -14,7 +14,6 @@ def draw_line(
     color: str | tuple,
     size: int,
     brush_shape: str,
-    tool: str,
 ):
     dx = abs(x2 - x1)
     dy = abs(y2 - y1)
@@ -22,7 +21,7 @@ def draw_line(
     sy = 1 if y1 < y2 else -1
     err = dx - dy
 
-    if brush_shape == "circle" or tool == "shape":
+    if brush_shape == "circle":
         image_draw_shape = image_draw.ellipse
     elif brush_shape == "square":
         image_draw_shape = image_draw.rectangle
