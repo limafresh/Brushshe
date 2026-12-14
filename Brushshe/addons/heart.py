@@ -67,9 +67,9 @@ def end_heart(event):
     points = get_heart_points(_x1, _y1, x2, y2)
 
     for i in range(0, len(points) - 2, 2):
-        app.draw_line(int(points[i]), int(points[i + 1]), int(points[i + 2]), int(points[i + 3]))
+        app.draw_line(int(points[i]), int(points[i + 1]), int(points[i + 2]), int(points[i + 3]), shape="circle")
 
-    app.draw_line(int(points[-2]), int(points[-1]), int(points[0]), int(points[1]))
+    app.draw_line(int(points[-2]), int(points[-1]), int(points[0]), int(points[1]), shape="circle")
 
     app.canvas.update_canvas()
     app.record_action()
