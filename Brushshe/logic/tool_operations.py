@@ -62,7 +62,7 @@ class ToolOperations:
         self.tool_label = ctk.CTkLabel(self._tool_config_docker, text=None)
         self.tool_label.pack(side="left", padx=1)
 
-        if tool_size is None and from_ is None and to is None:
+        if tool_size is None or from_ is None or to is None:
             self._support_size = False
             self.tool_label.configure(text=tool_name)
         else:
