@@ -15,9 +15,9 @@ class Constants:
     CODENAME = "Bucharest"
     VERSION = f'{VERSION_MAJOR}.{VERSION_MINOR}.{VERSION_PATCH} "{CODENAME}"'
 
-    STANDARD_PALETTES = ["default", "4bit", "vintage", "seven"]
+    STANDARD_PALETTES = ("default", "4bit", "vintage", "seven")
 
-    IMG_EXTENSIONS = [
+    IMG_EXTENSIONS = (
         ".png",
         ".jpg",
         ".jpeg",
@@ -37,17 +37,17 @@ class Constants:
         ".tiff",
         ".webp",
         ".pdf",  # only for save, not for open
-    ]
-    SAVE_IMG_FILETYPES = [(ext.upper().lstrip("."), "*" + ext) for ext in IMG_EXTENSIONS]
+    )
+    SAVE_IMG_FILETYPES = tuple((ext.upper().lstrip("."), "*" + ext) for ext in IMG_EXTENSIONS)
     OPEN_IMG_FILETYPES = (
-        [("All supported", " ".join("*" + ext for ext in IMG_EXTENSIONS if ext != ".pdf"))]
-        + [(ext.upper().lstrip("."), "*" + ext) for ext in IMG_EXTENSIONS if ext != ".pdf"]
-        + [("All files", "*.*")]
+        ("All supported", " ".join("*" + ext for ext in IMG_EXTENSIONS if ext != ".pdf")),
+        *tuple((ext.upper().lstrip("."), "*" + ext) for ext in IMG_EXTENSIONS if ext != ".pdf"),
+        ("All files", "*.*"),
     )
 
     # Width and height of all sticker images - 88 px
     # Width and height of new sticker images - 512 px
-    STICKERS_NAMES = [
+    STICKERS_NAMES = (
         "smile",
         "flower",
         "heart",
@@ -66,7 +66,7 @@ class Constants:
         "strawberry",
         "butterfly",
         "flower2",
-    ]
+    )
 
     FONTS_DICT = {
         "Open Sans": "assets/fonts/Open_Sans/OpenSans-VariableFont_wdth,wght.ttf",
@@ -78,7 +78,7 @@ class Constants:
     }
     FONTS = list(FONTS_DICT.keys())
 
-    FRAMES_NAMES = [
+    FRAMES_NAMES = (
         "frame1",
         "frame2",
         "frame3",
@@ -86,9 +86,9 @@ class Constants:
         "frame5",
         "frame6",
         "frame7",
-    ]
+    )
 
-    EFFECTS_VALUES = [
+    EFFECTS_VALUES = (
         "Blur",
         "Detail",
         "Contour",
@@ -98,7 +98,7 @@ class Constants:
         "Inversion",
         "Brightness",
         "Contrast",
-    ]
+    )
 
     LANGUAGES = {"Українська": "uk", "English": "en", "Русский": "ru", "Deutsch": "de", "हिन्दी": "hi", "Italiano": "it"}
 
