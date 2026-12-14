@@ -4,7 +4,7 @@
 
 import math
 
-metadata = {"description": "Adds a heart drawing feature", "tool": ["Heart", 2, 1, 50, "cross"]}
+metadata = {"description": "Adds a heart drawing feature", "tool": ("Heart", 2, 1, 50, "cross")}
 
 app = None
 x1, y1 = None, None

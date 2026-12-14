@@ -6,7 +6,7 @@ import math
 
 from customtkinter import CTkOptionMenu
 
-metadata = {"description": "Adds a star drawing feature", "tool": ["Star", 2, 1, 50, "cross"]}
+metadata = {"description": "Adds a star drawing feature", "tool": ("Star", 2, 1, 50, "cross")}
 
 app = None
 x1, y1 = None, None
