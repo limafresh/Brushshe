@@ -3,6 +3,7 @@
 # file, You can obtain one at https://mozilla.org/MPL/2.0/.
 
 from . import gradient_fill as gradient_fill
+from . import selection as selection
 from .brush import draw_line as draw_line
 from .brush import draw_recoloring_line as draw_recoloring_line
 from .composer import Composer as Composer

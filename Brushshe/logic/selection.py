@@ -5,9 +5,9 @@
 from collections.abc import Callable
 from tkinter import Event
 
-from PIL import Image, ImageDraw, ImageOps
+from core import selection
+from PIL import Image, ImageOps
 from ui import BrCanvas
-from utils import common
 from utils.translator import _
 
 from ._rect_selector import RectSelector
@@ -50,21 +50,18 @@ class Selection:
             return
         x1, y1, x2, y2 = result
 
-        x_max = self._canvas.image.width - 1
-        y_max = self._canvas.image.height - 1
+        selection.apply_rectangle_to_mask(
+            x1,
+            y1,
+            x2,
+            y2,
+            self._canvas.image.width,
+            self._canvas.image.height,
+            self._canvas.selected_mask_img,
+            self._mode,
+        )
 
-        draw = ImageDraw.Draw(self._canvas.selected_mask_img)
-
-        if self._mode == "replace":
-            draw.rectangle([0, 0, x_max, y_max], fill="black")
-
-        if self._mode == "subtract":
-            draw.rectangle([x1, y1, x2, y2], fill="black")
-        else:  # add or replace
-            draw.rectangle([x1, y1, x2, y2], fill="white")
-
-        self._canvas.composer.set_force_update_mask()
-        self._canvas.update_canvas()
+        self._refresh_mask_canvas()
 
     def select_by_polygon(self):
         self._set_tool("select", _("Select"), None, None, None, "cross")
@@ -89,30 +86,14 @@ class Selection:
         if type == "click":
             self._select_init_mask()
 
-        x, y = self._canvas.to_pict_xy(event.x, event.y)
-        x = int(x)
-        y = int(y)
-
-        x_max = self._canvas.image.width - 1
-        y_max = self._canvas.image.height - 1
-
-        x = max(x, 0)
-        x = min(x, x_max)
-        y = max(y, 0)
-        y = min(y, y_max)
+        raw_x, raw_y = self._canvas.to_pict_xy(event.x, event.y)
+        x, y = selection.clamp_point(raw_x, raw_y, self._canvas.image.width, self._canvas.image.height)
 
         if type == "unclick":
             if self._xy_list is None:
                 self._xy_list = []
 
-            xy_len = len(self._xy_list)
-            if (
-                xy_len >= 4
-                and self._xy_list[0] - self._DELTA < x < self._xy_list[0] + self._DELTA
-                and self._xy_list[1] - self._DELTA < y < self._xy_list[1] + self._DELTA
-            ):
-                self._xy_list.append(self._xy_list[0])
-                self._xy_list.append(self._xy_list[1])
+            if selection.try_close_polygon(x, y, self._xy_list, self._DELTA):
                 self._select_by_polygon_select_end(event)
                 return
 
@@ -127,23 +108,17 @@ class Selection:
 
         self._canvas.delete(self._canvas.TAG)
 
-        x_max = self._canvas.image.width - 1
-        y_max = self._canvas.image.height - 1
-
-        draw = ImageDraw.Draw(self._canvas.selected_mask_img)
-
-        if self._mode == "replace":
-            draw.rectangle([0, 0, x_max, y_max], fill="black")
-
-        if self._mode == "subtract":
-            draw.polygon(self._xy_list, fill="black")
-        else:  # add or replace
-            draw.polygon(self._xy_list, fill="white")
+        selection.apply_polygon_to_mask(
+            self._canvas.image.width,
+            self._canvas.image.height,
+            self._canvas.selected_mask_img,
+            self._mode,
+            self._xy_list,
+        )
 
         self._xy_list = None
 
-        self._canvas.composer.set_force_update_mask()
-        self._canvas.update_canvas()
+        self._refresh_mask_canvas()
 
     def _select_by_polygon_key_backspace(self, event: Event):
         if self._xy_list is None:
@@ -226,52 +201,13 @@ class Selection:
 
         self._select_init_mask()
 
-        x, y = self._canvas.to_pict_xy(event.x, event.y)
-        x = int(x)
-        y = int(y)
+        raw_x, raw_y = self._canvas.to_pict_xy(event.x, event.y)
 
-        x_max = self._canvas.image.width - 1
-        y_max = self._canvas.image.height - 1
+        selection.apply_color_selection_to_mask(
+            raw_x, raw_y, self._canvas.image, self._canvas.selected_mask_img, self._mode, self._THRESH, fill_limit
+        )
 
-        x = max(x, 0)
-        x = min(x, x_max)
-        y = max(y, 0)
-        y = min(y, y_max)
-
-        draw = ImageDraw.Draw(self._canvas.selected_mask_img)
-
-        if self._mode == "replace":
-            draw.rectangle([0, 0, x_max, y_max], fill=0)
-
-        if self._mode == "subtract":
-            fill_color = 0
-        else:  # add or replace
-            fill_color = 255
-
-        if not fill_limit:
-            pixels_mask = self._canvas.selected_mask_img.load()
-            pixels_image = self._canvas.image.load()
-
-            assert pixels_image is not None
-
-            try:
-                background = pixels_image[x, y]
-            except (ValueError, IndexError):
-                return
-
-            for ii in range(x_max + 1):
-                for jj in range(y_max + 1):
-                    try:
-                        p = pixels_image[ii, jj]
-                        if common.color_diff(p, background) <= self._THRESH:
-                            pixels_mask[ii, jj] = fill_color
-                    except (ValueError, IndexError):
-                        pass
-        else:
-            self._floodfill_mask(self._canvas.image, self._canvas.selected_mask_img, (x, y), fill_color)
-
-        self._canvas.composer.set_force_update_mask()
-        self._canvas.update_canvas()
+        self._refresh_mask_canvas()
 
     def _invert_mask(self):
         self._select_init_mask()
@@ -280,22 +216,15 @@ class Selection:
         self._canvas.selected_mask_img = tmp_mask_img
         del tmp_mask_img
 
-        self._canvas.composer.set_force_update_mask()
-        self._canvas.update_canvas()
+        self._refresh_mask_canvas()
 
     def fuzzy_select(self):
         self.select_by_color(fill_limit=True)
 
     def select_all(self):
         self._select_init_mask()
-
-        x_max = self._canvas.image.width - 1
-        y_max = self._canvas.image.height - 1
-        draw = ImageDraw.Draw(self._canvas.selected_mask_img)
-        draw.rectangle([0, 0, x_max, y_max], fill=255)
-
-        self._canvas.composer.set_force_update_mask()
-        self._canvas.update_canvas()
+        selection.fill_mask(self._canvas.image, self._canvas.selected_mask_img)
+        self._refresh_mask_canvas()
 
     def _select_init_mask(self):
         if self._canvas.composer is None:
@@ -316,58 +245,12 @@ class Selection:
     def deselect_all(self):
         self._canvas.selected_mask_img = None
         self._canvas.composer.mask_img = None
-
-        self._canvas.composer.set_force_update_mask()
-        self._canvas.update_canvas()
+        self._refresh_mask_canvas()
 
     def set_mask_type(self, type: int = 0):
         self._canvas.composer.mask_type = type
+        self._refresh_mask_canvas()
+
+    def _refresh_mask_canvas(self):
         self._canvas.composer.set_force_update_mask()
         self._canvas.update_canvas()
-
-    def _floodfill_mask(
-        self,
-        image: Image.Image,
-        mask: Image.Image,
-        xy: tuple[int, int],
-        value: float | tuple[int, ...],
-        border: float | tuple[int, ...] | None = None,
-        thresh: float = 0,
-    ) -> None:
-        pixel = image.copy().load()
-        pixel_m = mask.load()
-        assert pixel is not None
-        assert pixel_m is not None
-        x, y = xy
-        try:
-            background = pixel[x, y]
-            pixel[x, y] = value
-            pixel_m[x, y] = value
-        except (ValueError, IndexError):
-            return  # seed point outside image
-        edge = {(x, y)}
-
-        # Default floodfill algorithm.
-        full_edge = {(x, y)}
-        while edge:
-            new_edge = set()
-            for x, y in edge:
-                for s, t in ((x + 1, y), (x - 1, y), (x, y + 1), (x, y - 1)):
-                    # If already processed, or if a coordinate is negative, skip
-                    if (s, t) in full_edge or s < 0 or t < 0:
-                        continue
-                    try:
-                        p = pixel[s, t]
-                    except (ValueError, IndexError):
-                        pass
-                    else:
-                        if border is None:
-                            fill = common.color_diff(p, background) <= thresh
-                        else:
-                            fill = p not in (value, border)
-                        if fill:
-                            pixel[s, t] = value
-                            pixel_m[s, t] = value
-                            new_edge.add((s, t))
-                        full_edge.add((s, t))
-            edge = new_edge
