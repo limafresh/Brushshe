@@ -12,7 +12,7 @@ from logic import generate_inverted_icon
 from PIL import Image, ImageTk
 from ui import BrCanvas, BrushPalette, Tooltip, messagebox
 from ui.CTkMenuBar import CTkMenuBar, CTkTitleMenu, CustomDropdownMenu
-from utils.common import resource
+from utils.resource import resource
 from utils.translator import _
 
 from .logic import Logic

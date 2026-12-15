@@ -13,7 +13,7 @@ from tkinter import Canvas, Event
 
 import customtkinter as ctk
 from PIL import Image, ImageTk
-from utils.common import resource
+from utils.resource import resource
 from utils.translator import _
 
 

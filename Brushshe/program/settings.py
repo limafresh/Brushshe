@@ -11,8 +11,8 @@ import customtkinter as ctk
 from constants import Constants
 from PIL import ImageTk
 from ui import IntSpinbox, Scroll
-from utils.common import resource
 from utils.config_loader import config, save_config
+from utils.resource import resource
 from utils.translator import _
 
 

@@ -14,8 +14,8 @@ from constants import Constants
 from logic import state
 from PIL import Image, ImageChops, ImageDraw
 from ui import AskColor, messagebox
-from utils.common import resource
 from utils.config_loader import config, config_file_path
+from utils.resource import resource
 from utils.translator import _
 
 

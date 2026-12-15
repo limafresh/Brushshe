@@ -7,7 +7,7 @@ from collections.abc import Callable
 import customtkinter as ctk
 from PIL import Image, ImageTk
 from ui import IntSpinbox, messagebox
-from utils.common import resource
+from utils.resource import resource
 from utils.translator import _
 
 

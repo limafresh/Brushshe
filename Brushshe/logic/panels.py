@@ -9,8 +9,8 @@ from tkinter import Event, filedialog
 import customtkinter as ctk
 from PIL import Image, ImageOps
 from ui import AskColor, Tooltip, messagebox
-from utils.common import resource
 from utils.config_loader import config, save_config
+from utils.resource import resource
 from utils.translator import _
 
 

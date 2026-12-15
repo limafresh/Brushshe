@@ -6,8 +6,8 @@ from pathlib import PurePath
 
 import customtkinter as ctk
 from program import Brushshe
-from utils.common import resource
 from utils.config_loader import config
+from utils.resource import resource
 
 ctk.set_appearance_mode(config.get("Brushshe", "theme"))
 

@@ -10,7 +10,7 @@ from constants import Constants
 from core.gradient_fill import DIRECTIONS
 from PIL import Image
 from ui import BrCanvas, Tooltip
-from utils.common import resource
+from utils.resource import resource
 from utils.translator import _
 
 from . import state

@@ -12,7 +12,7 @@ from PIL import Image, ImageTk
 from ui import Scroll, Tooltip, messagebox
 from ui.CTkMenuBar import CTkMenuBar, CustomDropdownMenu
 from utils import cache
-from utils.common import resource
+from utils.resource import resource
 from utils.translator import _
 
 

@@ -10,8 +10,8 @@ from constants import Constants
 from core import BrushSmoother, SmoothedPoint, draw_recoloring_line, gradient_fill
 from PIL import ImageColor, ImageDraw, ImageFont
 from ui import BrCanvas
-from utils.common import resource
 from utils.config_loader import config
+from utils.resource import resource
 from utils.translator import _
 
 from . import state
