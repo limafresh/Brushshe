@@ -9,13 +9,3 @@ import sys
 def resource(relative_path):
     base_path = getattr(sys, "_MEIPASS", os.path.dirname(os.path.dirname(os.path.abspath(__file__))))
     return os.path.join(base_path, relative_path)
-
-
-def rgb_tuple_to_rgba_tuple(color: tuple[int, int, int], alpha: int) -> tuple[int, int, int, int]:
-    try:
-        result = (color[0], color[1], color[2], alpha)
-    except Exception:
-        print("Error: Wrong color.")
-        result = (0, 0, 0, 0)
-
-    return result

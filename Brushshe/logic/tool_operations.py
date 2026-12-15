@@ -10,7 +10,7 @@ from constants import Constants
 from core.gradient_fill import DIRECTIONS
 from PIL import Image
 from ui import BrCanvas, Tooltip
-from utils.common import resource, rgb_tuple_to_rgba_tuple
+from utils.common import resource
 from utils.translator import _
 
 from . import state
@@ -152,7 +152,7 @@ class ToolOperations:
             # For shape, etc.
             color = state.brush_color
             if self._canvas.image.mode == "RGBA":
-                color = rgb_tuple_to_rgba_tuple(self._rgb_color_to_tuple(color), 255)
+                color = (*self._rgb_color_to_tuple(color), 255)
 
         return color
 
