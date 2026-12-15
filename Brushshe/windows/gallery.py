@@ -12,7 +12,7 @@ from PIL import Image, ImageTk
 from ui import Scroll, Tooltip, messagebox
 from ui.CTkMenuBar import CTkMenuBar, CustomDropdownMenu
 from utils import cache
-from utils.common import resource, shorten_filename
+from utils.common import resource
 from utils.translator import _
 
 
@@ -140,7 +140,7 @@ class Gallery(ctk.CTkToplevel):
                     delete_image_button.place(x=5, y=5)
                     Tooltip(delete_image_button, message=_("Delete"))
 
-                    label_content = shorten_filename(name_without_ext)
+                    label_content = self._shorten_filename(name_without_ext)
                     filename_label = ctk.CTkLabel(image_frame, text=label_content, cursor="xterm")
                     filename_label.grid(row=1, column=0)
 
@@ -198,7 +198,7 @@ class Gallery(ctk.CTkToplevel):
             else:
                 label_text = text
 
-        label_content = shorten_filename(label_text)
+        label_content = self._shorten_filename(label_text)
 
         filename_entry.destroy()
 
@@ -208,6 +208,12 @@ class Gallery(ctk.CTkToplevel):
         new_filename_label.bind(
             "<Button-1>", lambda e: self._on_filename_label_click(e, parent, label_text, new_path, extension)
         )
+
+    def _shorten_filename(self, filename: str, max_length: int = 20) -> str:
+        if len(filename) > max_length:
+            return filename[: max_length - 3] + "..."
+        else:
+            return filename
 
     def _delete_image(self, img_path: str):
         msg = messagebox.Messagebox(
