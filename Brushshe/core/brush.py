@@ -2,15 +2,26 @@
 # License, v. 2.0. If a copy of the MPL was not distributed with this
 # file, You can obtain one at https://mozilla.org/MPL/2.0/.
 
+from PIL import Image, ImageDraw
 
-def bh_draw_line(image_draw, x1, y1, x2, y2, color, size, brush_shape, tool):
+
+def draw_line(
+    image_draw: ImageDraw.Draw,
+    x1: float,
+    y1: float,
+    x2: float,
+    y2: float,
+    color: str | tuple,
+    size: int,
+    brush_shape: str,
+):
     dx = abs(x2 - x1)
     dy = abs(y2 - y1)
     sx = 1 if x1 < x2 else -1
     sy = 1 if y1 < y2 else -1
     err = dx - dy
 
-    if brush_shape == "circle" or tool == "shape":
+    if brush_shape == "circle":
         image_draw_shape = image_draw.ellipse
     elif brush_shape == "square":
         image_draw_shape = image_draw.rectangle
@@ -43,10 +54,18 @@ def bh_draw_line(image_draw, x1, y1, x2, y2, color, size, brush_shape, tool):
             y1 += sy
 
 
-def bh_draw_recoloring_line(image, x1, y1, x2, y2, color_from, color_to, size):
+def draw_recoloring_line(
+    image: Image.Image,
+    x1: float,
+    y1: float,
+    x2: float,
+    y2: float,
+    color_from: tuple,
+    color_to: tuple,
+    size: int,
+):
     d1 = (size - 1) // 2
     d2 = size // 2
-    # dd = (d2 - d1) / 2
     max_x = image.width
     max_y = image.height
 
@@ -58,10 +77,6 @@ def bh_draw_recoloring_line(image, x1, y1, x2, y2, color_from, color_to, size):
     sy = 1 if y1 < y2 else -1
     err = dx - dy
 
-    # It's for circuit brush, but it work too slow.
-    # ((ii - x - dd) ** 2 + (jj - y - dd) ** 2 < ((d1 + d2 + .5)/2) ** 2
-
-    # buffer = set()
     is_line = False
 
     while True:
@@ -74,10 +89,7 @@ def bh_draw_recoloring_line(image, x1, y1, x2, y2, color_from, color_to, size):
                     for jj in range(int(y - d1), int(y + d2 + 1)):
                         if ii >= 0 and ii < max_x and jj >= 0 and jj < max_y and image.getpixel((ii, jj)) == color_from:
                             image.putpixel((ii, jj), color_to)
-                            # buffer.add((ii, jj))
             else:
-                # Now we can check firsts or lasts lines only.
-
                 # Checking horizontal movement.
                 if sx > 0:
                     ii = int(x + d2)
@@ -87,7 +99,6 @@ def bh_draw_recoloring_line(image, x1, y1, x2, y2, color_from, color_to, size):
                 for jj in range(int(y - d1), int(y + d2 + 1)):
                     if ii >= 0 and ii < max_x and jj >= 0 and jj < max_y and image.getpixel((ii, jj)) == color_from:
                         image.putpixel((ii, jj), color_to)
-                        # buffer.add((ii, jj))
 
                 # Checking vertical movement.
                 if sy > 0:
@@ -98,10 +109,8 @@ def bh_draw_recoloring_line(image, x1, y1, x2, y2, color_from, color_to, size):
                 for ii in range(int(x - d1), int(x + d2 + 1)):
                     if ii >= 0 and ii < max_x and jj >= 0 and jj < max_y and image.getpixel((ii, jj)) == color_from:
                         image.putpixel((ii, jj), color_to)
-                        # buffer.add((ii, jj))
 
         if abs(x - x2) < 1 and abs(y - y2) < 1:
-            # self.draw.point([*buffer], fill=color)
             break
 
         e2 = err * 2

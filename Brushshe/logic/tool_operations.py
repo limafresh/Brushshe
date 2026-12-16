@@ -2,17 +2,114 @@
 # License, v. 2.0. If a copy of the MPL was not distributed with this
 # file, You can obtain one at https://mozilla.org/MPL/2.0/.
 
+import math
+from tkinter import Event
+
 import customtkinter as ctk
 from constants import Constants
-from PIL import ImageFont
-from ui.tooltip import Tooltip
-from utils.common import resource
+from core.gradient_fill import DIRECTIONS
+from PIL import Image
+from ui import BrCanvas, Tooltip
+from utils.resource import resource
 from utils.translator import _
+
+from . import state
+from .edit_tools import EditTools
+from .image_operations import ImageOperations
+from .paint_tools import PaintTools
 
 
 class ToolOperations:
-    def change_tool_size_bind(self, event=None, delta=1):
-        new_size = self.get_tool_size() + delta
+    def __init__(self, canvas: BrCanvas, tool_config_docker: ctk.CTkFrame):
+        self._canvas = canvas
+        self._tool_config_docker = tool_config_docker
+
+        self._support_size: bool = False
+        self._percent: bool = False
+
+        self._paint_tools: PaintTools | None = None
+        self._edit_tools: EditTools | None = None
+        self._image_ops: ImageOperations | None = None
+
+        self._gradient_fill_directions: dict[str, str] = {_(direction): direction for direction in DIRECTIONS}
+        self._effects_dict: dict[str, str] = {_(effect): effect for effect in Constants.EFFECTS_VALUES}
+        self._current_font: str = "Open Sans"
+
+        self._is_gradient_fill = ctk.BooleanVar(value=False)
+        self._is_insert_smoothing = ctk.BooleanVar(value=False)
+        self._is_sticker_use_real_size = ctk.BooleanVar(value=False)
+
+    def set_tool(
+        self,
+        tool: str,
+        tool_name: str,
+        tool_size: int | None,
+        from_: int | None,
+        to: int | None,
+        cursor: str,
+        percent: bool = False,
+        change_brush_shape: bool = False,
+    ):
+        state.current_tool = tool
+
+        for event in self._canvas.bind():
+            if event not in self._canvas.keep_events:
+                self._canvas.unbind(event)
+
+        for child in self._tool_config_docker.winfo_children():
+            child.destroy()
+
+        self.tool_label = ctk.CTkLabel(self._tool_config_docker, text=None)
+        self.tool_label.pack(side="left", padx=1)
+
+        if tool_size is None or from_ is None or to is None:
+            self._support_size = False
+            self.tool_label.configure(text=tool_name)
+        else:
+            self._support_size = True
+            self.tool_label.configure(text=tool_name + ":")
+
+            state.tool_size = tool_size
+
+            self.tool_size_slider = ctk.CTkSlider(
+                self._tool_config_docker, command=self._change_tool_size, from_=from_, to=to
+            )
+            self.tool_size_slider.set(state.tool_size)
+            self.tool_size_slider.pack(side="left", padx=1)
+
+            self.tool_size_tooltip = Tooltip(self.tool_size_slider, message=state.tool_size)
+
+            self.tool_size_label = ctk.CTkLabel(self._tool_config_docker, text=None)
+            self.tool_size_label.pack(side="left", padx=5)
+
+            self._percent = percent
+            if self._percent:
+                self.tool_size_label.configure(text=f"{state.tool_size} %")
+            else:
+                self.tool_size_label.configure(text=state.tool_size)
+
+        if change_brush_shape:
+            segmented_button = ctk.CTkSegmentedButton(
+                self._tool_config_docker, values=["●", "■"], command=self._change_brush_shape
+            )
+            segmented_button.set({"circle": "●", "square": "■"}[state.brush_shape])
+            segmented_button.pack(side="left", padx=5)
+
+        self._add_widgets_for_individual_tools()
+
+        self._canvas.configure(cursor=cursor)
+        self._canvas.delete(self._canvas.TAG)
+
+    def _change_brush_shape(self, value: str):
+        state.brush_shape = {"●": "circle", "■": "square"}[value]
+
+    def get_tool_size(self) -> int:
+        return state.tool_size
+
+    def get_brush_shape(self) -> str:
+        return state.brush_shape
+
+    def change_tool_size_bind(self, event: Event | None = None, delta: int = 1):
         max_sizes = {
             "brush": 50,
             "r-brush": 50,
@@ -24,128 +121,138 @@ class ToolOperations:
             "insert": 500,
             "real size sticker": 500,
         }
+
+        new_size = state.tool_size + delta
         new_size = max(new_size, 1)
-        new_size = min(new_size, max_sizes[self.current_tool])
-        self.change_tool_size(new_size)
-        self.ui.tool_size_slider.set(int(new_size))
+        if max_sizes.get(state.current_tool):
+            new_size = min(new_size, max_sizes[state.current_tool])
 
-    def change_tool_size(self, value):
-        self.tool_size = int(value)
-        self.ui.tool_size_tooltip.configure(message=self.tool_size)
+        self._change_tool_size(new_size)
 
-        if self.tool_size_dict.get(self.current_tool):
-            self.tool_size_dict[self.current_tool] = int(value)
+    def _change_tool_size(self, value):
+        if self._support_size:
+            state.tool_size = int(value)
 
-        if self.current_tool in ["insert", "real size sticker"]:
-            self.ui.tool_size_label.configure(text=f"{self.tool_size} %")
-        else:
-            self.ui.tool_size_label.configure(text=self.tool_size)
+            self.tool_size_slider.set(state.tool_size)
+            self.tool_size_tooltip.set(state.tool_size)
 
-    def get_tool_size(self):
-        return self.tool_size_dict.get(self.current_tool) or self.tool_size
-
-    def set_tool(self, tool, tool_name, tool_size, from_, to, cursor):
-        self.current_tool = tool
-
-        self.ui.canvas.unbind("<Button-1>")
-        self.ui.canvas.unbind("<Shift-Button-1>")
-        self.ui.canvas.unbind("<Control-Button-1>")
-        self.ui.canvas.unbind("<ButtonPress-1>")
-        self.ui.canvas.unbind("<ButtonRelease-1>")
-        self.ui.canvas.unbind("<B1-Motion>")
-        self.ui.canvas.unbind("<Motion>")
-        self.ui.canvas.unbind("<Leave>")
-        self.ui.canvas.unbind("<BackSpace>")
-        self.ui.canvas.unbind("<Return>")
-
-        for child in self.ui.tool_config_docker.winfo_children():
-            child.destroy()
-
-        self.ui.tool_label = ctk.CTkLabel(self.ui.tool_config_docker, text=None)
-        self.ui.tool_label.pack(side=ctk.LEFT, padx=1)
-
-        self.ui.tool_size_slider = ctk.CTkSlider(self.ui.tool_config_docker, command=self.change_tool_size)
-        self.ui.tool_size_slider.pack(side=ctk.LEFT, padx=1)
-        self.ui.tool_size_tooltip = Tooltip(self.ui.tool_size_slider)
-        self.ui.tool_size_label = ctk.CTkLabel(self.ui.tool_config_docker, text=None)
-        self.ui.tool_size_label.pack(side=ctk.LEFT, padx=5)
-
-        if tool_size is None and from_ is None and to is None:
-            self.ui.tool_label.configure(text=_(tool_name))
-            self.ui.tool_size_slider.pack_forget()
-            self.ui.tool_size_label.pack_forget()
-        else:
-            self.ui.tool_label.configure(text=_(tool_name) + ":")
-            self.tool_size = tool_size
-            self.ui.tool_size_slider.configure(from_=from_, to=to)
-            self.ui.tool_size_slider.set(self.tool_size)
-            self.ui.tool_size_slider.pack(side=ctk.LEFT, padx=1)
-            if self.current_tool in ["insert", "real size sticker"]:
-                self.ui.tool_size_label.configure(text=f"{self.tool_size} %")
+            if self._percent:
+                self.tool_size_label.configure(text=f"{state.tool_size} %")
             else:
-                self.ui.tool_size_label.configure(text=self.tool_size)
-            self.ui.tool_size_label.pack(side=ctk.LEFT, padx=5)
-            self.ui.tool_size_tooltip.configure(message=self.tool_size)
+                self.tool_size_label.configure(text=state.tool_size)
+        else:
+            print("The current tool does not support changing the size!")
 
-        if self.current_tool in ["brush", "eraser"]:
-            brush_shape_btn = ctk.CTkSegmentedButton(
-                self.ui.tool_config_docker, values=["●", "■"], command=self.brush_shape_btn_callback
-            )
-            brush_shape_btn.set({"circle": "●", "square": "■"}[self.brush_shape])
-            brush_shape_btn.pack(side=ctk.LEFT, padx=5)
-        elif self.current_tool == "fill":
+    def get_tool_main_color(self) -> str | tuple[int, int, int, int]:
+        if state.current_tool == "eraser":
+            color = state.bg_color
+            if self._canvas.image.mode == "RGBA":
+                color = "#00000000"
+        else:
+            # For shape, etc.
+            color = state.brush_color
+            if self._canvas.image.mode == "RGBA":
+                color = (*self._rgb_color_to_tuple(color), 255)
+
+        return color
+
+    def _rgb_color_to_tuple(self, color: str) -> tuple[int, int, int]:
+        try:
+            rgb = self._canvas.winfo_rgb(color)
+            r = math.floor(rgb[0] / 256)
+            g = math.floor(rgb[1] / 256)
+            b = math.floor(rgb[2] / 256)
+        except Exception:
+            return (0, 0, 0)
+
+        return (r, g, b)
+
+    def bind_providers(self, paint_tools: PaintTools, edit_tools: EditTools, image_ops: ImageOperations):
+        self._paint_tools = paint_tools
+        self._edit_tools = edit_tools
+        self._image_ops = image_ops
+
+    def _add_widgets_for_individual_tools(self):
+        if self._paint_tools is None or self._edit_tools is None or self._image_ops is None:
+            return
+
+        if state.current_tool == "fill":
             ctk.CTkCheckBox(
-                self.ui.tool_config_docker,
+                self._tool_config_docker,
                 text=_("Gradient"),
-                variable=self.is_gradient_fill,
-            ).pack(side=ctk.LEFT, padx=5)
-            self.gradient_mode_optionmenu = ctk.CTkOptionMenu(
-                self.ui.tool_config_docker,
-                values=[_("Vertically"), _("Horizontally"), _("Diagonally"), _("Radially"), _("Rings"), _("Noise")],
-            )
-            self.gradient_mode_optionmenu.set(_("Vertically"))
-            self.gradient_mode_optionmenu.pack(side=ctk.LEFT, padx=1)
-        elif self.current_tool == "text":
-            self.tx_entry = ctk.CTkEntry(self.ui.tool_config_docker, placeholder_text=_("Enter text..."))
-            self.tx_entry.pack(side=ctk.LEFT, padx=5)
+                variable=self._is_gradient_fill,
+                command=self._toggle_gradient_fill,
+            ).pack(side="left", padx=5)
+
+            ctk.CTkOptionMenu(
+                self._tool_config_docker,
+                values=list(self._gradient_fill_directions.keys()),
+                command=self._change_gradient_fill_direction,
+            ).pack(side="left", padx=1)
+        elif state.current_tool == "text":
+            text_entry = ctk.CTkEntry(self._tool_config_docker, placeholder_text=_("Enter text..."))
+            text_entry.pack(side="left", padx=5)
+            text_entry.bind("<KeyRelease>", self._update_text_content)
 
             font_optionmenu = ctk.CTkOptionMenu(
-                self.ui.tool_config_docker,
+                self._tool_config_docker,
                 values=Constants.FONTS,
                 dynamic_resizing=False,
-                command=self.font_optionmenu_callback,
+                command=self._font_optionmenu_callback,
             )
-            font_optionmenu.set(self.current_font)
-            font_optionmenu.pack(side=ctk.LEFT, padx=1)
-        elif self.current_tool == "sticker" or self.current_tool == "real size sticker":
+            font_optionmenu.set(self._current_font)
+            font_optionmenu.pack(side="left", padx=1)
+        elif state.current_tool == "insert":
             ctk.CTkCheckBox(
-                self.ui.tool_config_docker,
+                self._tool_config_docker,
+                text=_("Smoothing"),
+                variable=self._is_insert_smoothing,
+                command=self._toggle_insert_smoothing,
+            ).pack(side="left", padx=5)
+        elif state.current_tool in ["sticker", "real size sticker"]:
+            ctk.CTkCheckBox(
+                self._tool_config_docker,
                 text=_("Use real size"),
-                variable=self.is_sticker_use_real_size,
+                variable=self._is_sticker_use_real_size,
                 command=self.set_current_sticker,
-            ).pack(side=ctk.LEFT, padx=5)
-        elif self.current_tool == "effects":
-            self.effects_optionmenu = ctk.CTkOptionMenu(
-                self.ui.tool_config_docker, values=[_(value) for value in Constants.EFFECTS_VALUES]
-            )
-            self.effects_optionmenu.pack(side=ctk.LEFT, padx=5)
-            ctk.CTkButton(self.ui.tool_config_docker, text="OK", width=35, command=self.apply_effect).pack(
-                side=ctk.LEFT, padx=1
-            )
-        elif self.current_tool == "insert":
-            ctk.CTkCheckBox(self.ui.tool_config_docker, text=_("Smoothing"), variable=self.is_insert_smoothing).pack(
-                side=ctk.LEFT, padx=5
-            )
+            ).pack(side="left", padx=5)
+        elif state.current_tool == "effects":
+            effects_optionmenu = ctk.CTkOptionMenu(self._tool_config_docker, values=list(self._effects_dict.keys()))
+            effects_optionmenu.pack(side="left", padx=5)
 
-        self.ui.focus_set()
+            ctk.CTkButton(
+                self._tool_config_docker,
+                text="OK",
+                width=35,
+                command=lambda: self._image_ops.apply_effect(self._effects_dict[effects_optionmenu.get()]),
+            ).pack(side="left", padx=1)
 
-        self.ui.canvas.configure(cursor=cursor)
-        self.ui.canvas.delete("tools")
+    def _toggle_gradient_fill(self):
+        self._paint_tools.is_gradient_fill = self._is_gradient_fill.get()
 
-    def brush_shape_btn_callback(self, value):
-        self.brush_shape = {"●": "circle", "■": "square"}[value]
+    def _change_gradient_fill_direction(self, choice: str):
+        self._paint_tools.gradient_fill_direction = self._gradient_fill_directions[choice]
 
-    def font_optionmenu_callback(self, value):
-        self.current_font = value
-        self.font_path = resource(Constants.FONTS_DICT.get(value))
-        self.imagefont = ImageFont.truetype(self.font_path, self.tool_size)
+    def _update_text_content(self, event: Event):
+        self._paint_tools.text_content = event.widget.get()
+
+    def _font_optionmenu_callback(self, value: str):
+        self._current_font = value
+        self._paint_tools.font_path = resource(Constants.FONTS_DICT.get(value))
+
+    def _toggle_insert_smoothing(self):
+        self._edit_tools.is_insert_smoothing = self._is_insert_smoothing.get()
+
+    def set_current_sticker(self, sticker_image: Image.Image | None = None):
+        if sticker_image:
+            self.last_sticker_image = sticker_image
+
+        if not self._is_sticker_use_real_size.get():
+            self.set_tool("sticker", _("Stickers"), Constants.STICKER_SIZE, 10, 250, "cross")
+        else:
+            self.set_tool("real size sticker", _("Stickers"), 100, 1, 500, "cross", True)
+
+        self._edit_tools.insert_simple(self.last_sticker_image)
+
+    def effects(self):
+        self.set_tool("effects", _("Effects"), 10, 1, 20, "circle")

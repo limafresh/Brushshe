@@ -134,7 +134,7 @@
 	"Deselect all": "सबको अचयनित करो",
 	"Select all": "सबका चयन करें",
 	"Add-ons": "ऐड-ऑन",
-	"Open and run add-on from file": "फ़ाइल से ऐड-ऑन खोलें और चलाएँ",
+	"Run from file without installation": "बिना इंस्टॉलेशन के फ़ाइल से चलाएं",
 	"Add-on Manager": "ऐड-ऑन प्रबंधक",
 	"Wiki": "विकि",
 	"Fuzzy select (limited select by color)": "फ़ज़ी सेलेक्ट (रंग के हिसाब से सीमित सेलेक्ट)",
@@ -160,7 +160,6 @@
 	"by": "द्वारा",
 	"Uninstall add-on": "ऐड-ऑन अनइंस्टॉल करें",
 	"Run": "दौड़ना",
-	"Installed add-ons": "इंस्टॉल किए गए ऐड-ऑन",
 	"From set": "सेट से",
 	"From file": "लेख्यपत्र से",
 	"From URL": "URL से",
@@ -183,5 +182,8 @@
 	"Exported": "निर्यात किए गए",
 	"Smoothing": "चौरसाई",
 	"Run add-on": "ऐड-ऑन चलाएँ",
-	"Add-on error:": "ऐड-ऑन त्रुटि:"
+	"Add-on error:": "ऐड-ऑन त्रुटि:",
+	"All add-ons": "सभी ऐड-ऑन",
+	"User add-ons": "उपयोगकर्ता ऐड-ऑन",
+	"Standard add-ons": "मानक ऐड-ऑन"
 }

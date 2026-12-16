@@ -2,149 +2,204 @@
 # License, v. 2.0. If a copy of the MPL was not distributed with this
 # file, You can obtain one at https://mozilla.org/MPL/2.0/.
 
-from core.bezier import make_bezier
-from core.bhbrush import bh_draw_line
+from collections.abc import Callable
+from tkinter import Event
+
+from constants import Constants
+from core import bezier, draw_line
 from PIL import ImageDraw
+from ui import BrCanvas
+from utils.translator import _
+
+from . import state
 
 
 class Shapes:
-    def create_shape(self, shape):
-        self.x_begin, self.y_begin = None, None
-        self.shape = shape
+    _SHIFT_MASK = 0x0001
+
+    def __init__(
+        self,
+        canvas: BrCanvas,
+        set_tool: Callable,
+        get_contrast_color: Callable,
+        get_tool_main_color: Callable,
+        record_action: Callable,
+    ):
+        self._canvas = canvas
+        self._set_tool = set_tool
+        self._get_contrast_color = get_contrast_color
+        self._get_tool_main_color = get_tool_main_color
+        self._record_action = record_action
+
+        self._img_x: float | None = None
+        self._img_y: float | None = None
+        self._canv_x: float | None = None
+        self._canv_y: float | None = None
+        self._shape: str | None = None
+        self._shape_id: int | None = None
+        self._canvas_points: list[tuple[float, float]] = []
+        self._image_points: list[tuple[float, float]] = []
+
+    def create_shape(self, shape: str):
+        self._img_x, self._img_y = None, None
+        self._shape = shape
 
         if shape == "Fill rectangle" or shape == "Fill oval":
-            self.set_tool("shape", shape, None, None, None, "cross")
+            self._set_tool("shape", _(shape), None, None, None, "cross")
         else:
-            self.set_tool("shape", shape, self.shape_size, 1, 50, "cross")
+            self._set_tool("shape", _(shape), Constants.SHAPE_SIZE, 1, 50, "cross")
 
-        self.ui.canvas.bind("<ButtonPress-1>", self.start_shape)
-        self.ui.canvas.bind("<B1-Motion>", self.draw_shape)
-        self.ui.canvas.bind("<ButtonRelease-1>", self.end_shape)
+        self._canvas.bind("<ButtonPress-1>", self._start_shape)
+        self._canvas.bind("<B1-Motion>", self._draw_shape)
+        self._canvas.bind("<ButtonRelease-1>", self._end_shape)
 
-    def start_shape(self, event):
-        self.shape_x, self.shape_y = self.ui.canvas.canvasx(event.x), self.ui.canvas.canvasy(event.y)
-        self.x_begin, self.y_begin = self.canvas_to_pict_xy(event.x, event.y)
-        self.get_contrast_color()
+    def _start_shape(self, event: Event):
+        self._canv_x, self._canv_y = self._canvas.canvasx(event.x), self._canvas.canvasy(event.y)
+        self._img_x, self._img_y = self._canvas.to_pict_xy(event.x, event.y)
 
         shape_methods = {
-            "Rectangle": self.ui.canvas.create_rectangle,
-            "Oval": self.ui.canvas.create_oval,
-            "Line": self.ui.canvas.create_line,
-            "Fill rectangle": self.ui.canvas.create_rectangle,
-            "Fill oval": self.ui.canvas.create_oval,
+            "Rectangle": self._canvas.create_rectangle,
+            "Oval": self._canvas.create_oval,
+            "Line": self._canvas.create_line,
+            "Fill rectangle": self._canvas.create_rectangle,
+            "Fill oval": self._canvas.create_oval,
         }
 
-        create_method = shape_methods.get(self.shape)
+        create_method = shape_methods.get(self._shape)
         if create_method:
-            param = "fill" if self.shape == "Line" else "outline"
-            self.shape_id = create_method(
-                self.shape_x, self.shape_y, self.shape_x, self.shape_y, **{param: self.contrast_color}
+            param = "fill" if self._shape == "Line" else "outline"
+            self._shape_id = create_method(
+                self._canv_x, self._canv_y, self._canv_x, self._canv_y, **{param: self._get_contrast_color()}
             )
 
-    def draw_shape(self, event):
-        if not hasattr(self, "shape_x"):
-            return
-        x, y = self.ui.canvas.canvasx(event.x), self.ui.canvas.canvasy(event.y)
-        self.ui.canvas.coords(self.shape_id, self.shape_x, self.shape_y, x, y)
-
-    def end_shape(self, event):
-        if not hasattr(self, "shape_x"):
+    def _draw_shape(self, event: Event):
+        if self._canv_x is None:
             return
 
-        x_end, y_end = self.canvas_to_pict_xy(event.x, event.y)
+        x, y = self._canvas.canvasx(event.x), self._canvas.canvasy(event.y)
 
-        if self.x_begin < x_end:
-            x0, x1 = self.x_begin, x_end
-        else:
-            x0, x1 = x_end, self.x_begin
-        if self.y_begin < y_end:
-            y0, y1 = self.y_begin, y_end
-        else:
-            y0, y1 = y_end, self.y_begin
+        if event.state & self._SHIFT_MASK:
+            x, y = self.snap_to_square(self._canv_x, self._canv_y, x, y)
 
-        if self.selected_mask_img is None:
-            tmp_draw = ImageDraw.Draw(self.image)
+        self._canvas.coords(self._shape_id, self._canv_x, self._canv_y, x, y)
+
+    def _end_shape(self, event: Event):
+        if self._canv_x is None:
+            return
+
+        x_end, y_end = self._canvas.to_pict_xy(event.x, event.y)
+        if event.state & self._SHIFT_MASK:
+            x_end, y_end = self.snap_to_square(self._img_x, self._img_y, x_end, y_end)
+
+        if self._img_x < x_end:
+            x0, x1 = self._img_x, x_end
         else:
-            tmp_image = self.image.copy()
+            x0, x1 = x_end, self._img_x
+        if self._img_y < y_end:
+            y0, y1 = self._img_y, y_end
+        else:
+            y0, y1 = y_end, self._img_y
+
+        if self._canvas.selected_mask_img is None:
+            tmp_draw = ImageDraw.Draw(self._canvas.image)
+        else:
+            tmp_image = self._canvas.image.copy()
             tmp_draw = ImageDraw.Draw(tmp_image)
 
-        color = self.get_tool_main_color()
+        color = self._get_tool_main_color()
 
-        if self.shape == "Rectangle":
-            tmp_draw.rectangle([x0, y0, x1, y1], outline=self.brush_color, width=self.tool_size)
-        elif self.shape == "Oval":
-            tmp_draw.ellipse([x0, y0, x1, y1], outline=self.brush_color, width=self.tool_size)
-        elif self.shape == "Line":
-            # self.draw_line(x_begin, y_begin, x_end, y_end)
-            bh_draw_line(
+        if self._shape == "Rectangle":
+            tmp_draw.rectangle([x0, y0, x1, y1], outline=state.brush_color, width=state.tool_size)
+        elif self._shape == "Oval":
+            tmp_draw.ellipse([x0, y0, x1, y1], outline=state.brush_color, width=state.tool_size)
+        elif self._shape == "Line":
+            draw_line(
                 tmp_draw,
-                self.x_begin,
-                self.y_begin,
+                self._img_x,
+                self._img_y,
                 x_end,
                 y_end,
                 color,
-                self.tool_size,
-                self.brush_shape,
-                self.current_tool,
+                state.tool_size,
+                "circle",
             )
-        elif self.shape == "Fill rectangle":
-            tmp_draw.rectangle([x0, y0, x1, y1], fill=self.brush_color)
-        elif self.shape == "Fill oval":
-            tmp_draw.ellipse([x0, y0, x1, y1], fill=self.brush_color)
+        elif self._shape == "Fill rectangle":
+            tmp_draw.rectangle([x0, y0, x1, y1], fill=state.brush_color)
+        elif self._shape == "Fill oval":
+            tmp_draw.ellipse([x0, y0, x1, y1], fill=state.brush_color)
         else:
             print("Warning: Incorrect shape.")
 
-        if self.selected_mask_img is None:
+        if self._canvas.selected_mask_img is None:
             pass
         else:
-            self.image.paste(tmp_image, (0, 0), self.selected_mask_img)
+            self._canvas.image.paste(tmp_image, (0, 0), self._canvas.selected_mask_img)
             del tmp_image
 
-        self.update_canvas()
-        self.record_action()
+        self._canvas.update_canvas()
+        self._record_action()
 
-        # Removing unnecessary variables for normal selection of the next shape in the menu
-        #   and disabling other side effects.
-        del self.shape_x, self.shape_y
-        self.ui.canvas.delete(self.shape_id)
+        self._canv_x, self._canv_y = None, None
+        self._canvas.delete(self._shape_id)
 
-    def bezier_shape(self):
-        # Simple 4th point (cubic) Bezier curve.
+    def snap_to_square(self, x0: float, y0: float, x1: float, y1: float) -> tuple[float, float]:
+        dx = x1 - x0
+        dy = y1 - y0
 
-        self.canvas_points = []
-        self.image_points = []
-        self.bezier_id = None
+        side = max(abs(dx), abs(dy))
 
-        # Clear canvas.
-        self.update_canvas()
+        x1 = x0 + (side if dx >= 0 else -side)
+        y1 = y0 + (side if dy >= 0 else -side)
 
-        self.set_tool("shape", "Bezier", self.shape_size, 1, 50, "cross")
+        return x1, y1
 
-        self.ui.canvas.bind("<ButtonPress-1>", self.start_bezier)
-        self.ui.canvas.bind("<B1-Motion>", self.draw_bezier)
-        self.ui.canvas.bind("<ButtonRelease-1>", self.end_bezier)
-        self.ui.canvas.bind("<Motion>", self.draw_bezier)
+    def rectangle(self):
+        self.create_shape("Rectangle")
 
-    def start_bezier(self, event):
-        if len(self.canvas_points) == 0:
-            self.get_contrast_color()
+    def oval(self):
+        self.create_shape("Oval")
 
-            cx, cy = self.ui.canvas.canvasx(event.x), self.ui.canvas.canvasy(event.y)
+    def fill_rectangle(self):
+        self.create_shape("Fill rectangle")
 
-            self.canvas_points.append((cx, cy))
-            self.image_points.append(self.canvas_to_pict_xy(event.x, event.y))
+    def fill_oval(self):
+        self.create_shape("Fill oval")
 
-            self.bezier_id = self.ui.canvas.create_line(
-                cx, cy, cx, cy, fill=self.contrast_color, tag="tools"
-            )  # smooth="bezier"
+    def line(self):
+        self.create_shape("Line")
 
-    def draw_bezier(self, event):
-        if self.bezier_id is None or len(self.canvas_points) == 0:
+    def bezier(self):
+        self._canvas_points = []
+        self._image_points = []
+        self._shape_id = None
+
+        self._canvas.update_canvas()
+
+        self._set_tool("shape", _("Bezier"), Constants.SHAPE_SIZE, 1, 50, "cross")
+
+        self._canvas.bind("<ButtonPress-1>", self._start_bezier)
+        self._canvas.bind("<B1-Motion>", self._draw_bezier)
+        self._canvas.bind("<ButtonRelease-1>", self._end_bezier)
+        self._canvas.bind("<Motion>", self._draw_bezier)
+
+    def _start_bezier(self, event: Event):
+        if len(self._canvas_points) == 0:
+            cx, cy = self._canvas.canvasx(event.x), self._canvas.canvasy(event.y)
+
+            self._canvas_points.append((cx, cy))
+            self._image_points.append(self._canvas.to_pict_xy(event.x, event.y))
+
+            self._shape_id = self._canvas.create_line(
+                cx, cy, cx, cy, fill=self._get_contrast_color(), tag=self._canvas.TAG
+            )
+
+    def _draw_bezier(self, event: Event):
+        if self._shape_id is None or len(self._canvas_points) == 0:
             return
 
-        cx, cy = self.ui.canvas.canvasx(event.x), self.ui.canvas.canvasy(event.y)
-        len_p = len(self.canvas_points)
-        canvas_points_tmp = self.canvas_points.copy()
+        cx, cy = self._canvas.canvasx(event.x), self._canvas.canvasy(event.y)
+        len_p = len(self._canvas_points)
+        canvas_points_tmp = self._canvas_points.copy()
 
         if len_p <= 1:
             canvas_points_tmp.append((cx, cy))
@@ -153,93 +208,89 @@ class Shapes:
             canvas_points_tmp[len_p - 1] = (cx, cy)
 
         ts = [t / 32.0 for t in range(33)]  # 32 lines for preview.
-        b = make_bezier(canvas_points_tmp)
-        points = b(ts)
+        points = bezier(canvas_points_tmp, ts)
 
         # Do 2d array flat for canvas.coords
         points_flat = [j for sub in points for j in sub]
 
-        self.ui.canvas.coords(self.bezier_id, *points_flat)
+        self._canvas.coords(self._shape_id, *points_flat)
 
-    def end_bezier(self, event):
-        if self.bezier_id is None or len(self.canvas_points) == 0:
+    def _end_bezier(self, event: Event):
+        if self._shape_id is None or len(self._canvas_points) == 0:
             return
 
-        cx, cy = self.ui.canvas.canvasx(event.x), self.ui.canvas.canvasy(event.y)
-        px, py = self.canvas_to_pict_xy(event.x, event.y)
-        len_p = len(self.canvas_points)
+        cx, cy = self._canvas.canvasx(event.x), self._canvas.canvasy(event.y)
+        px, py = self._canvas.to_pict_xy(event.x, event.y)
+        len_p = len(self._canvas_points)
         stop = False
 
         if len_p <= 1:
-            self.canvas_points.append((cx, cy))
-            self.image_points.append((px, py))
+            self._canvas_points.append((cx, cy))
+            self._image_points.append((px, py))
         else:
-            tx, ty = self.canvas_points[len_p - 2]
+            tx, ty = self._canvas_points[len_p - 2]
 
             if cx == tx and cy == ty and len_p > 2:
                 stop = True
             else:
-                self.canvas_points.append(self.canvas_points[len_p - 1])
-                self.canvas_points[len_p - 1] = (cx, cy)
+                self._canvas_points.append(self._canvas_points[len_p - 1])
+                self._canvas_points[len_p - 1] = (cx, cy)
 
-                len_ip = len(self.image_points)
-                self.image_points.append(self.image_points[len_ip - 1])
-                self.image_points[len_ip - 1] = (px, py)
+                len_ip = len(self._image_points)
+                self._image_points.append(self._image_points[len_ip - 1])
+                self._image_points[len_ip - 1] = (px, py)
 
         # Finish
-        if len(self.canvas_points) >= 4 or stop:
+        if len(self._canvas_points) >= 4 or stop:
             # Calculate segments count.
             max_segments = 0
-            points_len = len(self.image_points)
-            for ii, ip in enumerate(self.image_points):
+            points_len = len(self._image_points)
+            for ii, ip in enumerate(self._image_points):
                 if ii < points_len - 1:
                     max_segments += max(
-                        abs(self.image_points[ii][0] - self.image_points[ii + 1][0]),
-                        abs(self.image_points[ii][1] - self.image_points[ii + 1][1]),
+                        abs(self._image_points[ii][0] - self._image_points[ii + 1][0]),
+                        abs(self._image_points[ii][1] - self._image_points[ii + 1][1]),
                     )
             max_segments = max_segments // 3
             max_segments = max(max_segments, 32)
 
             # Draw on picture.
             ts = [t / max_segments for t in range(int(max_segments + 1))]
-            b = make_bezier(self.image_points)
-            points = b(ts)
+            points = bezier(self._image_points, ts)
             points_len = len(points)
 
-            color = self.get_tool_main_color()
+            color = self._get_tool_main_color()
 
-            if self.selected_mask_img is None:
-                tmp_image = self.image
+            if self._canvas.selected_mask_img is None:
+                tmp_image = self._canvas.image
                 tmp_draw = ImageDraw.Draw(tmp_image)
             else:
-                tmp_image = self.image.copy()
+                tmp_image = self._canvas.image.copy()
                 tmp_draw = ImageDraw.Draw(tmp_image)
 
             for it, tt in enumerate(points):
                 if it < points_len - 1:
-                    bh_draw_line(
+                    draw_line(
                         tmp_draw,
                         int(tt[0]),
                         int(tt[1]),
                         int(points[it + 1][0]),
                         int(points[it + 1][1]),
                         color,
-                        self.tool_size,
-                        self.brush_shape,
-                        self.current_tool,
+                        state.tool_size,
+                        "circle",
                     )
 
-            if self.selected_mask_img is None:
+            if self._canvas.selected_mask_img is None:
                 pass
             else:
-                self.image.paste(tmp_image, (0, 0), self.selected_mask_img)
+                self._canvas.image.paste(tmp_image, (0, 0), self._canvas.selected_mask_img)
                 del tmp_image
 
-            self.ui.canvas.delete(self.bezier_id)
-            self.update_canvas()
-            self.record_action()
+            self._canvas.delete(self._shape_id)
+            self._canvas.update_canvas()
+            self._record_action()
 
-            # Reset nonlocal variables.
-            self.canvas_points = []
-            self.image_points = []
-            self.bezier_id = None
+            self._canvas_points = []
+            self._image_points = []
+            self._shape_id = None

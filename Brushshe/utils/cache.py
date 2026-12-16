@@ -7,16 +7,17 @@ import os
 import sys
 from pathlib import Path
 
-# FIXME: Need just use 'platformdirs' or 'appdirs' and do not go bananas.
+from PIL import Image
+
 if sys.platform == "win32":
     platform = "windows"
 elif sys.platform == "darwin":
     platform = "macos"
 else:
-    platform = "linux"  # Can be Android or FreeBSD too.
+    platform = "linux"
 
 
-def _get_win_folder_from_environ(csidl_name):
+def _get_win_folder_from_environ(csidl_name: str) -> str:
     env_var_name = {
         "CSIDL_APPDATA": "APPDATA",
         "CSIDL_COMMON_APPDATA": "ALLUSERSPROFILE",
@@ -25,7 +26,7 @@ def _get_win_folder_from_environ(csidl_name):
     return os.environ[env_var_name]
 
 
-def _get_win_folder_from_registry(csidl_name):
+def _get_win_folder_from_registry(csidl_name: str) -> str:
     import winreg as _winreg
 
     shell_folder_name = {
@@ -49,7 +50,7 @@ if platform == "windows":
         _get_win_folder = _get_win_folder_from_registry
 
 
-def user_cache_dir(app_name=None, app_author=None, opinion=True):
+def user_cache_dir(app_name: str | None = None, app_author: str | None = None, opinion: bool = True) -> str:
     if platform == "windows":
         if app_author is None:
             app_author = app_name
@@ -72,12 +73,12 @@ def user_cache_dir(app_name=None, app_author=None, opinion=True):
     return path
 
 
-def get_cache_name(name, size, mtime):
+def get_cache_name(name: str, size: int, mtime: float) -> str:
     s_name = f"{name}_{size}_{mtime}"
     return hashlib.sha1(s_name.encode("utf-8")).hexdigest()
 
 
-def set_image_to_cache(cache_folder, image, name, size, mtime, suffix):
+def set_image_to_cache(cache_folder: str | None, image: Image.Image, name: str, size: int, mtime: float, suffix: str):
     if cache_folder is None:
         return
     im_name = get_cache_name(name, size, mtime)
