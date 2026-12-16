@@ -12,7 +12,7 @@ def write_config():
         config.write(config_file)
 
 
-def load_config():
+def _load_config():
     config.read(config_file_path)
 
     default_options = {
@@ -48,12 +48,12 @@ def save_config(option: str, value: str):
 
 
 if platform.system() == "Linux":
-    config_dir = Path.home() / ".config" / "brushshe"
-    config_dir.mkdir(parents=True, exist_ok=True)
-    config_file_path = config_dir / "brushshe_config.ini"
+    _config_dir = Path.home() / ".config" / "brushshe"
+    _config_dir.mkdir(parents=True, exist_ok=True)
+    config_file_path = _config_dir / "brushshe_config.ini"
 else:
     config_file_path = Path.home() / ".brushshe_config.ini"
 
 config = ConfigParser()
 
-load_config()
+_load_config()
