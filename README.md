@@ -85,17 +85,15 @@ pip install -r requirements.txt
 | *Ctrl+C*               | copy                                     |
 | *Ctrl+V*               | insert                                   |
 | *Delete*               | delete                                   |
-| *Ctrl+F* or *X*        | flip colors                              |
-| *Ctrl+B* or *B*        | brush                                    |
-| *Ctrl+E* or *E*        | eraser                                   |
+| *Ctrl+F*               | flip colors                              |
+| *Ctrl+B*               | brush                                    |
+| *Ctrl+E*               | eraser                                   |
 | *=*                    | zoom in                                  |
 | *-*                    | zoom out                                 |
 | *[*                    | down by 1 the brush or other tools size  |
 | *]*                    | up by 1 the brush or other tools size    |
 | *{*                    | down by 10 the brush or other tools size |
 | *}*                    | up by 10 the brush or other tools size   |
-| *Shift + mouse scroll* | scrolling the canvas horizontally        |
-| *Middle mouse button*  | move canvas                              |
 
 ## Goal of project
 
