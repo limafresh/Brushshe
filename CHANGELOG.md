@@ -1,6 +1,8 @@
 # Brushshe changelog
 
-## 2.9.0 codename "Bucharest" (current version)
+## 2.9.1 codename "Bucharest" (current version)
+
+## 2.9.0 codename "Bucharest"
 
 ### Added
 - Support for enabling the standard top bar tool thickness slider via add-on metadata
