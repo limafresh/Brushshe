@@ -1,6 +1,13 @@
 # Brushshe changelog
 
-## 2.9.0 codename "Bucharest" (current version)
+## 2.9.1 codename "Bucharest" (current version)
+
+### Fixed
+- Updated hotkeys in README
+- Fixed image effects not working caused by a typo in a constant name
+- Handled pasting when the clipboard does not contain an image
+
+## 2.9.0 codename "Bucharest"
 
 ### Added
 - Support for enabling the standard top bar tool thickness slider via add-on metadata

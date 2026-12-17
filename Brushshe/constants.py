@@ -11,7 +11,7 @@ class Constants:
 
     VERSION_MAJOR = "2"
     VERSION_MINOR = "9"
-    VERSION_PATCH = "0"
+    VERSION_PATCH = "1"
     CODENAME = "Bucharest"
     VERSION = f'{VERSION_MAJOR}.{VERSION_MINOR}.{VERSION_PATCH} "{CODENAME}"'
 

@@ -143,7 +143,7 @@ class ImageOperations:
         self._record_action()
 
     def apply_effect(self, effect_name: str):
-        if effect_name not in Constants.EFFECT_VALUES:
+        if effect_name not in Constants.EFFECTS_VALUES:
             print("Invalid effect name")
             return
 

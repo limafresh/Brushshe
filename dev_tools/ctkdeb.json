@@ -2,7 +2,7 @@
 	"app": {
 		"name": "brushshe",
 		"projectType": "CustomTkinter",
-		"version": "2.9.0",
+		"version": "2.9.1",
 		"entryPoint": "main.py",
 		"icon": "assets/icons/icon.png",
 		"iconSize": "512x512"
