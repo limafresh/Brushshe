@@ -157,6 +157,8 @@ class FileOperations:
     def paste_image_from_clipboard(self):
         try:
             pasted_img = ImageGrab.grabclipboard()
+            if not isinstance(pasted_img, Image.Image):
+                raise TypeError("Pasted object is not a PIL.Image.Image")
             state.bg_color = "white"
             self._canvas.image = pasted_img
             self._picture_postconfigure()
